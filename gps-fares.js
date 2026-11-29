@@ -310,7 +310,7 @@
          type!==($("#rideServiceType")?.value||"") ||
          startingCoordinates!==coordinateSignature()) return null;
       passengerFareEstimate={pickupLabel,destinationLabel,type,pickup,destination,km,fare,surgeMultiplier:selectedFare.multiplier};
-      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare.fare)+" • Motorcycle: "+money(motorcycleFare.fare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+" (cash to driver)";
+      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare.fare)+" • Motorcycle: "+money(motorcycleFare.fare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+(selectedFare.multiplier>1?" • Demand pricing ×"+selectedFare.multiplier.toFixed(2):" • Standard demand rate")+" (cash to driver)";
       estimate.classList.add("fare-ready");
       return passengerFareEstimate;
     }
