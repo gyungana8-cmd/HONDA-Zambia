@@ -216,4 +216,33 @@ window.twendeShowBookingForm = function(service) {
   return false;
 };
 </script>
-</body></html>
+
+<script>
+(()=> {
+ const mode=document.getElementById("twendeRideMode");
+ const whats=document.getElementById("twendeWhatsAppBooking");
+ const phone="260978370448";
+ const labels={"standard_car":"Standard Car","comfort_car":"Comfort Car","premium_car":"Premium Car","xl_car":"XL Car","family_car":"Family Car","executive_car":"Executive Car","standard_motorcycle":"Standard Motorcycle","express_motorcycle":"Express Motorcycle","delivery_motorcycle":"Delivery Motorcycle","scheduled_ride":"Scheduled Ride","airport_transfer":"Airport Transfer","hospital_ride":"Hospital Ride","school_ride":"School Ride","business_ride":"Business Ride","group_ride":"Group Ride","accessible_ride":"Accessible Ride"};
+ function updateWhatsApp(){
+  if(!mode||!whats)return;
+  const pickup=document.getElementById("ridePickup")?.value||"Not set";
+  const destination=document.getElementById("rideDestination")?.value||"Not set";
+  const type=mode.selectedOptions[0]?.dataset.service||"car";
+  const text="Hello TWENDE, I want to book a "+(labels[mode.value]||mode.value)+" ("+type+") ride. Pickup: "+pickup+". Destination: "+destination+". Please help confirm availability and fare.";
+  whats.href="https://wa.me/"+phone+"?text="+encodeURIComponent(text);
+ }
+ mode?.addEventListener("change",()=>{
+  const service=mode.selectedOptions[0]?.dataset.service||"car";
+  const hidden=document.getElementById("rideServiceType");
+  if(hidden&&hidden.value!==service){
+   hidden.value=service;
+   if(typeof window.loadTwendeFleetForMode==="function")window.loadTwendeFleetForMode(service);
+   if(typeof window.calculateTwendePassengerFare==="function")window.calculateTwendePassengerFare(true).catch(console.warn);
+  }
+  updateWhatsApp();
+ });
+ ["ridePickup","rideDestination"].forEach(id=>document.getElementById(id)?.addEventListener("change",updateWhatsApp));
+ whats?.addEventListener("click",updateWhatsApp);
+ updateWhatsApp();
+})();
+</script>\n</body></html>
