@@ -24,7 +24,7 @@
   </div>
   <button class="twende-book-primary" id="twendeWelcomeBook" type="button"><span>➤</span> Book a Ride</button>
   <section class="twende-quick-directory" aria-label="Quick book destinations">
-   <div class="twende-directory-heading"><div><span>MU FUM BWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a popular destination to prefill your taxi request.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
+   <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a popular destination to prefill your taxi request.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
    <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as destination</small></button>').join("")}</div>
    <p class="twende-directory-note">Pickup and destination routes must be confirmed by GPS before a fare can be calculated. Some local place coordinates still require field verification.</p>
   </section>
@@ -61,11 +61,19 @@
   const button=event.target.closest("[data-twende-place]");
   if(!button)return;
   const destination=button.dataset.twendePlace;
-  const field=$("#rideDestination");
   const search=$("#twendeDestinationSearch");
-  if(search){search.value=destination;search.dispatchEvent(new Event("input",{bubbles:true}));search.dispatchEvent(new Event("change",{bubbles:true}));}
-  if(field){field.value=destination;field.dispatchEvent(new Event("input",{bubbles:true}));field.dispatchEvent(new Event("change",{bubbles:true}));}
-  window.openTwendeRideDialog?.("car");
+  if(search){
+   search.value=destination;
+   search.dispatchEvent(new Event("input",{bubbles:true}));
+   search.focus({preventScroll:true});
+   search.scrollIntoView({behavior:"smooth",block:"center"});
+   const status=$("#twendeMapStatus");
+   if(status)status.textContent="Choose the matching "+destination+" result to confirm its map location, then select a taxi service.";
+  }else{
+   const field=$("#rideDestination");
+   if(field){field.value=destination;field.dispatchEvent(new Event("change",{bubbles:true}));}
+   window.openTwendeRideDialog?.("car");
+  }
  });
  $("#twendeWelcomeSupport")?.addEventListener("click",()=>{
   const tab=$("#twendeTabSupport");
