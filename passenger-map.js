@@ -180,7 +180,7 @@
       const label=await reverse(point.lat,point.lng);
       if(activePinMode==="destination"){
         destinationPoint={...point,label};window.twendeDestinationCoords=destinationPoint;
-        $("#rideDestination").value=label;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
+        $("#rideDestination").value=label;delete $("#rideDestination").dataset.twendePinRequired;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
         if($("#twendeDestinationSearch"))$("#twendeDestinationSearch").value=label;
         showDestination();setStatus("Drop-off pin saved. Now tap Find Available Riders.");
       }else{
@@ -591,6 +591,7 @@
       })||matches[0]||null;
       const destinationLabel=place?.label||name+", Mufumbwe, North-Western Province, Zambia";
       $("#rideDestination").value=destinationLabel;
+      if(place)delete $("#rideDestination").dataset.twendePinRequired;else $("#rideDestination").dataset.twendePinRequired="true";
       $("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
       $("#twendeDestinationSearch").value=destinationLabel;
       $("#twendeDestinationResults").replaceChildren();
