@@ -15,7 +15,9 @@
    "Mufumbwe District Administration Office",
    "Mufumbwe District Health Office",
    "Mufumbwe Youth and Skills Development Centre",
-   "Boma Rural Health Centre"
+   "Boma Rural Health Centre",
+   "Jivundu Health Post",
+   "Kabanda Rural Health Centre"
  ];
  window.TWENDE_MUFUMBWE_LOCATION_NAMES=places;
  const panel=document.createElement("section");
@@ -34,7 +36,7 @@
   <section class="twende-quick-directory" aria-label="Quick book destinations">
    <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a popular destination to prefill your taxi request.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
    <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as destination</small></button>').join("")}</div>
-   <p class="twende-directory-note">Pickup and destination routes must be confirmed by GPS before a fare can be calculated. Some local place coordinates still require field verification.</p>
+   <p class="twende-directory-note">Your pickup must use GPS inside Mufumbwe. Choose an approved local destination or a place whose location can be verified inside the district. Standard fares only — no surge pricing.</p>
   </section>
   <section class="twende-support-strip twende-ceo-support" aria-label="Contact CEO support"><img src="assets/gerald-yungana-support.jpg" alt="Gerald Yungana, TWENDE CEO" loading="lazy"><div class="twende-ceo-support-copy"><b>Contact CEO — Support</b><p>Reach Gerald Yungana directly for help.</p><strong>+260 978 370 448</strong></div><div class="twende-ceo-support-actions"><a href="tel:+260978370448">☎ Call CEO</a><a href="https://wa.me/260978370448?text=Hello%20Gerald%2C%20I%20need%20help%20with%20TWENDE." target="_blank" rel="noopener">◉ WhatsApp</a></div></section>`;
  const anchor=$("#ride-services .section-heading");
