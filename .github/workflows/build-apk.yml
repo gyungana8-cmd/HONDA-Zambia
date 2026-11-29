@@ -246,40 +246,23 @@ jobs:
           console.log('Verified 25 unique coordinate records, Zambia bounds, verification warnings and script order.');
           NODE
 
-      - name: Validate passenger Book a Ride GPS workspace
+      - name: Validate simplified passenger booking flow
         shell: bash
         run: |
           set -euo pipefail
           node <<'NODE'
           const fs = require('fs');
-          const html = fs.readFileSync('index.html', 'utf8');
-          const js = fs.readFileSync('twende-passenger-welcome.js', 'utf8');
           const map = fs.readFileSync('passenger-map.js', 'utf8');
+          const welcome = fs.readFileSync('twende-passenger-welcome.js', 'utf8');
           const css = fs.readFileSync('twende-passenger-welcome.css', 'utf8');
-          if (!js.includes('id="twendeWelcomeBook"') ||
-              !js.includes('window.twendeOpenBookingDialog()')) {
-            throw new Error('Book a Ride does not open the booking workspace.');
-          }
-          if (!map.includes('bookingDialog.id="twendeBookingDialog"') ||
-              !map.includes('bookingDialog.append(panel)') ||
-              !map.includes('bookingDialog.append(serviceGrid)')) {
-            throw new Error('GPS, map and ride choices are not inside the booking dialog.');
-          }
-          for (const expected of [
-            'twendePassengerChooseService(&quot;car&quot;)',
-            'twendePassengerChooseService(&quot;motorcycle&quot;)'
-          ]) {
-            if (!html.includes(expected)) throw new Error('Missing taxi choice handler: ' + expected);
-          }
-          if (!js.includes('window.twendePassengerChooseService=service=>') ||
-              !js.includes('window.twendeCloseBookingDialog?.()')) {
-            throw new Error('Taxi choices do not continue into the selected booking form.');
-          }
-          if (!css.includes('.twende-booking-dialog') ||
-              !css.includes('#twendePassengerMap')) {
-            throw new Error('Booking dialog or map styling is missing.');
-          }
-          console.log('Verified: Book a Ride opens GPS and map workspace, then car/motorcycle selection.');
+          if (!map.includes('id="twendePickupSearch"') || !map.includes('placeholder="Select your pickup point"')) throw new Error('Pickup field missing.');
+          if (!map.includes('id="twendeDestinationSearch"') || !map.includes('placeholder="Where are you going?"')) throw new Error('Drop-off field missing.');
+          for (const id of ['twendeSetPickupPin','twendeSetDropoffPin','twendeFindRiders']) if (!map.includes(id)) throw new Error('Missing booking control: '+id);
+          if (!map.includes('bookingDialog.append(quickDirectory)')) throw new Error('Quick destination directory is not in the booking screen.');
+          if (!map.includes('activePinMode==="destination"')) throw new Error('Drop-off map pin selection is missing.');
+          if (!welcome.includes('window.twendeOpenBookingDialog?.()')) throw new Error('Quick shortcut does not open booking screen.');
+          if (!css.includes('.twende-booking-fields') || !css.includes('.twende-find-riders')) throw new Error('Simplified booking styling missing.');
+          console.log('Verified: pickup/drop-off, separate map pins, find riders and quick directory.');
           NODE
 
       - name: Build Android APK
