@@ -137,7 +137,7 @@ async function loadProfile(user) {
   ]);
   verifiedAdmin=!adminCheck.error && adminCheck.data===true;
   currentAdminRole=adminRoleCheck.error?null:adminRoleCheck.data;
-  hasDriverRegistration=(!driverCheck.error && (driverCheck.data||[]).length>0) || (!partnerAccess.error && (partnerAccess.data||[]).some(x=>x.partner_type==="driver"));
+  hasDriverRegistration=(!driverCheck.error && (driverCheck.data||[]).some(v=>v.approval_status==="approved")) || (!partnerAccess.error && (partnerAccess.data||[]).some(x=>x.partner_type==="driver" && x.application_status==="approved" && x.account_status==="active"));
   pendingPartnerApproval=!partnerAccess.error && (partnerAccess.data||[]).some(x=>x.partner_type==="driver" && x.application_status==="pending");\n  hasOwnerAccess=!partnerAccess.error && (partnerAccess.data||[]).some(x=>
     x.partner_type==="vehicle_owner" && x.application_status==="approved" && x.account_status==="active"
   );
