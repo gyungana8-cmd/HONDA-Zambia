@@ -568,8 +568,8 @@
     try{await ensureMap();showPickup();showDestination();await drawRoute();}
     catch(e){setStatus(e.message||"The route could not be confirmed. Adjust the pickup or drop-off pin.");return;}
     setStatus("Route confirmed. Choose a car taxi or motorcycle taxi; the fare will be displayed.");
-    const grid=home.querySelector(".service-grid");if(grid)grid.classList.remove("twende-ride-choice-collapsed");
-    grid?.scrollIntoView({behavior:"smooth",block:"center"});
+    if(serviceGrid)serviceGrid.classList.remove("twende-ride-choice-collapsed");
+    serviceGrid?.scrollIntoView({behavior:"smooth",block:"center"});
   });
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
@@ -657,8 +657,7 @@
       }
       setStatus("Destination selected: "+destinationLabel+". Now select your pickup location from the Mufumbwe list or use GPS, then tap Proceed.");
       $("#twendePickupSearch").focus();
-      const grid=home.querySelector(".service-grid");
-      if(grid)grid.classList.add("twende-ride-choice-collapsed");
+      if(serviceGrid)serviceGrid.classList.add("twende-ride-choice-collapsed");
       return destinationPoint||{label:destinationLabel,pendingPin:true};
     }catch(error){
       setStatus(error.message||"Could not prepare this destination. Please try searching for it.");
