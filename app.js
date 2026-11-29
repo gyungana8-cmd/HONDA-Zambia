@@ -996,6 +996,9 @@ $("#driverDashboard").onclick=async e=>{
 async function loadAdminDashboard(){
   const panel=$("#adminPanel"),nav=$("#adminNav"),host=$("#adminContent");
   if(!panel||!host)return;
+  // Tear down the previous Leaflet instance before rebuilding the dashboard.
+  const previousFleetMap=$("#twendeAdminFleetMap");
+  if(previousFleetMap?._twendeLeafletMap){previousFleetMap._twendeLeafletMap.remove();previousFleetMap._twendeLeafletMap=null;}
   panel.classList.add("hidden");if(nav)nav.classList.add("hidden");
   if(!currentUser){host.innerHTML='<p class="muted">Sign in with an authorised administrator account.</p>';return;}
   host.innerHTML='<p class="muted">Verifying administrator permissions…</p>';
@@ -1084,7 +1087,9 @@ async function loadAdminDashboard(){
         if(await loadLeaflet()){
           const mapNode=$("#twendeAdminFleetMap");
           if(mapNode){
+            if(mapNode._twendeLeafletMap){mapNode._twendeLeafletMap.remove();mapNode._twendeLeafletMap=null;}
             const map=L.map(mapNode,{scrollWheelZoom:false});
+            mapNode._twendeLeafletMap=map;
             L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
             const bounds=[];
             mappedFleet.forEach(v=>{
