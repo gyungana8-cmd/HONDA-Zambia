@@ -1340,6 +1340,412 @@
       "route_geometry": null,
       "verification_status": "official_service_point_name_pending_gps",
       "notes": "Civic Centre is identified by the Mufumbwe Town Council website as the local authority location. Confirm exact entrance/pickup point and GPS coordinates locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-boma-rural-health-centre",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-boma-rural-health-centre",
+        "name": "Boma Rural Health Centre",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kabanga-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kabanga-health-post",
+        "name": "Kabanga Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kalende-rural-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalende-rural-health-post",
+        "name": "Kalende Rural Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kalongelo-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalongelo-health-post",
+        "name": "Kalongelo Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kamazovu-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kamazovu-health-post",
+        "name": "Kamazovu Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kashima-health-centre",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kashima-health-centre",
+        "name": "Kashima Health Centre",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kawama-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kawama-health-post",
+        "name": "Kawama Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-lubilo-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-lubilo-health-post",
+        "name": "Lubilo Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-lumwe-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-lumwe-health-post",
+        "name": "Lumwe Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-mufumbwe-hahc",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-mufumbwe-hahc",
+        "name": "Mufumbwe Health Centre (HAHC)",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-nyansonso-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-nyansonso-health-post",
+        "name": "Nyansonso Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-shukwe-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-shukwe-health-post",
+        "name": "Shukwe Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-shungulu-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-shungulu-health-post",
+        "name": "Shungulu Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-wishimanga-health-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-wishimanga-health-post",
+        "name": "Wishimanga Health Post",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
+      "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
     }
   ]
 }
