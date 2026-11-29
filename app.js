@@ -573,7 +573,6 @@ function openRideDialog(service) {
   clearTwendeRidePickerState();
   selectedRideService=service;pendingPassengerService=service;
   $("#rideServiceType").value=service;
-  const rideMode=$("#twendeRideMode");if(rideMode)rideMode.value=service==="motorcycle"?"standard_motorcycle":"standard_car";
   $("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}));
   $("#rideDialogTitle").textContent=service==="car"?"Choose a car taxi":"Choose a motorcycle taxi";
   $("#selectedTwendeVehicleId").value="";$("#rideRequestSubmit").disabled=true;$("#rideRequestSubmit").textContent="Choose a vehicle first";
@@ -701,7 +700,6 @@ async function submitTwendeTaxiRequest(){
       destination_lat:fareEstimate.destination.lat,destination_lng:fareEstimate.destination.lng,
       route_distance_km:Number(fareEstimate.km.toFixed(2)),
       estimated_fare:Number(fareEstimate.fare.toFixed(2)),fare_currency:"ZMW",
-      ride_mode:document.querySelector("#twendeRideMode")?.value||"standard_car",
       payment_method:"cash",status:"pending",request_key:twendeTaxiRequestKey
     };
     if(inlineMessage){inlineMessage.hidden=false;inlineMessage.textContent="Sending your request to the selected TWENDE driver…";inlineMessage.style.display="block";inlineMessage.classList.add("is-visible");}
