@@ -65,3 +65,30 @@ body.passenger-mode .twende-book-primary[aria-expanded="true"]{
 .twende-support-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 16px;text-decoration:none;font-weight:800;border-radius:12px}
 .twende-support-actions .btn-red{background:#ffcc00;color:#171717}
 .twende-support-actions .btn-outline{border:1px solid #cfd4d8;color:#171717;background:#fff}
+
+/* Simplified passenger booking screen matching the supplied reference. */
+.twende-booking-dialog{width:min(94vw,650px);max-width:650px;max-height:92vh;padding:18px 16px 22px}
+.twende-booking-dialog-head{margin-bottom:12px}
+.twende-booking-dialog .twende-live-panel{padding:0;margin:0 0 18px;border:0;background:transparent}
+.twende-booking-fields{display:grid;gap:18px;margin:10px 0 16px}
+.twende-booking-field{display:grid;gap:8px;font-size:14px;font-weight:700;color:#505b60}
+.twende-field-control{display:flex;align-items:center;gap:8px;min-height:58px;border:1px solid #d6dadd;border-radius:32px;background:#fff;padding:0 14px}
+.twende-field-control input{flex:1;min-width:0;width:100%;height:54px;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0 4px!important;font-size:16px!important;color:#20272b}
+.twende-field-control>span{font-size:23px;color:#59646b}
+.twende-field-control button{width:38px;height:38px;border:0;border-radius:50%;background:#fff5c8;color:#745b00;font-size:22px}
+.twende-pin-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.twende-pin-actions button{flex:1;min-width:130px;min-height:46px;border:1px solid #d8dcdf;border-radius:28px;background:#fff;color:#30383c;font-weight:600;box-shadow:0 2px 5px #00000012}
+.twende-find-riders{width:100%;min-height:58px;border:0;border-radius:32px;background:#83b99f;color:#fff;font-size:17px;font-weight:800;margin:4px 0 12px}
+.twende-find-riders:active{transform:scale(.99)}
+.twende-booking-dialog .twende-map-status{font-size:13px;margin:8px 2px}
+.twende-booking-dialog #twendeMapDetails{margin:12px 0}
+.twende-booking-dialog #twendePassengerMap{height:260px;min-height:220px;border-radius:16px}
+.twende-booking-dialog .twende-quick-directory{margin-top:20px;padding-top:18px;border-top:1px solid #e2e5e8}
+.twende-booking-dialog .twende-directory-heading h3{font-size:22px}
+.twende-booking-dialog .twende-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.twende-booking-dialog .twende-place-shortcut{min-height:94px;border:1px solid #dfe3e5;border-radius:22px;background:#fff;text-align:left;padding:14px;color:#20272b}
+.twende-booking-dialog .twende-place-shortcut span{display:block;color:#168354;margin-bottom:8px}
+.twende-booking-dialog .twende-place-shortcut small{display:block;color:#788187;margin-top:5px}
+.twende-booking-dialog .service-grid.twende-ride-choice-collapsed{display:none!important}
+.twende-booking-dialog .service-grid:not(.twende-ride-choice-collapsed){display:grid!important;margin-top:18px}
+@media(max-width:420px){.twende-booking-dialog{width:96vw;padding:15px 12px 20px}.twende-booking-dialog .twende-place-shortcut{min-height:86px;padding:11px}.twende-booking-dialog #twendePassengerMap{height:220px;min-height:190px}}
