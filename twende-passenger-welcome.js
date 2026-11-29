@@ -79,7 +79,7 @@
   if(!button)return;
   event.preventDefault();
   if(typeof window.twendeSelectQuickDestination==="function"){
-    window.twendeSelectQuickDestination(button.dataset.twendePlace);
+    window.twendeSelectQuickDestination?.(button.dataset.twendePlace);
   }else{
     const toast=document.querySelector("#toast");
     if(toast){toast.textContent="TWENDE booking is still loading. Please try again.";toast.classList.add("show");}
