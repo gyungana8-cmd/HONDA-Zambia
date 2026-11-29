@@ -18,3 +18,17 @@
 .twende-vehicle-types input,.twende-partner-application input{width:18px;height:18px;accent-color:#ffcc00}
 .twende-vehicle-types small{color:#68727b;line-height:1.45}
 @media(max-width:520px){.twende-auth-tabs button{padding:12px 6px;font-size:14px}}
+
+/* Kahonda-inspired TWENDE sign-in layout and always-visible direct support contacts */
+.twende-auth-location{display:flex;align-items:center;gap:10px;margin:12px 0 16px;padding:12px 15px;border:1px solid #e3e6e8;border-radius:999px;background:#fafbfb;color:#20272b;font-size:13px}
+.twende-auth-location span{font-size:20px;color:#b18a00}
+.twende-auth-contact{display:grid;gap:13px;margin-top:18px;padding:16px;border:1px solid #e4e6e8;border-radius:18px;background:#fff}
+.twende-auth-contact-copy{display:grid;gap:5px}
+.twende-auth-contact-copy strong{font-size:15px;color:#111820}
+.twende-auth-contact-copy span{font-size:12px;color:#68727b}
+.twende-auth-contact-copy b{font-size:17px;letter-spacing:.02em;color:#111820}
+.twende-auth-contact-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.twende-auth-contact-actions a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:10px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:850}
+.twende-auth-contact-actions a:first-child{border:1px solid #d8dde0;background:#fff;color:#111820}
+.twende-auth-contact-actions a:last-child{background:#ffcc00;color:#111820}
+@media(max-width:420px){.twende-auth-contact{padding:13px}.twende-auth-contact-actions a{font-size:12px}}
