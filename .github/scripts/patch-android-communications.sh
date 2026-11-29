@@ -45,14 +45,14 @@ new='''web.setWebViewClient(new WebViewClient() {
               startActivity(chat);
             } else if (lower.startsWith("whatsapp:")) {
               // WhatsApp is not installed: use the HTTPS click-to-chat page in a browser.
-              String fallback = "https://wa.me/" + url.substring("whatsapp://send/?".length);
+              String fallback = "https://wa.me/" + url.substring("whatsapp://send/?".length());
               startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fallback)));
             } else {
               startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             }
           } catch (Exception e) {
             try {
-              String fallback = "https://wa.me/" + url.substring("whatsapp://send/?".length);
+              String fallback = "https://wa.me/" + url.substring("whatsapp://send/?".length());
               startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fallback)));
             } catch (Exception ignored) {
               android.widget.Toast.makeText(MainActivity.this, "WhatsApp or a web browser is not available.", android.widget.Toast.LENGTH_LONG).show();
