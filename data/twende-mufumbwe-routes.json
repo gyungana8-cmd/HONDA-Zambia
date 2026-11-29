@@ -1746,6 +1746,412 @@
       "route_geometry": null,
       "verification_status": "facility_name_source_verified_gps_and_road_route_pending",
       "notes": "Health facility named in the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District section. GPS coordinates have deliberately not been copied into the live route fields; verify coordinates, current operating status, exact entrance and actual road route locally before navigation or fare calculations. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf (Section 8.7, pp. 181–182)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kajeje-community-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kajeje-community-school",
+        "name": "Kajeje Community School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council procurement notice identifies a classroom block project at this school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kamipingo-community-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kamipingo-community-school",
+        "name": "Kamipingo Community School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council procurement notice identifies a classroom block project at this school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kamayembe-school-site",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kamayembe-school-site",
+        "name": "Kamayembe School Site",
+        "category": "school_site",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council procurement notice identifies a classroom block project at Kamayembe; exact school name/site requires confirmation. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-mpasela-malangulusha-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-mpasela-malangulusha-school",
+        "name": "Mpasela Malangulusha School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council procurement notice identifies a classroom block project at this school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kasange-community-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kasange-community-school",
+        "name": "Kasange Community School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council procurement notice identifies a classroom block project at this school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-ndunga-primary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-ndunga-primary-school",
+        "name": "Ndunga Primary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council lists a CDF project for a 1x3 classroom block at Ndunga Primary School. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-lumwe-west-community-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-lumwe-west-community-school",
+        "name": "Lumwe West Community School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council published an update on construction of Lumwe West Community School. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kaminzekenzeke-day-secondary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kaminzekenzeke-day-secondary-school",
+        "name": "Kaminzekenzeke Day Secondary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council district information identifies this as a day secondary school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-shukwe-day-secondary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-shukwe-day-secondary-school",
+        "name": "Shukwe Day Secondary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council district information identifies this as a day secondary school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-jairos-fumpa-secondary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-jairos-fumpa-secondary-school",
+        "name": "Jairos Fumpa Secondary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council district information identifies this as a secondary school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-mufumbwe-day-secondary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-mufumbwe-day-secondary-school",
+        "name": "Mufumbwe Day Secondary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council district information identifies this as a day secondary school. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-youth-and-skills-development-centre",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-youth-and-skills-development-centre",
+        "name": "Mufumbwe Youth and Skills Development Centre",
+        "category": "training_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council identifies this as a district skills development centre. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kalengwa-mine",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalengwa-mine",
+        "name": "Kalengwa Mine",
+        "category": "mine",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council identifies Kalengwa Mine as a copper mine about 54 km from Mufumbwe town. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kikonge-gold-mining-area",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kikonge-gold-mining-area",
+        "name": "Kikonge Gold Mining Area",
+        "category": "mining_area",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_field_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_source_name_recorded_gps_and_road_route_pending",
+      "notes": "Mufumbwe Town Council describes the Kikonge area as an organised gold-mining area. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
     }
   ]
 }
