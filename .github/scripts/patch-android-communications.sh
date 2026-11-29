@@ -39,21 +39,33 @@ new='''web.setWebViewClient(new WebViewClient() {
         }
         if (lower.startsWith("whatsapp:") || lower.startsWith("https://wa.me/") ||
             lower.startsWith("https://api.whatsapp.com/") || lower.startsWith("https://www.whatsapp.com/")) {
+          Uri target = Uri.parse(url);
+          String webFallback = url;
+          if (lower.startsWith("whatsapp://send")) {
+            // Convert the custom scheme safely; do not slice a fixed prefix from an unknown URL shape.
+            String phone = target.getQueryParameter("phone");
+            String message = target.getQueryParameter("text");
+            Uri.Builder fallback = Uri.parse("https://wa.me/").buildUpon();
+            if (phone != null) fallback.appendPath(phone);
+            if (message != null) fallback.appendQueryParameter("text", message);
+            webFallback = fallback.build().toString();
+          }
           try {
-            Intent chat = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            Intent chat = new Intent(Intent.ACTION_VIEW, target);
+            chat.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (chat.resolveActivity(getPackageManager()) != null) {
               startActivity(chat);
-            } else if (lower.startsWith("whatsapp:")) {
-              // WhatsApp is not installed: use the HTTPS click-to-chat page in a browser.
-              String fallback = "https://wa.me/" + url.substring("whatsapp://send/?".length());
-              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fallback)));
             } else {
-              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+              // No WhatsApp handler: open the HTTPS click-to-chat page in the browser.
+              Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(webFallback));
+              browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+              startActivity(browser);
             }
           } catch (Exception e) {
             try {
-              String fallback = "https://wa.me/" + url.substring("whatsapp://send/?".length());
-              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fallback)));
+              Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(webFallback));
+              browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+              startActivity(browser);
             } catch (Exception ignored) {
               android.widget.Toast.makeText(MainActivity.this, "WhatsApp or a web browser is not available.", android.widget.Toast.LENGTH_LONG).show();
             }
