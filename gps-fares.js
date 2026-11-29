@@ -193,8 +193,10 @@
     if(!Number.isFinite(base)||!Number.isFinite(rate)||!Number.isFinite(minimum)) {
       throw new Error("The "+service+" fare settings contain an invalid amount. Please contact TWENDE support.");
     }
-    const calculated=base+Number(km)*rate;
-    return Math.max(minimum,calculated);
+    const calculated=Math.max(minimum,base+Number(km)*rate);
+    let multiplier=1;
+    try{const {data,error}=await db.rpc("get_twende_surge_multiplier",{p_service_type:service});if(!error&&Number.isFinite(Number(data)))multiplier=Math.max(1,Math.min(1.5,Number(data)));}catch(error){console.warn("TWENDE surge lookup unavailable; using base fare:",error);}
+    return Math.round(calculated*multiplier*100)/100;
   }
   async function publishDriverLocation(coords){
     if(!coords||!window.twendeDb||locationPublishBusy)return;
