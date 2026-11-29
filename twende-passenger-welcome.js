@@ -72,7 +72,7 @@
    search.value=destination;
    search.dispatchEvent(new Event("input",{bubbles:true}));
    search.focus({preventScroll:true});
-   search.scrollIntoView({behavior:"smooth",block:"center"});
+   window.twendeOpenBookingDialog?.();
    const status=$("#twendeMapStatus");
    if(status)status.textContent="Choose the matching "+destination+" result to confirm its map location, then select a taxi service.";
   }else{
