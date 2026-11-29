@@ -171,7 +171,7 @@
 /* Final sign-in guard: preserve the portal selected before authentication. */
 (()=>{const form=document.getElementById("loginForm");if(!form)return;
  const autoOnlineBox=document.getElementById("twendeAutoOnline");
- if(autoOnlineBox){autoOnlineBox.checked=localStorage.getItem("twendeAutoOnline")==="true";autoOnlineBox.addEventListener("change",()=>localStorage.setItem("twendeAutoOnline",String(autoOnlineBox.checked)));}
+ if(autoOnlineBox){const savedAutoOnline=localStorage.getItem("twendeAutoOnline");autoOnlineBox.checked=savedAutoOnline===null?true:savedAutoOnline==="true";if(savedAutoOnline===null)localStorage.setItem("twendeAutoOnline","true");autoOnlineBox.addEventListener("change",()=>localStorage.setItem("twendeAutoOnline",String(autoOnlineBox.checked)));}
  async function autoGoOnlineAfterLogin(){
   if(localStorage.getItem("twendeAutoOnline")!=="true")return;
   if(!navigator.geolocation){if(typeof toast==="function")toast("Login successful. Enable GPS to use automatic Go Online.");else window.alert("Login successful. Enable GPS to use automatic Go Online.");return;}
