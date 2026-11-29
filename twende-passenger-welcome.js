@@ -66,20 +66,7 @@
  document.querySelector("#twendeBookingDialog")?.addEventListener("click",event=>{
   const button=event.target.closest("[data-twende-place]");
   if(!button)return;
-  const destination=button.dataset.twendePlace;
-  const search=$("#twendeDestinationSearch");
-  if(search){
-   search.value=destination;
-   search.dispatchEvent(new Event("input",{bubbles:true}));
-   search.focus({preventScroll:true});
-   window.twendeOpenBookingDialog?.();
-   const status=$("#twendeMapStatus");
-   if(status)status.textContent="Choose the matching "+destination+" result to confirm its map location, then select a taxi service.";
-  }else{
-   const field=$("#rideDestination");
-   if(field){field.value=destination;field.dispatchEvent(new Event("change",{bubbles:true}));}
-   window.openTwendeRideDialog?.("car");
-  }
+  window.twendeSelectQuickDestination?.(button.dataset.twendePlace);
  });
  $("#twendeWelcomeSupport")?.addEventListener("click",()=>{
   const tab=$("#twendeTabSupport");
