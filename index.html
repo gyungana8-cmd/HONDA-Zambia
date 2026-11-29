@@ -164,8 +164,52 @@
 })();
 </script>
 <script>
-/* Kahonda-style passenger/rider choice on the TWENDE welcome sign-in screen. */
-(()=>{const passenger=document.getElementById("twendePassengerTab"),rider=document.getElementById("twendeRiderTab"),p=document.getElementById("twendePassengerAccess"),r=document.getElementById("twendeRiderAccess");if(!passenger||!rider)return;const select=which=>{const isPassenger=which==="passenger";window.twendeRequestedPortal=isPassenger?null:"driver";passenger.classList.toggle("is-active",isPassenger);rider.classList.toggle("is-active",!isPassenger);p.classList.toggle("hidden",!isPassenger);r.classList.toggle("hidden",isPassenger);document.getElementById("loginPhone").required=!isPassenger;document.getElementById("loginPassword").required=!isPassenger;};passenger.addEventListener("click",()=>select("passenger"));rider.addEventListener("click",()=>select("rider"));document.getElementById("twendePassengerContinue")?.addEventListener("click",()=>{document.getElementById("loginForm").classList.add("hidden");document.getElementById("passengerPhoneForm").classList.remove("hidden");document.getElementById("authDialog").showModal();});document.getElementById("showRegister")?.addEventListener("click",()=>{document.getElementById("loginForm").classList.add("hidden");document.getElementById("registerForm").classList.remove("hidden");document.getElementById("registerForm").querySelector("h2").textContent="Apply to join TWENDE";});})();
+/* Kahonda-style passenger/rider choice on the shared TWENDE sign-in screen.
+   Disable hidden-role inputs so browser form validation cannot block rider login. */
+(()=> {
+ const passenger=document.getElementById("twendePassengerTab");
+ const rider=document.getElementById("twendeRiderTab");
+ const p=document.getElementById("twendePassengerAccess");
+ const r=document.getElementById("twendeRiderAccess");
+ if(!passenger||!rider||!p||!r)return;
+ const setSectionEnabled=(section,enabled)=>{
+   section.querySelectorAll("input,select,textarea").forEach(field=>{field.disabled=!enabled;});
+ };
+ const select=which=>{
+   const isPassenger=which==="passenger";
+   window.twendeRequestedPortal=isPassenger?null:"driver";
+   passenger.classList.toggle("is-active",isPassenger);
+   rider.classList.toggle("is-active",!isPassenger);
+   passenger.setAttribute("aria-pressed",String(isPassenger));
+   rider.setAttribute("aria-pressed",String(!isPassenger));
+   p.classList.toggle("hidden",!isPassenger);
+   r.classList.toggle("hidden",isPassenger);
+   setSectionEnabled(p,isPassenger);
+   setSectionEnabled(r,!isPassenger);
+   const riderPhone=document.getElementById("loginPhone");
+   const riderPassword=document.getElementById("loginPassword");
+   if(riderPhone)riderPhone.required=!isPassenger;
+   if(riderPassword)riderPassword.required=!isPassenger;
+   const passengerPhone=document.getElementById("passengerLoginPhone");
+   const passengerPassword=document.getElementById("passengerLoginPassword");
+   if(passengerPhone)passengerPhone.required=isPassenger;
+   if(passengerPassword)passengerPassword.required=isPassenger;
+ };
+ passenger.addEventListener("click",()=>select("passenger"));
+ rider.addEventListener("click",()=>select("rider"));
+ window.twendeSelectAuthRole=select;
+ select("passenger");
+ document.getElementById("twendePassengerCreate")?.addEventListener("click",()=>{
+   document.getElementById("loginForm").classList.add("hidden");
+   document.getElementById("passengerPhoneForm").classList.remove("hidden");
+   document.getElementById("authDialog").showModal();
+ });
+ document.getElementById("showRegister")?.addEventListener("click",()=>{
+   document.getElementById("loginForm").classList.add("hidden");
+   document.getElementById("registerForm").classList.remove("hidden");
+   document.getElementById("registerForm").querySelector("h2").textContent="Apply to join TWENDE";
+ });
+})();
 </script>
 <script>
 /* Final sign-in guard: preserve the portal selected before authentication. */
