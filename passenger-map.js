@@ -79,6 +79,45 @@
   let driverMarkers=new Map(), refreshTimer=null, leafletLoading=null;
   const cache=new Map();
   const fallbackCenter=[-13.13683,25.00296];
+  // Maintained Mufumbwe directory: only destinations with recorded GPS pins
+  // are selectable. Entries without coordinates remain pending field checks.
+  let mufumbweDirectoryPromise=null;
+  async function searchMufumbweDirectory(query){
+    if(!mufumbweDirectoryPromise){
+      mufumbweDirectoryPromise=fetch("data/twende-mufumbwe-routes.json",{cache:"no-cache"})
+        .then(response=>{if(!response.ok)throw new Error("Mufumbwe directory unavailable.");return response.json();})
+        .then(payload=>{
+          const unique=new Map();
+          for(const route of (payload.routes||[])){
+            const place=route.destination||{};
+            const lat=Number(place.latitude),lng=Number(place.longitude);
+            if(!place.location_id||!place.name||!Number.isFinite(lat)||!Number.isFinite(lng))continue;
+            if(lat>=0||lng<=0||lat < -18.5||lat > -8||lng < 21||lng > 34)continue;
+            if(!unique.has(place.location_id))unique.set(place.location_id,{
+              lat,lng,label:place.name+", Mufumbwe, North-Western Province, Zambia",
+              directoryId:place.location_id,category:place.category||"landmark",
+              coordinateStatus:place.coordinates_status||"pending_verification"
+            });
+          }
+          return [...unique.values()];
+        })
+        .catch(error=>{console.warn("TWENDE Mufumbwe directory:",error);mufumbweDirectoryPromise=null;return [];});
+    }
+    const places=await mufumbweDirectoryPromise;
+    const normalized=query.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const words=normalized.split(/\s+/).filter(Boolean);
+    return places.map(place=>{
+      const name=place.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const exact=name===normalized;
+      const starts=name.startsWith(normalized)||normalized.startsWith(name);
+      const contains=name.includes(normalized)||normalized.includes(name);
+      const wordMatch=words.length>1&&words.every(word=>name.includes(word));
+      return {...place,_score:exact?4:starts?3:contains?2:wordMatch?1:0};
+    }).filter(place=>place._score>0)
+      .sort((a,b)=>b._score-a._score||a.label.localeCompare(b.label))
+      .slice(0,12)
+      .map(({_score,...place})=>place);
+  }
   if(!navigator.onLine)setStatus("You are offline. Connect to the internet to search places and see live taxis.");
 
   function loadLeaflet(){
@@ -262,6 +301,8 @@
        (isNearMufumbwe && (localQuery==="hospital" || localQuery==="district hospital" || localQuery==="mufumbwe hospital"))){
       return [{lat:-13.144667,lng:25.034417,label:"Mufumbwe District Hospital, Mufumbwe, North-Western Province, Zambia"}];
     }
+    const directoryMatches=await searchMufumbweDirectory(query);
+    if(directoryMatches.length)return directoryMatches;
     const normalized=normalizedInput.replace(/\s+/g," ");
     if(cache.has(normalized))return cache.get(normalized);
     const center=userPoint||{lat:fallbackCenter[0],lng:fallbackCenter[1]};
