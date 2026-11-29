@@ -814,7 +814,7 @@ function showTwendePassengerWait(rideId,service,fare){
 
 $("#rideForm").addEventListener("submit",e=>{e.preventDefault();submitTwendeTaxiRequest();});
 
-let twendeNearbyFleetTimer=null;
+window.loadTwendeFleetForMode=service=>{selectedRideService=service;const hidden=$("#rideServiceType");if(hidden)hidden.value=service;const title=$("#rideDialogTitle");if(title)title.textContent="Choose your "+(service==="car"?"car taxi":"motorcycle taxi");if(typeof loadAvailableTaxiFleet==="function")void loadAvailableTaxiFleet(service);};\nlet twendeNearbyFleetTimer=null;
 async function loadAvailableTaxiFleet(service=selectedRideService){
    const host=$("#nearbyTaxiFleet");
    if(!host)return;
