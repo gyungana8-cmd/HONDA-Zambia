@@ -177,7 +177,8 @@
   if(!navigator.geolocation){if(typeof toast==="function")toast("Login successful. Enable GPS to use automatic Go Online.");else window.alert("Login successful. Enable GPS to use automatic Go Online.");return;}
   try{
    await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000,maximumAge:60000}));
-   const {data:vehicles,error}=await db.from("driver_vehicles").select("id,approval_status,is_online").eq("user_id",dataUserId()).eq("approval_status","approved").order("created_at",{ascending:true}).limit(10);
+   const {data:userResult,error:userError}=await db.auth.getUser();if(userError||!userResult?.user?.id)throw new Error("Could not identify the signed-in driver account. Please sign in again.");
+   const {data:vehicles,error}=await db.from("driver_vehicles").select("id,approval_status,is_online").eq("user_id",userResult.user.id).eq("approval_status","approved").order("created_at",{ascending:true}).limit(10);
    if(error)throw error;
    const vehicle=(vehicles||[]).find(v=>!v.is_online)||(vehicles||[])[0];
    if(!vehicle)throw new Error("No approved vehicle is assigned to this driver account. Ask the administrator to approve and assign a vehicle.");
@@ -185,10 +186,9 @@
    await window.twendeSyncNativeDriverLocation?.(true);
    const {error:dispatchError}=await db.rpc("twende_dispatch_waiting_rides");if(dispatchError)console.warn("TWENDE waiting request dispatch:",dispatchError.message);
    if(typeof toast==="function")toast("You are signed in and your approved vehicle is now ONLINE.");else window.alert("You are signed in and your approved vehicle is now ONLINE.");
-   await window.loadDriverDashboard?.();
+   await window.twendeSetActivePortal?.("driver");
   }catch(err){console.warn("TWENDE automatic Go Online:",err);if(typeof toast==="function")toast("Signed in, but automatic Go Online was not completed: "+(err?.message||"Check GPS permission and vehicle approval."));else window.alert("Signed in, but automatic Go Online was not completed: "+(err?.message||"Check GPS permission and vehicle approval."));}
  }
- function dataUserId(){return window.currentTwendeUser?.id||null;}
 form.addEventListener("submit",async event=>{
  event.preventDefault();event.stopImmediatePropagation();
  const button=form.querySelector('button[type="submit"]');
