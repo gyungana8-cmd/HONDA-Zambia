@@ -27,6 +27,9 @@
    if(!driverApp&&snap.admin)add("Administrator portal","Manage the TWENDE system","admin","🛡️");
    if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Driver portal","View and accept assigned ride requests","driver","🚗");
    if(!adminApp&&(snap.role==="owner"||snap.hasOwnerAccess))add("Vehicle owner portal","Manage fleet, drivers and income","owner","🔑");
+   if(!adminApp&&!snap.hasDriverRegistration&&!snap.hasOwnerAccess&&!snap.admin){
+    add("Apply as Rider / Driver","Create a partner account and wait for TWENDE approval","apply-driver","🚗");
+   }
    if(!options.children.length){const p=document.createElement("p");p.className="muted";p.textContent="No approved driver or vehicle-owner access is linked to this account yet.";options.append(p);}
    $("#twendeRoleSignOut")?.classList.remove("hidden");
   }
@@ -49,6 +52,13 @@
   }
   const dlg=$("#authDialog"),login=$("#loginForm"),register=$("#registerForm");
   if(!dlg||!login){console.error("TWENDE sign-in dialog is missing");return;}
+  if(portal==="apply-driver"){
+   login.classList.add("hidden");register?.classList.remove("hidden");
+   const title=register?.querySelector("h2");if(title)title.textContent="Apply to join TWENDE as a Rider / Driver";
+   const roleField=$("#registerRole");if(roleField)roleField.value="driver";
+   requestAnimationFrame(()=>{try{if(!dlg.open)dlg.showModal();}catch(err){dlg.setAttribute("open","");dlg.style.display="block";}});
+   return;
+  }
   login.classList.remove("hidden");register?.classList.add("hidden");
   const title=login.querySelector("h2");
   if(title)title.textContent=portal==="admin"?"Administrator sign in":portal==="owner"?"Vehicle owner sign in":"Driver sign in";
