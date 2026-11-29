@@ -1034,11 +1034,13 @@ async function loadAdminDashboard(){
       sections.push('<h3>Financial overview — completed taxi trips</h3><div class="owner-metrics"><article class="metric-card"><span>Car taxi trip value</span><strong>'+money(carValue)+'</strong><small>'+completed.filter(x=>x.service_type==="car").length+' completed trips</small></article><article class="metric-card"><span>Motorcycle taxi trip value</span><strong>'+money(motoValue)+'</strong><small>'+completed.filter(x=>x.service_type==="motorcycle").length+' completed trips</small></article><article class="metric-card"><span>Total completed trip value</span><strong>'+money(carValue+motoValue)+'</strong><small>Estimated fares recorded, not verified cash receipts or company commission</small></article></div>');
     }
   }
+  let adminFleetRows=[];
   if(canReviewFleet){
     const {data:vehicles,error}=await db.from("driver_vehicles").select("id,user_id,driver_name,phone,vehicle_type,vehicle_make,vehicle_model,plate_number,operating_area,approval_status,is_online,last_latitude,last_longitude,location_updated_at,created_at").order("created_at",{ascending:false});
     if(error)sections.push('<h3>Driver and vehicle applications</h3><p class="muted">Vehicle applications unavailable: '+esc(error.message)+'</p>');
     else{
       const rows=vehicles||[];
+      adminFleetRows=rows;
       const onlineCount=rows.filter(v=>v.is_online&&v.approval_status==="approved").length;
       const vehicleHtml=rows.map(v=>{
         const online=v.is_online&&v.approval_status==="approved";
@@ -1057,11 +1059,10 @@ async function loadAdminDashboard(){
   const fleetMapHost=document.createElement("section");
   fleetMapHost.id="twendeAdminFleetMapSection";
   fleetMapHost.style.cssText="margin:18px 0;padding:14px;border:1px solid var(--line,#ddd);border-radius:16px;background:#fff";
-  const fleetVehicles=typeof rows!=="undefined" ? rows : [];
+  const fleetVehicles=adminFleetRows;
   const mappedFleet=fleetVehicles.filter(v=>v.approval_status==="approved"&&v.is_online&&Number.isFinite(Number(v.last_latitude))&&Number.isFinite(Number(v.last_longitude))&&v.last_latitude!==null&&v.last_longitude!==null);
   if(canReviewFleet){
     fleetMapHost.innerHTML='<h3 style="margin-top:0">Live Fleet Map — Mufumbwe</h3><p class="muted">Showing approved online vehicles with a recorded GPS position. Select a marker for driver and vehicle details.</p><div id="twendeAdminFleetMap" role="region" aria-label="Map of online TWENDE vehicles in Mufumbwe" style="height:380px;min-height:280px;border-radius:12px;overflow:hidden;background:#eef1f3"></div><p class="muted" id="twendeAdminFleetMapStatus" style="margin-bottom:0"></p>';
-    const fleetSection=host.querySelector(".owner-metrics")?.parentElement;
     const fleetHeading=[...host.querySelectorAll("h3")].find(h=>h.textContent.includes("Live Fleet Control Centre"));
     if(fleetHeading)fleetHeading.insertAdjacentElement("afterend",fleetMapHost);
     if(!mappedFleet.length){
