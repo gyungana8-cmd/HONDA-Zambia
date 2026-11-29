@@ -576,6 +576,42 @@
     }
     setStatus("Destination selected. Choose Book TWENDE Taxi or Book TWENDE Motorcycle.");
   });
+  // Quick destination cards select a coordinate-backed place and reveal taxi choices.
+  window.twendeSelectQuickDestination=async name=>{
+    window.twendeOpenBookingDialog?.();
+    setStatus("Preparing "+name+"…");
+    try{
+      if(!userPoint) await locate();
+      const matches=await searchPlaces(name);
+      if(!matches.length)throw new Error("We could not verify the map location for "+name+". Please search for it by name or use the map pin.");
+      const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const target=normalized(name);
+      const place=matches.find(item=>{
+        const label=normalized(item.label);
+        return label.startsWith(target)||target.startsWith(label)||target.split(" ").every(word=>label.includes(word));
+      })||matches[0];
+      destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label:place.label};
+      window.twendeDestinationCoords=destinationPoint;
+      $("#rideDestination").value=place.label;
+      $("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
+      $("#twendeDestinationSearch").value=place.label;
+      $("#twendeDestinationResults").replaceChildren();
+      $("#twendeDestinationResults").hidden=true;
+      $("#twendeMapDetails").hidden=false;
+      await ensureMap();
+      showPickup();showDestination();
+      map.fitBounds([[userPoint.lat,userPoint.lng],[destinationPoint.lat,destinationPoint.lng]],{padding:[34,34]});
+      await drawRoute();
+      setStatus("Destination selected: "+place.label+". Choose a car taxi or motorcycle taxi to see your fare.");
+      const grid=home.querySelector(".service-grid");
+      if(grid)grid.classList.remove("twende-ride-choice-collapsed");
+      grid?.scrollIntoView({behavior:"smooth",block:"nearest"});
+      return destinationPoint;
+    }catch(error){
+      setStatus(error.message||"Could not prepare this destination. Please try searching for it.");
+      return null;
+    }
+  };
   // Taxi cards open the booking dialog directly from their own click action.
   window.addEventListener("twende-session-ready",()=>{if(map&&userPoint)refreshDrivers();});
   const originalRefresh=window.refreshTwendeRideViews;
