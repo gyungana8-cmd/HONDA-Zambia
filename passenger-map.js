@@ -68,11 +68,38 @@
   bookingDialog.append(panel);
   const quickDirectory=document.querySelector("#twendePassengerWelcome .twende-quick-directory");
   if(quickDirectory)bookingDialog.append(quickDirectory);
+  const choicePage=document.createElement("section");
+  choicePage.className="twende-choice-page";
+  choicePage.hidden=true;
+  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and destination</button><div class="twende-choice-intro"><span class="eyebrow">YOUR RIDE</span><h2>Choose your taxi</h2><p>How would you like to travel?</p><div class="twende-choice-route"><span id="twendeChoicePickup">Pickup location</span><b>↓</b><span id="twendeChoiceDestination">Destination</span></div></div>';
   if(serviceGrid){
-    serviceGrid.classList.add("twende-ride-choice-collapsed");
-    bookingDialog.append(serviceGrid);
+    serviceGrid.classList.remove("twende-ride-choice-collapsed","twende-services-hidden");
+    choicePage.append(serviceGrid);
   }
+  bookingDialog.append(choicePage);
+  const bookingTitle=$("#twendeBookingTitle");
+  const bookingDescription=bookingDialog.querySelector(".twende-booking-dialog-head p");
+  const showRouteStep=()=>{
+    choicePage.hidden=true;
+    panel.hidden=false;
+    if(quickDirectory)quickDirectory.hidden=false;
+    if(bookingTitle)bookingTitle.textContent="Book a Ride";
+    if(bookingDescription)bookingDescription.textContent="Set your pickup and destination, then proceed.";
+  };
+  const showChoiceStep=()=>{
+    panel.hidden=true;
+    if(quickDirectory)quickDirectory.hidden=true;
+    choicePage.hidden=false;
+    $("#twendeChoicePickup").textContent=$("#ridePickup").value.trim()||"Pickup location";
+    $("#twendeChoiceDestination").textContent=$("#rideDestination").value.trim()||"Destination";
+    if(bookingTitle)bookingTitle.textContent="Choose your taxi";
+    if(bookingDescription)bookingDescription.textContent="Select car taxi or motorcycle taxi to continue.";
+    if(serviceGrid)serviceGrid.classList.remove("twende-services-hidden","twende-ride-choice-collapsed");
+    choicePage.scrollTop=0;
+  };
+  choicePage.querySelector("#twendeBackToRoute").addEventListener("click",showRouteStep);
   window.twendeOpenBookingDialog=()=>{
+    showRouteStep();
     if(!bookingDialog.open)bookingDialog.showModal();
     setTimeout(()=>{if(map)map.invalidateSize(true);},180);
   };
@@ -567,9 +594,8 @@
     if(!destinationPoint){setStatus("Confirm the destination drop-off pin on the map before proceeding.");activePinMode="destination";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView([userPoint.lat,userPoint.lng],14);return;}
     try{await ensureMap();showPickup();showDestination();await drawRoute();}
     catch(e){setStatus(e.message||"The route could not be confirmed. Adjust the pickup or drop-off pin.");return;}
-    setStatus("Route confirmed. Choose a car taxi or motorcycle taxi; the fare will be displayed.");
-    if(serviceGrid)serviceGrid.classList.remove("twende-ride-choice-collapsed");
-    serviceGrid?.scrollIntoView({behavior:"smooth",block:"center"});
+    setStatus("Route confirmed. Choose your preferred taxi.");
+    showChoiceStep();
   });
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
