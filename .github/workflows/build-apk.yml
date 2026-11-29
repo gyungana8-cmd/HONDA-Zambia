@@ -186,7 +186,7 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const namesBundle = html.indexOf('data/twende-mufumbwe-location-names.js');
           const bundle = html.indexOf('data/twende-mufumbwe-destinations.js');
-          const map = html.indexOf('passenger-map.js?v=20261129-quick-destination-fare2');
+          const map = html.indexOf('passenger-map.js');
           if (bundle < 0 || namesBundle < 0 || map < 0 || bundle > map || namesBundle > map) throw new Error('Mufumbwe bundles must load before passenger-map.js');
           const passengerWelcome = fs.readFileSync('twende-passenger-welcome.js', 'utf8');
           if (!passengerWelcome.includes('window.TWENDE_MUFUMBWE_LOCATION_NAMES=places')) throw new Error('Quick book directory does not use the Mufumbwe location names');
