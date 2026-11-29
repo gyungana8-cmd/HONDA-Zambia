@@ -180,6 +180,209 @@
       "route_geometry": null,
       "verification_status": "route_names_recorded_gps_and_road_route_pending",
       "notes": "Phase 1 route candidate. Origin and destination names are recorded; verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kalambo",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalambo",
+        "name": "Kalambo",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kamabuta",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kamabuta",
+        "name": "Kamabuta",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-zone-a",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-zone-a",
+        "name": "Zone A",
+        "category": "residential_zone",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-zone-c",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-zone-c",
+        "name": "Zone C",
+        "category": "residential_zone",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-ftc",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-ftc",
+        "name": "FTC",
+        "category": "institution",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kalende",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalende",
+        "name": "Kalende",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-boarding-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-boarding-school",
+        "name": "Mufumbwe Boarding School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
     }
   ]
 }
