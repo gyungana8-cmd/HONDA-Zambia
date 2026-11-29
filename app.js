@@ -12,7 +12,7 @@ const TWENDE_PASSENGER_NATIVE_APP = window.location.protocol === "file:" && !TWE
 if (TWENDE_PARTNER_APP) document.body.classList.add("partner-entry-mode");
 if (TWENDE_PASSENGER_NATIVE_APP) document.documentElement.classList.add("twende-passenger-app");
 let currentUser = null, currentProfile = null, role = "rider";
-let verifiedAdmin = false, hasDriverRegistration = false, hasOwnerAccess = false, currentAdminRole = null;
+let verifiedAdmin = false, hasDriverRegistration = false, hasOwnerAccess = false, currentAdminRole = null, pendingPartnerApproval = false;
 let activePortal = null, activePortalUserId = null;
 Object.defineProperty(window, "currentTwendeUser", { configurable:true, get:()=>currentUser });
 Object.defineProperty(window, "currentTwendeProfile", { configurable:true, get:()=>currentProfile });
@@ -86,7 +86,7 @@ function updateUI() {
   $("#nav")?.classList.toggle("hidden",guest);
   $("#adminNav")?.classList.toggle("hidden",!isAdmin);
   $("#ride-services")?.classList.toggle("hidden",!guest);
-  $("#driver-panel")?.classList.toggle("hidden",guest||!isDriver);
+  $("#driver-panel")?.classList.toggle("hidden",guest||!isDriver);\n  $("#twendePendingApproval")?.classList.toggle("hidden",!pendingPartnerApproval);
   $("#adminPanel")?.classList.toggle("hidden",!isAdmin);
   $("#dashboard")?.classList.toggle("hidden",!isOwner);
   window.twendeRoleSnapshot={role,activePortal:guest?null:activePortal,admin:verifiedAdmin,adminRole:currentAdminRole||null,hasDriverRegistration,hasOwnerAccess,guest:!currentUser||isGuestRider(),signedIn:!!currentUser};
@@ -138,7 +138,7 @@ async function loadProfile(user) {
   verifiedAdmin=!adminCheck.error && adminCheck.data===true;
   currentAdminRole=adminRoleCheck.error?null:adminRoleCheck.data;
   hasDriverRegistration=(!driverCheck.error && (driverCheck.data||[]).length>0) || (!partnerAccess.error && (partnerAccess.data||[]).some(x=>x.partner_type==="driver"));
-  hasOwnerAccess=!partnerAccess.error && (partnerAccess.data||[]).some(x=>
+  pendingPartnerApproval=!partnerAccess.error && (partnerAccess.data||[]).some(x=>x.partner_type==="driver" && x.application_status==="pending");\n  hasOwnerAccess=!partnerAccess.error && (partnerAccess.data||[]).some(x=>
     x.partner_type==="vehicle_owner" && x.application_status==="approved" && x.account_status==="active"
   );
   if(hasOwnerAccess && !hasDriverRegistration) role="owner";
@@ -230,7 +230,7 @@ async function processTwendeSession(session) {
     }
     window.twendeRequestedPortal=null;
   }
-  if (currentUser && window.TwendePush?.requestPushToken) window.TwendePush.requestPushToken();
+  if(pendingPartnerApproval)toast("Your TWENDE driver application is awaiting approval. Go Online will be enabled after approval.");\n  if (currentUser && window.TwendePush?.requestPushToken) window.TwendePush.requestPushToken();
   if(currentUser && !isGuestRider()) { $("#authDialog").close(); }
   else if(!currentUser) { $("#dashboardIntro").textContent="Sign in to view your bookings and listings."; $("#dashboardContent").innerHTML=""; }
 }
