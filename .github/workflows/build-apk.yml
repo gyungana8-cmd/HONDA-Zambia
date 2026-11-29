@@ -290,8 +290,8 @@ jobs:
           if (!html.includes('<script src="app.js?v=')) throw new Error('Passenger app.js bundle is not loaded.');
           if (/get_twende_surge_multiplier|surgeMultiplier|surge_multiplier|Demand pricing|current demand/i.test(fares + app + html)) throw new Error('Surge pricing references must be removed from the passenger fare and booking flow.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
-          if (!fares.includes('Car: "+money(carFare)')) throw new Error('Car route fare is not displayed.');
-          if (!fares.includes('Motorcycle: "+money(motorcycleFare)')) throw new Error('Motorcycle route fare is not displayed.');
+          if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
+          if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
           if (!html.includes('gps-fares.js?v=20261129-standard-fares1')) throw new Error('Standard fare asset version is not loaded.');
           if (!html.includes('passenger-map.js?v=20261129-direct-taxi-choice2')) throw new Error('Proceed button fix asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
