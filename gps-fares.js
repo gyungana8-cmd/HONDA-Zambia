@@ -180,7 +180,7 @@
     if(data!==true) throw new Error(label+" is outside Mufumbwe District. TWENDE accepts trips only within Mufumbwe.");
     return {lat,lng};
   }
-  const normalizePlaceName=value=>String(value||"").trim().replace(/\\s+/g," ").toLocaleLowerCase();
+  const normalizePlaceName=value=>String(value||"").trim().replace(/\s+/g," ").toLocaleLowerCase();
   async function resolveDestination(destinationLabel) {
     const db=getTwendeFareDb();
     const selected=window.twendeDestinationCoords;
