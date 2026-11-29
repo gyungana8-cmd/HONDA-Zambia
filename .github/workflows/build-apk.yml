@@ -178,7 +178,7 @@ jobs:
           }
           const html = fs.readFileSync('index.html', 'utf8');
           const bundle = html.indexOf('data/twende-mufumbwe-destinations.js');
-          const map = html.indexOf('passenger-map.js?v=20261129-quick-destination-fare1');
+          const map = html.indexOf('passenger-map.js?v=20261129-quick-destination-fare2');
           if (bundle < 0 || map < 0 || bundle > map) throw new Error('Destination bundle must load before passenger-map.js');
           const passenger = fs.readFileSync('passenger-map.js', 'utf8');
           if (!passenger.includes('window.TWENDE_MUFUMBWE_DESTINATIONS')) throw new Error('Passenger map does not consume bundled directory');
@@ -267,7 +267,7 @@ jobs:
           if (!fares.includes('routeSummary.insertAdjacentElement("afterend",estimate)')) throw new Error('Fare estimate is not shown beside route summary.');
           if (!app.includes('$("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}))')) throw new Error('Taxi choice does not trigger fare recalculation.');
           if (!fares.includes('Estimated fare: ')) throw new Error('Calculated fare output is missing.');
-          if (!html.includes('passenger-map.js?v=20261129-quick-destination-fare1')) throw new Error('Quick destination map asset version not loaded.');
+          if (!html.includes('passenger-map.js?v=20261129-quick-destination-fare2')) throw new Error('Quick destination map asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           console.log('Verified quick destination selection, taxi choice, and route fare calculation.');
           NODE
