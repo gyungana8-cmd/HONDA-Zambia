@@ -39,3 +39,22 @@ body.passenger-mode #ride-services .service-grid:not(.twende-ride-choice-collaps
 body.passenger-mode .twende-book-primary[aria-expanded="true"]{
  background:#ffcc00!important;color:#171717!important;
 }
+
+/* Booking workspace: GPS, pickup, destination, map and ride choices live inside Book a Ride. */
+.twende-booking-dialog{
+ width:min(94vw,620px);max-width:620px;max-height:90vh;overflow-y:auto;
+ border:1px solid #e2e5e8;border-radius:28px;padding:18px;
+ background:#f7f8fa;color:#171717;box-shadow:0 22px 70px #0005;
+}
+.twende-booking-dialog::backdrop{background:#1119;backdrop-filter:blur(3px)}
+.twende-booking-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.twende-booking-dialog-head h2{font-size:25px;margin:4px 0}
+.twende-booking-dialog-head p{font-size:13px;color:#68727b;margin:0}
+.twende-booking-close{width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#171717;font-size:27px;line-height:1}
+.twende-booking-dialog .twende-live-panel{margin:0 0 16px;padding:16px;border:1px solid #e0e3e6;border-radius:22px;background:#fff}
+.twende-booking-dialog #twendePassengerMap{height:260px;min-height:220px}
+.twende-booking-dialog .service-grid{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin:12px 0 0!important}
+.twende-booking-dialog .service-grid:before{content:"Choose your ride";font-size:22px;font-weight:900;color:#171717;margin:4px 0}
+.twende-booking-dialog .service-card{min-height:145px!important;display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(115px,.8fr)!important;align-items:center!important;padding:10px!important;border:1px solid #e5e5e5!important;border-radius:18px!important;background:#fff!important}
+.twende-booking-dialog .service-vehicle-image{height:125px!important}
+@media(max-width:420px){.twende-booking-dialog{width:96vw;max-height:92vh;padding:13px;border-radius:22px}.twende-booking-dialog .twende-live-panel{padding:12px}.twende-booking-dialog #twendePassengerMap{height:220px;min-height:190px}}
