@@ -818,6 +818,325 @@
       "route_geometry": null,
       "verification_status": "proposed_destination_pending_local_confirmation",
       "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-munyambala",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-munyambala",
+        "name": "Munyambala",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kashima-east",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kashima-east",
+        "name": "Kashima East",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kashima-west",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kashima-west",
+        "name": "Kashima West",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-mil-uji",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-mil-uji",
+        "name": "Miluji",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-mushima",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-mushima",
+        "name": "Mushima",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-lalafuta",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-lalafuta",
+        "name": "Lalafuta",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kaminzekenzeke",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kaminzekenzeke",
+        "name": "Kaminzekenzeke",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-shongwa",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-shongwa",
+        "name": "Shongwa",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-jivundu",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-jivundu",
+        "name": "Jivundu",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kabanda",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kabanda",
+        "name": "Kabanda",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-dongwe",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-dongwe",
+        "name": "Dongwe",
+        "category": "community_or_settlement",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
     }
   ]
 }
