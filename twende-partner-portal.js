@@ -8,17 +8,28 @@
   const host=document.getElementById("driverDashboard");
   if(!host||!window.twendeRoleSnapshot?.signedIn||window.twendeRoleSnapshot.guest||window.twendeRoleSnapshot.activePortal!=="driver")return;
   if(host.querySelector("#twendeDriverApplicationStatus"))return;
-  const {data,error}=await db.rpc("twende_submit_partner_application",{p_partner_type:"driver",p_vehicle_types:[]});
-  const {data:access, error:accessError}=await db.rpc("twende_get_partner_access");
-  // Profile loading and portal selection can overlap; re-check after async calls
-  // so two concurrent renders cannot append duplicate account-status cards.
+  const {data:access,error:accessError}=await db.rpc("twende_get_partner_access");
   if(!host.isConnected||window.twendeRoleSnapshot?.activePortal!=="driver"||host.querySelector("#twendeDriverApplicationStatus"))return;
   const item=(access||[]).find(x=>x.partner_type==="driver");
   const panel=document.createElement("section");panel.id="twendeDriverApplicationStatus";panel.className="dash-card";
-  if(error||accessError){
-   panel.innerHTML='<h3>Driver partner application</h3><p class="muted">Partner registration setup is pending. Ask the Primary Administrator to apply the partner lifecycle database migration.</p>';
+  if(accessError){
+   panel.innerHTML='<h3>Rider / driver application</h3><p class="muted">Partner registration setup is pending. Ask the Primary Administrator to apply the partner lifecycle database migration.</p>';
+  }else if(item){
+   panel.innerHTML='<h3>Rider / driver application</h3><p>Vehicle categories: <strong>'+esc((item.vehicle_types||[]).join(", ")||"Not specified")+'</strong></p><p>Application status: <strong>'+esc(item.application_status||"pending")+'</strong> • Account status: <strong>'+esc(item.account_status||"pending")+'</strong></p><p class="muted">You can go online after your driver application and vehicle have been approved.</p>';
   }else{
-   panel.innerHTML='<h3>Driver partner account</h3><p>Application status: <strong>'+esc(item?.application_status||"pending")+'</strong> • Account status: <strong>'+esc(item?.account_status||"pending")+'</strong></p><p class="muted">Vehicle approval and driver partner account approval are both required before operating. Contact TWENDE support if your details need correction.</p>';
+   panel.innerHTML='<h3>Apply to become a TWENDE rider</h3><p class="muted">Tell us which vehicle you will use. You may select a car, motorcycle or both. Your application must be approved before you can go online.</p><form id="twendeDriverApplicationForm" class="twende-partner-application"><label><input type="checkbox" name="driverVehicleType" value="car"> I have a car taxi</label><label><input type="checkbox" name="driverVehicleType" value="motorcycle"> I have a motorcycle taxi</label><button class="btn btn-red" type="submit">Submit rider application</button></form>';
+   panel.addEventListener("submit",async e=>{
+    if(e.target.id!=="twendeDriverApplicationForm")return;
+    e.preventDefault();
+    const types=[...e.target.querySelectorAll('input[name="driverVehicleType"]:checked')].map(x=>x.value);
+    if(!types.length){toast("Select car taxi, motorcycle taxi or both.");return;}
+    const b=e.submitter;b.disabled=true;
+    const {error}=await db.rpc("twende_submit_partner_application",{p_partner_type:"driver",p_vehicle_types:types});
+    b.disabled=false;
+    if(error){toast("Rider application failed: "+error.message);return;}
+    toast("Rider application submitted for review.");
+    panel.remove();await renderDriverApplication();
+   });
   }
   host.appendChild(panel);
  }
