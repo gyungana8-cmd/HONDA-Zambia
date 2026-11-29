@@ -4,92 +4,18 @@
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const places=[
    "Boma / Town Centre",
-   "Boma Rural Health Centre",
-   "Chief Chizela's Palace",
-   "Chizela",
-   "Chizela Primary School",
-   "Council Compound",
-   "Dongwe",
-   "FTC",
-   "Jairos Fumpa",
-   "Jairos Fumpa Secondary School",
-   "Jivundu",
-   "Jivundu Health Post",
-   "Jolly Bees School",
-   "Kabanda",
-   "Kabanda RHC",
-   "Kabanga Health Post",
-   "Kabipupu",
-   "Kabipupu RHC",
-   "Kajeje Community School",
-   "Kakilufya Primary School",
-   "Kalambo",
-   "Kalambu",
-   "Kalende",
-   "Kalende Bible College",
-   "Kalende Rural Health Post",
-   "Kalengwa",
-   "Kalengwa Health Centre",
-   "Kalengwa Mine",
-   "Kalongelo Health Post",
-   "Kamabuta",
-   "Kamayembe School Site",
-   "Kamazovu Health Post",
-   "Kaminzekenzeke",
-   "Kaminzekenzeke Day Secondary School",
-   "Kaminzekenzeke Health Centre",
-   "Kamipingo Community School",
-   "Kasange Community School",
-   "Kashima East",
-   "Kashima Health Centre",
-   "Kashima West",
-   "Kawama Health Post",
-   "Kikonge",
-   "Kikonge Gold Mining Area",
-   "Kikonge Health Post",
-   "Kilale",
-   "Lalafuta",
-   "Lalafuta Health Post",
-   "Lubilo Health Post",
-   "Lumwe Health Post",
-   "Lumwe West Community School",
-   "Matushi",
-   "Matushi Health Centre",
-   "Matushi Police Post",
-   "Miluji",
-   "Miluji Health Post",
-   "Mpasela Malangulusha School",
-   "Mufumbwe Boarding School",
+   "Mufumbwe District Hospital",
+   "Mufumbwe Main Market",
+   "Mufumbwe Secondary School",
    "Mufumbwe Day Secondary School",
+   "Council Compound",
+   "Mufumbwe Town Council Civic Centre",
+   "ZESCO",
+   "Mufumbwe Police Station",
    "Mufumbwe District Administration Office",
    "Mufumbwe District Health Office",
-   "Mufumbwe District Hospital",
-   "Mufumbwe Health Centre (HAHC)",
-   "Mufumbwe Main Market",
-   "Mufumbwe Police Station",
-   "Mufumbwe Secondary School",
-   "Mufumbwe Town Council Civic Centre",
    "Mufumbwe Youth and Skills Development Centre",
-   "Munyambala",
-   "Munyambala RHC",
-   "Mushima",
-   "Mushima Health Centre",
-   "Mushima Police Post",
-   "Musonweji",
-   "Musonweji Health Post",
-   "Ndunga Primary School",
-   "Nyansonso Health Post",
-   "Shimpandanga",
-   "Shongwa",
-   "Shukwe",
-   "Shukwe Day Secondary School",
-   "Shukwe Health Post",
-   "Shungulu Health Post",
-   "Wishimanga Health Post",
-   "ZAWA",
-   "ZESCO",
-   "Zone A",
-   "Zone C"
+   "Boma Rural Health Centre"
  ];
  window.TWENDE_MUFUMBWE_LOCATION_NAMES=places;
  const panel=document.createElement("section");
@@ -145,10 +71,19 @@
   if(typeof window.openTwendeRideDialog==="function")window.openTwendeRideDialog(service==="motorcycle"?"motorcycle":"car");
   else if(typeof toast==="function")toast("TWENDE booking is still loading. Please try again.");
  };
- document.querySelector("#twendeBookingDialog")?.addEventListener("click",event=>{
+ // Delegate clicks from the actual homepage directory. The directory is
+ // created after passenger-map.js, so listening on the booking dialog misses
+ // these homepage taps and made the shortcut cards appear unresponsive.
+ panel.querySelector(".twende-directory-grid")?.addEventListener("click",event=>{
   const button=event.target.closest("[data-twende-place]");
   if(!button)return;
-  window.twendeSelectQuickDestination?.(button.dataset.twendePlace);
+  event.preventDefault();
+  if(typeof window.twendeSelectQuickDestination==="function"){
+    window.twendeSelectQuickDestination(button.dataset.twendePlace);
+  }else{
+    const toast=document.querySelector("#toast");
+    if(toast){toast.textContent="TWENDE booking is still loading. Please try again.";toast.classList.add("show");}
+  }
  });
  $("#twendeWelcomeSupport")?.addEventListener("click",()=>{
   const tab=$("#twendeTabSupport");
