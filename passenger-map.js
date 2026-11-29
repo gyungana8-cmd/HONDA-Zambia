@@ -177,6 +177,7 @@
       userPoint={...point,label};
       window.twendePickupCoords=userPoint;
       $("#ridePickup").value=label;
+      $("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
       showPickup();
       map.setView([point.lat,point.lng],16);
       setStatus("Pickup adjusted on the map. Choose a TWENDE taxi below.");
@@ -271,6 +272,7 @@
     userPoint={lat:pos.coords.latitude,lng:pos.coords.longitude,label:"Current GPS location ("+pos.coords.latitude.toFixed(5)+", "+pos.coords.longitude.toFixed(5)+")"};
     window.twendePickupCoords=userPoint;
     $("#ridePickup").value=userPoint.label;
+    $("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
     if($("#twendePickupSearch"))$("#twendePickupSearch").value=userPoint.label;
     const locationLabel=$("#twendeCurrentLocation");
     if(locationLabel)locationLabel.textContent="Finding your address…";
@@ -534,6 +536,7 @@
     destinationPoint=place;
     window.twendeDestinationCoords=place;
     $("#rideDestination").value=place.label;
+    $("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
     const destinationResults=$("#twendeDestinationResults");
     if(destinationResults){destinationResults.replaceChildren();destinationResults.hidden=true;}
     $("#twendeDestinationSearch").value=place.label;
