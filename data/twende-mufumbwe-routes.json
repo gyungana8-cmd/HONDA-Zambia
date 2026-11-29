@@ -1137,6 +1137,209 @@
       "route_geometry": null,
       "verification_status": "proposed_destination_pending_local_confirmation",
       "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-musonweji",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-musonweji",
+        "name": "Musonweji",
+        "category": "ward_or_community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_ward_name_pending_gps",
+      "notes": "Listed as a Dongwe Constituency ward on the Mufumbwe Town Council district profile. Confirm the passenger pickup hub and GPS/road route locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kilale",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kilale",
+        "name": "Kilale",
+        "category": "ward_or_community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_ward_name_pending_gps",
+      "notes": "Listed as a Dongwe Constituency ward on the Mufumbwe Town Council district profile. Confirm the passenger pickup hub and GPS/road route locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-shimpandanga",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-shimpandanga",
+        "name": "Shimpandanga",
+        "category": "ward_or_community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_ward_name_pending_gps",
+      "notes": "Listed as a Dongwe Constituency ward on the Mufumbwe Town Council district profile. Confirm the passenger pickup hub and GPS/road route locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kalambu",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalambu",
+        "name": "Kalambu",
+        "category": "ward_or_community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "ward_name_spelling_requires_confirmation",
+      "notes": "The Council district profile uses Kalambu, while another Council page uses Kalambo. Kept as a separate candidate pending confirmation whether these are spelling variants or distinct places. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-matushi-police-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-matushi-police-post",
+        "name": "Matushi Police Post",
+        "category": "police_post",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_service_point_name_pending_gps",
+      "notes": "Police post listed on the Mufumbwe Town Council district profile. Confirm exact site, GPS coordinates and road route locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-mushima-police-post",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-mushima-police-post",
+        "name": "Mushima Police Post",
+        "category": "police_post",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_service_point_name_pending_gps",
+      "notes": "Police post listed on the Mufumbwe Town Council district profile. Confirm exact site, GPS coordinates and road route locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-town-council-civic-centre",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-town-council-civic-centre",
+        "name": "Mufumbwe Town Council Civic Centre",
+        "category": "government_office",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "official_service_point_name_pending_gps",
+      "notes": "Civic Centre is identified by the Mufumbwe Town Council website as the local authority location. Confirm exact entrance/pickup point and GPS coordinates locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
     }
   ]
 }
