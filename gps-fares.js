@@ -196,7 +196,7 @@
     const calculated=Math.max(minimum,base+Number(km)*rate);
     let multiplier=1;
     try{const {data,error}=await db.rpc("get_twende_surge_multiplier",{p_service_type:service});if(!error&&Number.isFinite(Number(data)))multiplier=Math.max(1,Math.min(1.5,Number(data)));}catch(error){console.warn("TWENDE surge lookup unavailable; using base fare:",error);}
-    return Math.round(calculated*multiplier*100)/100;
+    return {fare:Math.round(calculated*multiplier*100)/100,multiplier};
   }
   async function publishDriverLocation(coords){
     if(!coords||!window.twendeDb||locationPublishBusy)return;
@@ -301,7 +301,7 @@
       const [carFare,motorcycleFare]=await Promise.all([
         fareFor("car",km),fareFor("motorcycle",km)
       ]);
-      const fare=type==="car"?carFare:motorcycleFare;
+      const selectedFare=type==="car"?carFare:motorcycleFare;\n      const fare=selectedFare.fare;
       // Discard late responses if the passenger changed either field, service,
       // or selected map coordinates while routing/fare lookup was in progress.
       if(calculationVersion!==fareCalculationVersion ||
@@ -309,8 +309,8 @@
          destinationLabel!==($("#rideDestination")?.value.trim()||"") ||
          type!==($("#rideServiceType")?.value||"") ||
          startingCoordinates!==coordinateSignature()) return null;
-      passengerFareEstimate={pickupLabel,destinationLabel,type,pickup,destination,km,fare};
-      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare)+" • Motorcycle: "+money(motorcycleFare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+" (cash to driver)";
+      passengerFareEstimate={pickupLabel,destinationLabel,type,pickup,destination,km,fare,surgeMultiplier:selectedFare.multiplier};
+      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare.fare)+" • Motorcycle: "+money(motorcycleFare.fare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+" (cash to driver)";
       estimate.classList.add("fare-ready");
       return passengerFareEstimate;
     }
