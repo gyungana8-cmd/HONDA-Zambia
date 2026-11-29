@@ -246,7 +246,7 @@ jobs:
           console.log('Verified 25 unique coordinate records, Zambia bounds, verification warnings and script order.');
           NODE
 
-      - name: Validate passenger two-step taxi selection
+      - name: Validate passenger Book a Ride GPS workspace
         shell: bash
         run: |
           set -euo pipefail
@@ -254,9 +254,16 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const js = fs.readFileSync('twende-passenger-welcome.js', 'utf8');
+          const map = fs.readFileSync('passenger-map.js', 'utf8');
           const css = fs.readFileSync('twende-passenger-welcome.css', 'utf8');
-          if (!js.includes('id="twendeWelcomeBook"')) {
-            throw new Error('Missing dynamically rendered Book a Ride button.');
+          if (!js.includes('id="twendeWelcomeBook"') ||
+              !js.includes('window.twendeOpenBookingDialog()')) {
+            throw new Error('Book a Ride does not open the booking workspace.');
+          }
+          if (!map.includes('bookingDialog.id="twendeBookingDialog"') ||
+              !map.includes('bookingDialog.append(panel)') ||
+              !map.includes('bookingDialog.append(serviceGrid)')) {
+            throw new Error('GPS, map and ride choices are not inside the booking dialog.');
           }
           for (const expected of [
             'twendePassengerChooseService(&quot;car&quot;)',
@@ -264,15 +271,15 @@ jobs:
           ]) {
             if (!html.includes(expected)) throw new Error('Missing taxi choice handler: ' + expected);
           }
-          if (!js.includes('serviceGrid.classList.add("twende-ride-choice-collapsed")') ||
-              !js.includes('window.twendePassengerChooseService=service=>')) {
-            throw new Error('Passenger Book a Ride flow is incomplete.');
+          if (!js.includes('window.twendePassengerChooseService=service=>') ||
+              !js.includes('window.twendeCloseBookingDialog?.()')) {
+            throw new Error('Taxi choices do not continue into the selected booking form.');
           }
-          if (!css.includes('.service-grid.twende-ride-choice-collapsed') ||
-              !css.includes('display:none!important')) {
-            throw new Error('Taxi choices are not hidden until requested.');
+          if (!css.includes('.twende-booking-dialog') ||
+              !css.includes('#twendePassengerMap')) {
+            throw new Error('Booking dialog or map styling is missing.');
           }
-          console.log('Verified: passenger taps Book a Ride, then chooses car or motorcycle taxi.');
+          console.log('Verified: Book a Ride opens GPS and map workspace, then car/motorcycle selection.');
           NODE
 
       - name: Build Android APK
