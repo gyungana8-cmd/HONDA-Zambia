@@ -54,7 +54,8 @@ document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click
 
 function isGuestRider(user=currentUser){ return !!user?.is_anonymous; }
 function updateUI() {
-  const guest=TWENDE_PASSENGER_NATIVE_APP || !currentUser || isGuestRider();
+  // Native WebView must not force an authenticated driver back into guest mode.
+  const guest=!currentUser || isGuestRider();
   // A user may hold more than one approved role. The selected portal, not the
   // user's highest privilege, determines which dashboard is visible.
   if(!guest && !activePortal){
