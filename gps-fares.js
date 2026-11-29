@@ -147,7 +147,7 @@
       const pos=await getPosition();
       return {lat:pos.coords.latitude,lng:pos.coords.longitude};
     }
-    return geocode(pickupLabel);
+    throw new Error("GPS pickup is required. Use your current GPS location or confirm your pickup pin on the map.");
   }
   async function routeDistance(from,to) {
     const url="https://router.project-osrm.org/route/v1/driving/"+from.lng+","+from.lat+";"+to.lng+","+to.lat+"?overview=false&alternatives=false&steps=false";
@@ -169,6 +169,44 @@
       return window.twendeDb;
     }
     throw new Error("TWENDE could not connect to its fare service. Please check your internet connection and reopen the app.");
+  }
+  async function assertInsideMufumbwe(point,label) {
+    const lat=Number(point?.lat),lng=Number(point?.lng);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)) throw new Error(label+" coordinates are missing or invalid.");
+    const {data,error}=await getTwendeFareDb().rpc("twende_is_inside_mufumbwe",{
+      longitude:lng,latitude:lat
+    });
+    if(error) throw new Error("TWENDE could not verify "+label.toLowerCase()+" against the Mufumbwe boundary. "+error.message);
+    if(data!==true) throw new Error(label+" is outside Mufumbwe District. TWENDE accepts trips only within Mufumbwe.");
+    return {lat,lng};
+  }
+  const normalizePlaceName=value=>String(value||"").trim().replace(/\s+/g," ").toLocaleLowerCase();
+  async function resolveDestination(destinationLabel) {
+    const db=getTwendeFareDb();
+    const selected=window.twendeDestinationCoords;
+    let point=null;
+    if(selected && selected.label===destinationLabel) {
+      point={lat:Number(selected.lat),lng:Number(selected.lng),label:destinationLabel};
+    } else {
+      const {data:catalogue,error}=await db.from("twende_manual_destinations")
+        .select("destination_name,aliases,latitude,longitude")
+        .eq("is_active",true);
+      if(error) throw new Error("TWENDE could not load its approved Mufumbwe destination directory. "+error.message);
+      const wanted=normalizePlaceName(destinationLabel);
+      const match=(catalogue||[]).find(item=>
+        normalizePlaceName(item.destination_name)===wanted ||
+        (Array.isArray(item.aliases)&&item.aliases.some(alias=>normalizePlaceName(alias)===wanted))
+      );
+      if(match) {
+        point={lat:Number(match.latitude),lng:Number(match.longitude),label:destinationLabel};
+      } else {
+        // Free-text destination search is allowed only when its resolved point
+        // passes the authoritative Mufumbwe polygon check below.
+        point=await geocode(destinationLabel);
+      }
+    }
+    const verified=await assertInsideMufumbwe(point,"Destination");
+    return {...point,lat:verified.lat,lng:verified.lng};
   }
   async function fareFor(type,km) {
     const service=String(type||"").trim().toLowerCase();
@@ -194,9 +232,8 @@
       throw new Error("The "+service+" fare settings contain an invalid amount. Please contact TWENDE support.");
     }
     const calculated=Math.max(minimum,base+Number(km)*rate);
-    let multiplier=1;
-    try{const {data,error}=await db.rpc("get_twende_surge_multiplier",{p_service_type:service});if(!error&&Number.isFinite(Number(data)))multiplier=Math.max(1,Math.min(1.5,Number(data)));}catch(error){console.warn("TWENDE surge lookup unavailable; using base fare:",error);}
-    return {fare:Math.round(calculated*multiplier*100)/100,multiplier};
+    // TWENDE uses standard published fares only. Surge/demand multipliers are disabled.
+    return {fare:Math.round(calculated*100)/100,multiplier:1};
   }
   async function publishDriverLocation(coords){
     if(!coords||!window.twendeDb||locationPublishBusy)return;
@@ -290,12 +327,10 @@
         return null;
       }
       const pickup=await resolvePickup(pickupLabel);
-      if($("#rideDestination")?.dataset.twendePinRequired==="true")throw new Error("Please confirm this destination by setting its drop-off pin on the map before calculating the fare.");
-      const selectedDestination=window.twendeDestinationCoords;
-      const destination=selectedDestination&&selectedDestination.label===destinationLabel
-        ?{lat:Number(selectedDestination.lat),lng:Number(selectedDestination.lng),label:selectedDestination.label}
-        :await geocode(destinationLabel);
-      const km=await routeDistance(pickup,destination);
+      const verifiedPickup=await assertInsideMufumbwe(pickup,"GPS pickup");
+      if($("#rideDestination")?.dataset.twendePinRequired==="true")throw new Error("Please select an approved Mufumbwe destination or confirm its drop-off pin.");
+      const destination=await resolveDestination(destinationLabel);
+      const km=await routeDistance(verifiedPickup,destination);
       // Show both live tariff estimates for every confirmed road route. The
       // selected service's amount remains the value attached to the booking.
       const [carFare,motorcycleFare]=await Promise.all([
@@ -310,8 +345,8 @@
          destinationLabel!==($("#rideDestination")?.value.trim()||"") ||
          type!==($("#rideServiceType")?.value||"") ||
          startingCoordinates!==coordinateSignature()) return null;
-      passengerFareEstimate={pickupLabel,destinationLabel,type,pickup,destination,km,fare,surgeMultiplier:selectedFare.multiplier};
-      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare.fare)+" • Motorcycle: "+money(motorcycleFare.fare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+(selectedFare.multiplier>1?" • Demand pricing ×"+selectedFare.multiplier.toFixed(2):" • Standard demand rate")+" (cash to driver)";
+      passengerFareEstimate={pickupLabel,destinationLabel,type,pickup:verifiedPickup,destination,km,fare,surgeMultiplier:1};
+      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare.fare)+" • Motorcycle: "+money(motorcycleFare.fare)+" • Selected "+(type==="car"?"car":"motorcycle")+" standard fare: "+money(fare)+" • No surge pricing (cash to driver)";
       estimate.classList.add("fare-ready");
       return passengerFareEstimate;
     }
