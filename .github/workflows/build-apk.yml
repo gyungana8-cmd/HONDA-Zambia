@@ -255,12 +255,14 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const js = fs.readFileSync('twende-passenger-welcome.js', 'utf8');
           const css = fs.readFileSync('twende-passenger-welcome.css', 'utf8');
+          if (!js.includes('id="twendeWelcomeBook"')) {
+            throw new Error('Missing dynamically rendered Book a Ride button.');
+          }
           for (const expected of [
-            'id="twendeWelcomeBook"',
             'twendePassengerChooseService(&quot;car&quot;)',
             'twendePassengerChooseService(&quot;motorcycle&quot;)'
           ]) {
-            if (!html.includes(expected)) throw new Error('Missing booking entry point: ' + expected);
+            if (!html.includes(expected)) throw new Error('Missing taxi choice handler: ' + expected);
           }
           if (!js.includes('serviceGrid.classList.add("twende-ride-choice-collapsed")') ||
               !js.includes('window.twendePassengerChooseService=service=>')) {
