@@ -72,8 +72,20 @@
     }
     const rows=apps||[];
     panel.innerHTML='<h3>Partner applications and account activation ('+rows.length+')</h3>'+
-      (rows.map(a=>'<article class="dash-card"><h4>'+esc(a.applicant_name)+' • '+(a.partner_type==="driver"?"Driver":"Vehicle owner")+'</h4><p>'+esc(a.email)+' • '+esc(a.phone)+'</p><p>Vehicle categories: '+esc((a.vehicle_types||[]).join(", ")||"Driver application")+'</p><p>Application: <strong>'+esc(a.application_status)+'</strong> • Account: <strong>'+esc(a.account_status)+'</strong></p>'+(a.review_note?'<p>Review note: '+esc(a.review_note)+'</p>':"")+(a.application_status==="pending"?'<div class="dash-actions"><button class="btn btn-red" data-partner-review="approved" data-application-id="'+a.id+'">Approve and activate</button> <button class="btn btn-outline" data-partner-review="rejected" data-application-id="'+a.id+'">Reject</button> <button class="btn btn-outline" data-partner-review="dismissed" data-application-id="'+a.id+'">Dismiss</button></div>':a.account_status==="active"?'<button class="btn btn-outline" data-partner-review="suspended" data-application-id="'+a.id+'">Suspend account</button>':a.account_status==="suspended"?'<button class="btn btn-red" data-partner-review="activated" data-application-id="'+a.id+'">Reactivate account</button>':"")+'</article>').join("")||'<p class="muted">No partner applications have been submitted.</p>');
+      (rows.map(a=>'<article class="dash-card"><h4>'+esc(a.applicant_name)+' • '+(a.partner_type==="driver"?"Driver":"Vehicle owner")+'</h4><p>'+esc(a.email)+' • '+esc(a.phone)+'</p><p>Vehicle categories: '+esc((a.vehicle_types||[]).join(", ")||"Driver application")+'</p><p>Application: <strong>'+esc(a.application_status)+'</strong> • Account: <strong>'+esc(a.account_status)+'</strong></p>'+(a.review_note?'<p>Review note: '+esc(a.review_note)+'</p>':"")+(a.partner_type==="driver"&&a.email?'<button class="btn btn-outline" data-partner-password-reset="' + esc(a.email) + '">Send secure password-reset link</button>':"")+(a.application_status==="pending"?'<div class="dash-actions"><button class="btn btn-red" data-partner-review="approved" data-application-id="'+a.id+'">Approve and activate</button> <button class="btn btn-outline" data-partner-review="rejected" data-application-id="'+a.id+'">Reject</button> <button class="btn btn-outline" data-partner-review="dismissed" data-application-id="'+a.id+'">Dismiss</button></div>':a.account_status==="active"?'<button class="btn btn-outline" data-partner-review="suspended" data-application-id="'+a.id+'">Suspend account</button>':a.account_status==="suspended"?'<button class="btn btn-red" data-partner-review="activated" data-application-id="'+a.id+'">Reactivate account</button>':"")+'</article>').join("")||'<p class="muted">No partner applications have been submitted.</p>');
     panel.addEventListener("click",async e=>{
+      const reset=e.target.closest("[data-partner-password-reset]");
+      if(reset){
+        const email=reset.dataset.partnerPasswordReset;
+        if(!email){toast("This driver account has no registered email address for password recovery.");return;}
+        if(!confirm("Send a secure password-reset link to "+email+"? The driver will choose a new password using the link."))return;
+        reset.disabled=true;
+        const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+        reset.disabled=false;
+        if(error){toast("Password-reset email could not be sent: "+error.message);return;}
+        toast("Password-reset link sent to "+email+". The driver must open the email and choose a new password.");
+        return;
+      }
       const b=e.target.closest("[data-partner-review]");if(!b)return;
       const decision=b.dataset.partnerReview;
       const note=prompt("Optional review note (leave blank if none):")||"";
