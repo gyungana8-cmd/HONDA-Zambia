@@ -599,13 +599,15 @@ function openRideDialog(service) {
   (async()=>{
     try{
       let {data,error}=await db.auth.getSession();if(error)throw error;
-      let session=data?.session;
-      if(!session){
-        const guest=await db.auth.signInAnonymously();
-        if(guest.error)throw new Error("Passenger registration could not start. Please try again.");
-        session=guest.data?.session;
+      const session=data?.session;
+      if(!session?.user){
+        $("#rideDialog").close();
+        $("#loginForm").classList.remove("hidden");
+        $("#registerForm").classList.add("hidden");
+        if(!$("#authDialog").open)$("#authDialog").showModal();
+        toast("Please sign in or create a passenger account before booking.");
+        return;
       }
-      if(!session?.user)throw new Error("Passenger session could not start. Check your internet connection.");
       if(!currentUser||currentUser.id!==session.user.id)await onSession(session);
       const user=session.user;
       const profile=currentProfile||{};
