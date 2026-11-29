@@ -266,10 +266,20 @@
     // exact same estimate when the ride request is saved.
     let passengerFareEstimate=null;
     let estimateTimer=null;
+    let fareCalculationVersion=0;
+    const coordinateSignature=()=>{
+      const p=window.twendePickupCoords||null,d=window.twendeDestinationCoords||null;
+      return JSON.stringify([
+        p? [Number(p.lat),Number(p.lng),p.label||""]:null,
+        d? [Number(d.lat),Number(d.lng),d.label||""]:null
+      ]);
+    };
     async function calculatePassengerFare(showMessages=false) {
+      const calculationVersion=++fareCalculationVersion;
       const pickupLabel=$("#ridePickup")?.value.trim()||"";
       const destinationLabel=$("#rideDestination")?.value.trim()||"";
       const type=$("#rideServiceType")?.value||"";
+      const startingCoordinates=coordinateSignature();
       if(!pickupLabel||!destinationLabel||!type) {
         passengerFareEstimate=null;
         estimate.textContent="Enter pickup and destination to calculate your fare.";
@@ -282,6 +292,13 @@
         :await geocode(destinationLabel);
       const km=await routeDistance(pickup,destination);
       const fare=await fareFor(type,km);
+      // Discard late responses if the passenger changed either field, service,
+      // or selected map coordinates while routing/fare lookup was in progress.
+      if(calculationVersion!==fareCalculationVersion ||
+         pickupLabel!==($("#ridePickup")?.value.trim()||"") ||
+         destinationLabel!==($("#rideDestination")?.value.trim()||"") ||
+         type!==($("#rideServiceType")?.value||"") ||
+         startingCoordinates!==coordinateSignature()) return null;
       passengerFareEstimate={pickupLabel,destinationLabel,type,pickup,destination,km,fare};
       estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Estimated fare: "+money(fare)+" (cash to driver)";
       estimate.classList.add("fare-ready");
@@ -292,6 +309,7 @@
     window.getTwendePassengerFareEstimate=()=>passengerFareEstimate;
     function schedulePassengerFare() {
       clearTimeout(estimateTimer);
+      fareCalculationVersion++;
       passengerFareEstimate=null;
       estimate.textContent="Updating your route and fare estimate…";
       estimateTimer=setTimeout(()=>{
