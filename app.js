@@ -573,6 +573,7 @@ function openRideDialog(service) {
   clearTwendeRidePickerState();
   selectedRideService=service;pendingPassengerService=service;
   $("#rideServiceType").value=service;
+  const rideMode=$("#twendeRideMode");if(rideMode)rideMode.value=service==="motorcycle"?"standard_motorcycle":"standard_car";
   $("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}));
   $("#rideDialogTitle").textContent=service==="car"?"Choose a car taxi":"Choose a motorcycle taxi";
   $("#selectedTwendeVehicleId").value="";$("#rideRequestSubmit").disabled=true;$("#rideRequestSubmit").textContent="Choose a vehicle first";
