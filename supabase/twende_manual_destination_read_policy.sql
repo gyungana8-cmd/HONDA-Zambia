@@ -3,6 +3,8 @@
 DROP POLICY IF EXISTS twende_manual_destinations_public_read_active
 ON public.twende_manual_destinations;
 
+GRANT SELECT ON TABLE public.twende_manual_destinations TO anon, authenticated;
+
 CREATE POLICY twende_manual_destinations_public_read_active
 ON public.twende_manual_destinations
 FOR SELECT
