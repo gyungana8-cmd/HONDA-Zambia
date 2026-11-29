@@ -127,7 +127,7 @@ jobs:
           PROJECT_DIR="$(dirname "$PROJECT_FILE")"
           ASSET_DIR="$PROJECT_DIR/app/src/main/assets"
           mkdir -p "$ASSET_DIR"
-          for FILE in index.html app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js styles.css twende-brand-overrides.css twende-account-ui.css twende-role-menu.css manifest.webmanifest twende-logo.svg; do
+          for FILE in index.html app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js twende-passenger-welcome.js styles.css twende-brand-overrides.css twende-account-ui.css twende-role-menu.css twende-passenger-welcome.css manifest.webmanifest twende-logo.svg; do
             if [ -f "$FILE" ]; then cp -f "$FILE" "$ASSET_DIR/"; fi
           done
           # Bundle the small GPS-backed local destination directory for Android file:// WebView.
@@ -138,7 +138,7 @@ jobs:
           test -s "$ASSET_DIR/data/twende-mufumbwe-destinations.js"
           node --check data/twende-mufumbwe-destinations.js
           echo "Verified bundled Mufumbwe destination directory in Android assets"
-          for REQUIRED in index.html app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js styles.css twende-brand-overrides.css twende-account-ui.css twende-role-menu.css; do
+          for REQUIRED in index.html app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js styles.css twende-brand-overrides.css twende-account-ui.css twende-role-menu.css twende-passenger-welcome.css; do
             test -s "$ASSET_DIR/$REQUIRED" || { echo "Missing required TWENDE web asset: $REQUIRED"; exit 1; }
           done
           if [ -d assets ]; then
@@ -204,7 +204,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for FILE in app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js; do
+          for FILE in app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js twende-passenger-welcome.js; do
             node --check "$FILE"
             echo "Syntax OK: $FILE"
           done
@@ -279,6 +279,8 @@ jobs:
           grep -q 'assets/assets/twende-car-photo.jpg' /tmp/twende-apk-assets.txt
           grep -q 'assets/assets/twende-motorcycle-photo.jpg' /tmp/twende-apk-assets.txt
           grep -q 'assets/data/twende-mufumbwe-destinations.js' /tmp/twende-apk-assets.txt
+          grep -q 'assets/twende-passenger-welcome.js' /tmp/twende-apk-assets.txt
+          grep -q 'assets/twende-passenger-welcome.css' /tmp/twende-apk-assets.txt
           echo "Both branded taxi images, illustrations and the bundled Mufumbwe destination directory are present in the APK"
 
       - name: Verify GPS permissions in packaged APK
