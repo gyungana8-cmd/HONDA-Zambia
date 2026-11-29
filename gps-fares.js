@@ -258,9 +258,11 @@
   if(rideForm) {
     const estimate=document.createElement("p");
     estimate.id="gpsFareEstimate"; estimate.className="muted";
-    estimate.textContent="GPS route and fare estimate will be calculated before sending your request.";
+    estimate.textContent="Select a car or motorcycle taxi to calculate your fare automatically.";
+    const routeSummary=rideForm.querySelector(".twende-route-summary");
     const submit=rideForm.querySelector('button[type="submit"]');
-    submit?.before(estimate);
+    if(routeSummary)routeSummary.insertAdjacentElement("afterend",estimate);
+    else submit?.before(estimate);
 
     // Keep a passenger fare estimate visible before submission and reuse the
     // exact same estimate when the ride request is saved.
