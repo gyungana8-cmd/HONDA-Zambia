@@ -318,10 +318,24 @@ jobs:
           cd "$PROJECT_DIR"
           if [ -f gradlew ]; then
             chmod +x gradlew
-            ./gradlew --no-daemon assembleDebug
+            GRADLE_CMD=(./gradlew --no-daemon --max-workers=2 assembleDebug)
           else
-            gradle --no-daemon assembleDebug
+            GRADLE_CMD=(gradle --no-daemon --max-workers=2 assembleDebug)
           fi
+          # Maven Central can temporarily return HTTP 429 under CI load.
+          # Retry dependency resolution/build with backoff before failing.
+          for attempt in 1 2 3; do
+            if "${GRADLE_CMD[@]}"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              wait_seconds=$((attempt * 30))
+              echo "Gradle build failed (possibly Maven Central rate limiting). Retrying in ${wait_seconds}s..."
+              sleep "$wait_seconds"
+            fi
+          done
+          echo "ERROR: Android build failed after three attempts."
+          exit 1
 
       - name: Verify TWENDE vehicle artwork in APK
         shell: bash
