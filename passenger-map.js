@@ -46,7 +46,7 @@
   panel.className="twende-live-panel";
   panel.innerHTML=`
     <div class="twende-booking-fields">
-      <label class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="street-address" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div></label>
+      <label class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></label>
       <label class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Where are you going?" aria-label="Search a destination or local landmark"><span aria-hidden="true">⌄</span></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></label>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
@@ -442,30 +442,28 @@
   }
   function addSearch(inputId,resultsId,onSelect){
     const input=$("#"+inputId),results=$("#"+resultsId);let timer=null,searchVersion=0;
+    input.addEventListener("focus",()=>{if(input.value.trim().length<1){results.replaceChildren(...(window.TWENDE_MUFUMBWE_LOCATION_NAMES||[]).map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().startsWith(n))||matches[0]||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};onSelect(p);});return b;}));results.hidden=false;}});
     input.addEventListener("input",()=>{
       clearTimeout(timer);
       const q=input.value.trim(),version=++searchVersion;
-      if(q.length<3){results.replaceChildren();results.hidden=true;return;}
-      results.hidden=false;
+      if(q.length<1){results.replaceChildren();results.hidden=true;return;}
+      const local=(window.TWENDE_MUFUMBWE_LOCATION_NAMES||[]).filter(name=>name.toLowerCase().includes(q.toLowerCase())).slice(0,12);
+      results.replaceChildren(...local.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().startsWith(n))||matches[0]||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};onSelect(p);}catch(e){setStatus(e.message);}});return b;}));
+      results.hidden=!local.length;
       timer=setTimeout(async()=>{
         try{
           const places=await searchPlaces(q);
           if(version!==searchVersion || input.value.trim()!==q)return;
-          results.replaceChildren(...places.map(p=>{
-            const b=document.createElement("button");b.type="button";b.textContent=p.label;
-            b.setAttribute("role","option");
-            b.addEventListener("click",()=>{
-              searchVersion++;
-              input.value=p.label;
-              results.replaceChildren();
-              results.hidden=true;
-              onSelect(p);
-            });
+          const merged=new Map();for(const p of places)merged.set(p.label.toLowerCase(),p);
+          for(const name of local){const key=name.toLowerCase();if(![...merged.keys()].some(k=>k.startsWith(key)))merged.set(key,{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true});}
+          results.replaceChildren(...[...merged.values()].slice(0,12).map(p=>{
+            const b=document.createElement("button");b.type="button";b.textContent=p.label;b.setAttribute("role","option");
+            b.addEventListener("click",()=>{searchVersion++;input.value=p.label;results.replaceChildren();results.hidden=true;onSelect(p);});
             return b;
           }));
-          if(!places.length){const p=document.createElement("p");p.className="muted";p.textContent="No matching places found. Try a nearby landmark or town.";results.replaceChildren(p);}
+          if(!merged.size){const p=document.createElement("p");p.className="muted";p.textContent="No matching places in the Mufumbwe directory.";results.replaceChildren(p);results.hidden=false;}
         }catch(e){if(version===searchVersion)setStatus(e.message);}
-      },350);
+      },300);
     });
     input.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==input)results.hidden=true;},180));
   }
@@ -551,7 +549,23 @@
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
     $("#ridePickup").value=value;
-    if(value)window.twendePickupCoords=null;
+    userPoint=null;window.twendePickupCoords=null;
+    if(value)$("#ridePickup").dataset.twendePinRequired="true";
+    else delete $("#ridePickup").dataset.twendePinRequired;
+  });
+  addSearch("twendePickupSearch","twendePickupResults",async place=>{
+    const label=place.label;
+    $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
+    if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
+      userPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendePickupCoords=userPoint;
+      delete $("#ridePickup").dataset.twendePinRequired;
+      $("#twendeMapDetails").hidden=false;await ensureMap();showPickup();if(destinationPoint)await drawRoute().catch(()=>{});
+      setStatus("Pickup selected. Choose your destination, then proceed.");
+    }else{
+      userPoint=null;window.twendePickupCoords=null;$("#ridePickup").dataset.twendePinRequired="true";
+      $("#twendeMapDetails").hidden=false;await ensureMap();activePinMode="pickup";map.setView(fallbackCenter,14);
+      setStatus("Pickup selected. Its exact point needs confirmation on the map before a fare can be calculated.");
+    }
   });
   $("#twendeDestinationSearch").addEventListener("input",()=>{
     const typed=$("#twendeDestinationSearch").value.trim();
@@ -559,22 +573,18 @@
     else{$("#rideDestination").value="";destinationPoint=null;window.twendeDestinationCoords=null;}
   });
   addSearch("twendeDestinationSearch","twendeDestinationResults",async place=>{
-    destinationPoint=place;
-    window.twendeDestinationCoords=place;
-    $("#rideDestination").value=place.label;
-    $("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
-    const destinationResults=$("#twendeDestinationResults");
-    if(destinationResults){destinationResults.replaceChildren();destinationResults.hidden=true;}
-    $("#twendeDestinationSearch").value=place.label;
-    if(userPoint){
-      try{
-        await ensureMap();
-        showPickup();showDestination();
-        map.fitBounds([[userPoint.lat,userPoint.lng],[place.lat,place.lng]],{padding:[30,30]});
-        drawRoute().catch(error=>console.warn("TWENDE route preview:",error));
-      }catch(error){console.warn("TWENDE destination map:",error);}
+    const label=place.label;
+    $("#rideDestination").value=label;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
+    if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
+      destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendeDestinationCoords=destinationPoint;
+      delete $("#rideDestination").dataset.twendePinRequired;
+      if(userPoint){try{await ensureMap();showPickup();showDestination();map.fitBounds([[userPoint.lat,userPoint.lng],[destinationPoint.lat,destinationPoint.lng]],{padding:[30,30]});await drawRoute();}catch(error){setStatus("Destination selected. Please confirm its drop-off pin on the map.");}}
+      else setStatus("Destination selected. Now set your pickup location.");
+    }else{
+      destinationPoint=null;window.twendeDestinationCoords=null;$("#rideDestination").dataset.twendePinRequired="true";
+      $("#twendeMapDetails").hidden=false;await ensureMap();activePinMode="destination";map.setView(userPoint?[userPoint.lat,userPoint.lng]:fallbackCenter,14);
+      setStatus("Destination selected. Its exact point needs confirmation on the map before a fare can be calculated.");
     }
-    setStatus("Destination selected. Choose Book TWENDE Taxi or Book TWENDE Motorcycle.");
   });
   // Quick destination cards select a coordinate-backed place and reveal taxi choices.
   window.twendeSelectQuickDestination=async name=>{
