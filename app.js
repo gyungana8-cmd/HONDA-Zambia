@@ -86,7 +86,8 @@ function updateUI() {
   $("#nav")?.classList.toggle("hidden",guest);
   $("#adminNav")?.classList.toggle("hidden",!isAdmin);
   $("#ride-services")?.classList.toggle("hidden",!guest);
-  $("#driver-panel")?.classList.toggle("hidden",guest||!isDriver);\n  $("#twendePendingApproval")?.classList.toggle("hidden",!pendingPartnerApproval);
+  $("#driver-panel")?.classList.toggle("hidden",guest||!isDriver);
+  $("#twendePendingApproval")?.classList.toggle("hidden",!pendingPartnerApproval);
   $("#adminPanel")?.classList.toggle("hidden",!isAdmin);
   $("#dashboard")?.classList.toggle("hidden",!isOwner);
   window.twendeRoleSnapshot={role,activePortal:guest?null:activePortal,admin:verifiedAdmin,adminRole:currentAdminRole||null,hasDriverRegistration,hasOwnerAccess,guest:!currentUser||isGuestRider(),signedIn:!!currentUser};
@@ -231,7 +232,8 @@ async function processTwendeSession(session) {
     }
     window.twendeRequestedPortal=null;
   }
-  if(pendingPartnerApproval)toast("Your TWENDE driver application is awaiting approval. Go Online will be enabled after approval.");\n  if (currentUser && window.TwendePush?.requestPushToken) window.TwendePush.requestPushToken();
+  if(pendingPartnerApproval)toast("Your TWENDE driver application is awaiting approval. Go Online will be enabled after approval.");
+  if (currentUser && window.TwendePush?.requestPushToken) window.TwendePush.requestPushToken();
   if(currentUser && !isGuestRider()) { $("#authDialog").close(); }
   else if(!currentUser) { $("#dashboardIntro").textContent="Sign in to view your bookings and listings."; $("#dashboardContent").innerHTML=""; }
 }
