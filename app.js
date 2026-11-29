@@ -690,6 +690,31 @@ async function submitTwendeTaxiRequest(){
     if(!fareEstimate || !Number.isFinite(Number(fareEstimate.fare)) || !Number.isFinite(Number(fareEstimate.km))) {
       throw new Error("TWENDE could not calculate a fare for this route. Please check pickup and destination, then try again.");
     }
+    // Re-read the live form after any asynchronous route calculation. This
+    // prevents saving a fare for an earlier pickup, destination, service or
+    // vehicle if the passenger changed the form while routing was in progress.
+    const latestPickup=$("#ridePickup").value.trim();
+    const latestDestination=$("#rideDestination").value.trim();
+    const latestService=$("#rideServiceType").value;
+    const latestVehicleId=$("#selectedTwendeVehicleId").value;
+    const fareCoordinates=[
+      fareEstimate.pickup?.lat,fareEstimate.pickup?.lng,
+      fareEstimate.destination?.lat,fareEstimate.destination?.lng
+    ].map(Number);
+    if(latestPickup!==pickup || latestDestination!==destination ||
+       latestService!==service || latestVehicleId!==selectedVehicleId ||
+       fareEstimate.pickupLabel!==pickup ||
+       fareEstimate.destinationLabel!==destination ||
+       fareEstimate.type!==service) {
+      throw new Error("Your pickup, destination, service or selected taxi changed while the fare was being calculated. Please review your booking and try again.");
+    }
+    if(!fareCoordinates.every(Number.isFinite) ||
+       fareCoordinates[0] < -90 || fareCoordinates[0] > 90 ||
+       fareCoordinates[2] < -90 || fareCoordinates[2] > 90 ||
+       fareCoordinates[1] < -180 || fareCoordinates[1] > 180 ||
+       fareCoordinates[3] < -180 || fareCoordinates[3] > 180) {
+      throw new Error("TWENDE could not verify the route coordinates. Please refresh your pickup and destination.");
+    }
     const row={
       rider_id:user.id,passenger_name:passengerName,passenger_phone:passengerPhone,
       service_type:service,driver_vehicle_id:selectedVehicleId,pickup_text:pickup,destination_text:destination,
