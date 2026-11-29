@@ -17,7 +17,6 @@ alter table public.ride_requests
   ));
 
 -- Disable the obsolete demand-pricing function if it was previously installed.
-revoke all on function public.get_twende_surge_multiplier(text) from public, anon, authenticated;
 drop function if exists public.get_twende_surge_multiplier(text);
 
 -- Remove the unused multiplier field so new bookings cannot store surge pricing.
