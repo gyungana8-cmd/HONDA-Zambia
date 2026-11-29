@@ -45,3 +45,11 @@
 .twende-ceo-support-actions a:first-child{background:#f0f2ef;color:#111820}
 .twende-ceo-support-actions a:last-child{background:#07834d;color:#fff}
 @media(min-width:560px){.twende-ceo-support{grid-template-columns:76px minmax(0,1fr) minmax(230px,auto)}.twende-ceo-support-actions{grid-column:auto;margin:0}.twende-ceo-support-actions a{padding:0 15px}}
+
+#twendePassengerAccess,#twendeRiderAccess{display:grid;gap:12px}
+#twendePassengerAccess h3,#twendeRiderAccess h3{margin:8px 0 0}
+#passengerPhoneForm label,#registerForm label{display:grid;gap:7px}
+#passengerPhoneForm input,#registerForm input:not([type=checkbox]){width:100%;min-height:48px}
+.twende-auth-contact{display:grid;gap:12px}
+.twende-auth-contact-actions a:first-child{background:#f2f3f3;color:#171717}
+.twende-auth-contact-actions a:last-child{background:#07834d;color:#fff}
