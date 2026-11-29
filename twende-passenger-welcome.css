@@ -92,3 +92,11 @@ body.passenger-mode .twende-book-primary[aria-expanded="true"]{
 .twende-booking-dialog .service-grid.twende-ride-choice-collapsed{display:none!important}
 .twende-booking-dialog .service-grid:not(.twende-ride-choice-collapsed){display:grid!important;margin-top:18px}
 @media(max-width:420px){.twende-booking-dialog{width:96vw;padding:15px 12px 20px}.twende-booking-dialog .twende-place-shortcut{min-height:86px;padding:11px}.twende-booking-dialog #twendePassengerMap{height:220px;min-height:190px}}
+
+/* Make quick destinations visibly actionable and show the calculated fare prominently. */
+.twende-place-shortcut{cursor:pointer;touch-action:manipulation}
+.twende-place-shortcut:active{transform:scale(.985);border-color:#d7aa00;background:#fffbed}
+#gpsFareEstimate{display:block;padding:14px 15px;border:1px solid #e2c85c;border-radius:15px;background:#fff8d8;color:#242424;font-size:15px;font-weight:800;line-height:1.45}
+#gpsFareEstimate.fare-ready{border-color:#d5b12d;background:#fff3bd;color:#161616}
+.twende-picker-form #gpsFareEstimate{order:2;margin:0}
+.twende-picker-form .available-fleet{order:3}
