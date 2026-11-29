@@ -212,7 +212,8 @@ jobs:
           grep -q 'assets/assets/twende-motorcycle-v2.svg' /tmp/twende-apk-assets.txt
           grep -q 'assets/assets/twende-car-photo.jpg' /tmp/twende-apk-assets.txt
           grep -q 'assets/assets/twende-motorcycle-photo.jpg' /tmp/twende-apk-assets.txt
-          echo "Both branded taxi images and illustrations are present in the APK"
+          grep -q 'assets/data/twende-mufumbwe-destinations.js' /tmp/twende-apk-assets.txt
+          echo "Both branded taxi images, illustrations and the bundled Mufumbwe destination directory are present in the APK"
 
       - name: Verify GPS permissions in packaged APK
         shell: bash
