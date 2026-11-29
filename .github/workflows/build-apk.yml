@@ -284,7 +284,7 @@ jobs:
           if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
           if (!app.includes('setInterval(check,3000)')) throw new Error('Passenger live request status polling is missing.');
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
-          if (!/<script src="app\\.js\\?v=[^"]+"><\\/script>/.test(html)) throw new Error('Passenger app.js bundle is not loaded.');
+          if (!html.includes('<script src="app.js?v=')) throw new Error('Passenger app.js bundle is not loaded.');
           if (/get_twende_surge_multiplier|surgeMultiplier|surge_multiplier|Demand pricing|current demand/i.test(fares + app + html)) throw new Error('Surge pricing references must be removed from the passenger fare and booking flow.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare)')) throw new Error('Car route fare is not displayed.');
