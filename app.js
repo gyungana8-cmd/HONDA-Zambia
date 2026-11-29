@@ -695,7 +695,7 @@ async function submitTwendeTaxiRequest(){
     }
     const row={
       rider_id:user.id,passenger_name:passengerName,passenger_phone:passengerPhone,
-      service_type:service,driver_vehicle_id:selectedVehicleId,pickup_text:pickup,destination_text:destination,
+      service_type:service,ride_mode:service==="motorcycle"?"standard_motorcycle":"standard_car",driver_vehicle_id:selectedVehicleId,pickup_text:pickup,destination_text:destination,
       pickup_lat:fareEstimate.pickup.lat,pickup_lng:fareEstimate.pickup.lng,
       destination_lat:fareEstimate.destination.lat,destination_lng:fareEstimate.destination.lng,
       route_distance_km:Number(fareEstimate.km.toFixed(2)),
