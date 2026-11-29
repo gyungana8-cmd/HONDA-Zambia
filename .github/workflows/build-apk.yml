@@ -272,7 +272,8 @@ jobs:
           if (!map.includes('dataset.twendePinRequired="true"')) throw new Error('Unverified shortcuts must require a map pin.');
           if (!fares.includes('dataset.twendePinRequired==="true"')) throw new Error('Fare calculation must block unverified destinations until pinned.');
           if (!map.includes('destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label:destinationLabel}')) throw new Error('Quick destination coordinates are not saved.');
-          if (!map.includes('grid.classList.remove("twende-ride-choice-collapsed")')) throw new Error('Quick destination does not reveal taxi choices.');
+          if (!map.includes('if(serviceGrid)serviceGrid.classList.add("twende-ride-choice-collapsed")')) throw new Error('Quick destination does not collapse taxi choices before pickup confirmation.');
+          if (!map.includes('if(serviceGrid)serviceGrid.classList.remove("twende-ride-choice-collapsed")')) throw new Error('Proceed does not reveal taxi choices in the booking dialog.');
           if (!welcome.includes('window.twendeSelectQuickDestination?.(button.dataset.twendePlace)')) throw new Error('Quick destination click is not connected.');
           if (!fares.includes('routeSummary.insertAdjacentElement("afterend",estimate)')) throw new Error('Fare estimate is not shown beside route summary.');
           if (!app.includes('$("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}))')) throw new Error('Taxi choice does not trigger fare recalculation.');
@@ -281,7 +282,7 @@ jobs:
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
           if (!html.includes('app.js?v=20261129-passenger-wait-countdown1')) throw new Error('Passenger countdown cache version is not loaded.');
           if (!fares.includes('Estimated fare: ')) throw new Error('Calculated fare output is missing.');
-          if (!html.includes('passenger-map.js?v=20261129-proceed-active1')) throw new Error('Proceed button fix asset version not loaded.');
+          if (!html.includes('passenger-map.js?v=20261129-proceed-active2')) throw new Error('Proceed button fix asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           console.log('Verified quick destination selection, taxi choice, and route fare calculation.');
           NODE
