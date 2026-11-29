@@ -59,3 +59,15 @@
 .twende-auth-contact{grid-template-columns:64px minmax(0,1fr)}.twende-auth-ceo-photo{width:64px;height:64px;object-fit:cover;object-position:center 35%;border-radius:50%;border:3px solid #ffcc00}.twende-auth-contact-actions{grid-column:1/-1}
 
 .twende-mode-picker{display:grid;gap:8px;padding:14px;border:1px solid #e6dfc8;border-radius:16px;background:#fffdf5}.twende-mode-picker h3,.twende-mode-picker p{margin:0}.twende-mode-picker select{width:100%;min-height:48px;border:1px solid #d9d2bd;border-radius:12px;padding:10px;background:#fff;color:#171717;font-weight:700}#twendeWhatsAppBooking{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#e9f8ef;color:#075c36;border-color:#b7e5c8}
+
+/* Signed-in passenger welcome strip inspired by Kahonda, using TWENDE yellow. */
+.twende-session-welcome{display:grid;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid #e7e7e7}
+.twende-network-status{display:inline-flex;align-items:center;gap:9px;width:max-content;max-width:100%;padding:9px 14px;border:1px solid #cde9d7;border-radius:999px;background:#effaf2;color:#176b3b;font-size:12px;font-weight:800}
+.twende-network-status i{width:10px;height:10px;flex:none;border-radius:50%;background:#20a45a;box-shadow:0 0 0 3px #20a45a22}
+.twende-network-status i.is-offline{background:#c43b35;box-shadow:0 0 0 3px #c43b3522}
+.twende-session-greeting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e5e5e5;border-radius:16px;background:#fffdf3}
+.twende-session-greeting>div{display:grid;gap:4px;min-width:0}
+.twende-session-greeting small{font-size:10px;letter-spacing:.16em;font-weight:900;color:#887000}
+.twende-session-greeting strong{font-size:20px;line-height:1.2;overflow-wrap:anywhere;color:#171717}
+.twende-session-greeting button{border:0;border-radius:999px;background:#171717;color:#ffcc00;padding:11px 16px;font-weight:850;white-space:nowrap}
+@media(min-width:700px){.twende-session-welcome{padding:14px max(5vw,24px)}}
