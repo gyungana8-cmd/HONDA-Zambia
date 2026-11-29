@@ -288,6 +288,7 @@
         return null;
       }
       const pickup=await resolvePickup(pickupLabel);
+      if($("#rideDestination")?.dataset.twendePinRequired==="true")throw new Error("Please confirm this destination by setting its drop-off pin on the map before calculating the fare.");
       const selectedDestination=window.twendeDestinationCoords;
       const destination=selectedDestination&&selectedDestination.label===destinationLabel
         ?{lat:Number(selectedDestination.lat),lng:Number(selectedDestination.lng),label:selectedDestination.label}
