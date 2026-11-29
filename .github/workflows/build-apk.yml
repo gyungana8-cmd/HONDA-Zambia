@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -289,7 +292,7 @@ jobs:
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare)')) throw new Error('Motorcycle route fare is not displayed.');
-          if (!html.includes('gps-fares.js?v=20261129-both-route-fares1')) throw new Error('Both route fare asset version is not loaded.');
+          if (!html.includes('gps-fares.js?v=20261129-standard-fares1')) throw new Error('Standard fare asset version is not loaded.');
           if (!html.includes('passenger-map.js?v=20261129-direct-taxi-choice2')) throw new Error('Proceed button fix asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           console.log('Verified quick destination selection, taxi choice, and route fare calculation.');
@@ -363,6 +366,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: twende-build-${{ github.run_number }}
