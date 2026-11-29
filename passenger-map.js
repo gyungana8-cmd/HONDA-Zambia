@@ -22,6 +22,9 @@
      .twende-destination-results[hidden]{display:none!important}
     .twende-destination-results button{width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
     .twende-map-status{font-size:13px;color:var(--muted);margin:8px 2px}
+    .twende-find-riders{width:100%;min-height:54px;border:0;border-radius:999px;background:#08783d;color:#fff;font-weight:850;font-size:16px;cursor:pointer;transition:opacity .15s,background .15s}
+    .twende-find-riders:disabled{background:#a9cdbb;color:#fff;opacity:.82;cursor:not-allowed}
+    .twende-find-riders.is-ready{background:#08783d;color:#fff;opacity:1}
     #twendeMapDetails{margin-top:12px}
     #twendePassengerMap{height:300px;min-height:260px;border-radius:14px;background:#edf0f2;overflow:hidden;z-index:1}
     .twende-map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
@@ -77,6 +80,18 @@
 
   const status=$("#twendeMapStatus");
   const setStatus=s=>{if(status)status.textContent=s;};
+  const proceedButton=$("#twendeFindRiders");
+  const syncProceedState=()=>{
+    const pickup=($("#ridePickup")?.value||$("#twendePickupSearch")?.value||"").trim();
+    const destination=($("#rideDestination")?.value||$("#twendeDestinationSearch")?.value||"").trim();
+    const ready=Boolean(pickup&&destination);
+    if(proceedButton){
+      proceedButton.disabled=!ready;
+      proceedButton.setAttribute("aria-disabled",String(!ready));
+      proceedButton.classList.toggle("is-ready",ready);
+      proceedButton.textContent=ready?"➜  Proceed":"Select pickup and destination";
+    }
+  };
   window.addEventListener("offline",()=>setStatus("You are offline. Connect to the internet to search places and see live taxis."));
   window.addEventListener("online",()=>{setStatus("Connection restored. Refreshing nearby TWENDE taxis…");if(userPoint)refreshDrivers();});
   let map=null, pickupMarker=null, destinationMarker=null, routeLayer=null, userPoint=null, destinationPoint=null, activePinMode="pickup";
@@ -182,12 +197,12 @@
         destinationPoint={...point,label};window.twendeDestinationCoords=destinationPoint;
         $("#rideDestination").value=label;delete $("#rideDestination").dataset.twendePinRequired;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
         if($("#twendeDestinationSearch"))$("#twendeDestinationSearch").value=label;
-        showDestination();setStatus("Drop-off pin saved. Now tap Find Available Riders.");
+        showDestination();setStatus("Drop-off pin saved. Now tap Proceed.");syncProceedState();
       }else{
         userPoint={...point,label};window.twendePickupCoords=userPoint;
         $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
         if($("#twendePickupSearch"))$("#twendePickupSearch").value=label;
-        showPickup();setStatus("Pickup pin saved. Now set your drop-off location.");
+        showPickup();setStatus("Pickup pin saved. Now set your drop-off location.");syncProceedState();
         refreshDrivers().catch(error=>console.warn("TWENDE nearby drivers:",error));
       }
       activePinMode=null;map.setView([point.lat,point.lng],16);
@@ -281,6 +296,7 @@
     userPoint={lat:pos.coords.latitude,lng:pos.coords.longitude,label:"Current GPS location ("+pos.coords.latitude.toFixed(5)+", "+pos.coords.longitude.toFixed(5)+")"};
     window.twendePickupCoords=userPoint;
     $("#ridePickup").value=userPoint.label;
+    syncProceedState();
     $("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
     if($("#twendePickupSearch"))$("#twendePickupSearch").value=userPoint.label;
     const locationLabel=$("#twendeCurrentLocation");
@@ -537,8 +553,13 @@
   };
   $("#twendeSetPickupPin").addEventListener("click",()=>activatePin("pickup"));
   $("#twendeSetDropoffPin").addEventListener("click",()=>activatePin("destination"));
-  $("#twendeFindRiders").textContent="➜  Proceed";
+  syncProceedState();
   $("#twendeFindRiders").addEventListener("click",async()=>{
+    syncProceedState();
+    if($("#twendeFindRiders").disabled){
+      setStatus("Choose both a pickup location and a Mufumbwe drop-off location to continue.");
+      return;
+    }
     const pickup=$("#ridePickup").value.trim(),destination=$("#rideDestination").value.trim();
     if(!pickup){setStatus("Select your pickup point from the Mufumbwe list or use GPS.");$("#twendePickupSearch").focus();return;}
     if(!userPoint){setStatus("Confirm your pickup point on the map pin, or use GPS, before proceeding.");activePinMode="pickup";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,14);return;}
@@ -556,10 +577,12 @@
     userPoint=null;window.twendePickupCoords=null;
     if(value)$("#ridePickup").dataset.twendePinRequired="true";
     else delete $("#ridePickup").dataset.twendePinRequired;
+    syncProceedState();
   });
   addSearch("twendePickupSearch","twendePickupResults",async place=>{
     const label=place.label;
     $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
+    syncProceedState();
     if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
       userPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendePickupCoords=userPoint;
       delete $("#ridePickup").dataset.twendePinRequired;
@@ -579,6 +602,7 @@
   addSearch("twendeDestinationSearch","twendeDestinationResults",async place=>{
     const label=place.label;
     $("#rideDestination").value=label;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
+    syncProceedState();
     if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
       destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendeDestinationCoords=destinationPoint;
       delete $("#rideDestination").dataset.twendePinRequired;
@@ -611,6 +635,7 @@
       if(place)delete $("#rideDestination").dataset.twendePinRequired;else $("#rideDestination").dataset.twendePinRequired="true";
       $("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
       $("#twendeDestinationSearch").value=destinationLabel;
+      syncProceedState();
       $("#twendeDestinationResults").replaceChildren();
       $("#twendeDestinationResults").hidden=true;
       $("#twendeMapDetails").hidden=false;
