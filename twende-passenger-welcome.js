@@ -63,7 +63,7 @@
   if(typeof window.openTwendeRideDialog==="function")window.openTwendeRideDialog(service==="motorcycle"?"motorcycle":"car");
   else if(typeof toast==="function")toast("TWENDE booking is still loading. Please try again.");
  };
- panel.addEventListener("click",event=>{
+ document.querySelector("#twendeBookingDialog")?.addEventListener("click",event=>{
   const button=event.target.closest("[data-twende-place]");
   if(!button)return;
   const destination=button.dataset.twendePlace;
