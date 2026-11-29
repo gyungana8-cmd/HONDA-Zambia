@@ -615,6 +615,209 @@
       "route_geometry": null,
       "verification_status": "proposed_destination_pending_local_confirmation",
       "notes": "Suggested destination candidate, not yet confirmed by the user. Confirm the exact station/site and entrance before using it."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-district-administration-office",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-district-administration-office",
+        "name": "Mufumbwe District Administration Office",
+        "category": "government_office",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-district-health-office",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-district-health-office",
+        "name": "Mufumbwe District Health Office",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-chief-chizela-palace",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-chief-chizela-palace",
+        "name": "Chief Chizela's Palace",
+        "category": "traditional_authority",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-chizela-community",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-chizela-community",
+        "name": "Chizela",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kabipupu-community",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kabipupu-community",
+        "name": "Kabipupu",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-matushi-community",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-matushi-community",
+        "name": "Matushi",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kalengwa-community",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalengwa-community",
+        "name": "Kalengwa",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination/community candidate, not yet confirmed by the user. Confirm the local name, precise pickup/drop-off point, GPS coordinates and actual road route before enabling navigation or fare calculations."
     }
   ]
 }
