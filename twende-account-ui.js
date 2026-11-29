@@ -12,7 +12,7 @@
   panel.id="twendeAccountHub"; panel.className="twende-account-hub";
   panel.innerHTML=`
     <div class="twende-account-head"><div><span class="eyebrow">YOUR TWENDE</span><h2 id="twendeHubTitle">Your profile</h2><p class="muted">Manage your rides and personal details.</p></div><button type="button" class="btn btn-outline" id="twendeHubBack">Back to home</button></div>
-    <div class="twende-profile-card"><div class="twende-avatar" id="twendeAvatar">T</div><div><h3 id="twendeProfileName">Passenger</h3><p id="twendeProfilePhone" class="muted">Phone number not added</p><small id="twendeProfileEmail"></small></div></div>
+    <div class="twende-profile-card"><div class="twende-avatar" id="twendeAvatar">T</div><div><h3 id="twendeProfileName">Passenger</h3><p id="twendeProfilePhone" class="muted">Phone number not added</p><small id="twendeProfileEmail"></small></div></div><section class="twende-account-access" aria-label="Account sign in"><h3>Account access</h3><p class="muted">You are viewing the passenger experience. Sign in to your passenger account or switch to the Rider / Driver or Vehicle Owner portal.</p><button type="button" class="btn btn-red full" id="twendeProfileSignIn">Sign in / Switch account</button></section>
     <div class="twende-hub-grid">
       <button type="button" data-hub="orders"><span>▤</span><b>Orders</b><small>View your taxi requests</small></button>
       <button type="button" data-hub="support"><span>♡</span><b>Support</b><small>Help with using TWENDE</small></button>
@@ -57,6 +57,7 @@
     host.innerHTML='<h3>Welcome to TWENDE</h3><p class="muted">Your passenger account, bookings and saved places in one place.</p>';
   }
   function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  $("#twendeProfileSignIn")?.addEventListener("click",()=>{panel.classList.remove("is-active");document.body.classList.remove("twende-hub-open");if(typeof window.twendeShowRoleMenu==="function")window.twendeShowRoleMenu();else{const dlg=$("#authDialog");$("#loginForm")?.classList.remove("hidden");if(dlg&&!dlg.open)dlg.showModal();}});
   $("#twendeProfileButton")?.addEventListener("click",()=>showHub("profile"));
   $("#twendeProfileNav")?.addEventListener("click",e=>{e.preventDefault();showHub("profile");});
   $("#twendeHubBack").onclick=hideHub;
