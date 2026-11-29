@@ -9,6 +9,10 @@ FOR SELECT
 TO anon, authenticated
 USING (is_active = TRUE);
 
+-- The passenger fare calculator calls this SECURITY DEFINER boundary check.
+GRANT EXECUTE ON FUNCTION public.twende_is_inside_mufumbwe(double precision, double precision)
+TO anon, authenticated;
+
 -- Confirm the policy and the current active destination count.
 SELECT
   COUNT(*) FILTER (WHERE is_active) AS active_destinations,
