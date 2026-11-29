@@ -178,7 +178,7 @@ jobs:
           }
           const html = fs.readFileSync('index.html', 'utf8');
           const bundle = html.indexOf('data/twende-mufumbwe-destinations.js');
-          const map = html.indexOf('passenger-map.js?v=20261129-gps-booking-tab1');
+          const map = html.indexOf('passenger-map.js?v=20261129-simple-location-flow1');
           if (bundle < 0 || map < 0 || bundle > map) throw new Error('Destination bundle must load before passenger-map.js');
           const passenger = fs.readFileSync('passenger-map.js', 'utf8');
           if (!passenger.includes('window.TWENDE_MUFUMBWE_DESTINATIONS')) throw new Error('Passenger map does not consume bundled directory');
