@@ -301,7 +301,8 @@
       const [carFare,motorcycleFare]=await Promise.all([
         fareFor("car",km),fareFor("motorcycle",km)
       ]);
-      const selectedFare=type==="car"?carFare:motorcycleFare;\n      const fare=selectedFare.fare;
+      const selectedFare=type==="car"?carFare:motorcycleFare;
+      const fare=selectedFare.fare;
       // Discard late responses if the passenger changed either field, service,
       // or selected map coordinates while routing/fare lookup was in progress.
       if(calculationVersion!==fareCalculationVersion ||
