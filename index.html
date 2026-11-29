@@ -227,7 +227,9 @@ window.twendeShowBookingForm = function(service) {
   const destination=document.getElementById("rideDestination")?.value||"Not set";
   const service=document.getElementById("rideServiceType")?.value||"car";
   const type=service==="motorcycle"?"motorcycle taxi":"car taxi";
-  const text="Hello TWENDE, I want to book a "+type+". Pickup: "+pickup+". Destination: "+destination+". Please help confirm availability and standard fare.";
+  const rideMode=service==="motorcycle"?"standard_motorcycle":"standard_car";
+  const rideModeLabel=service==="motorcycle"?"Standard Motorcycle":"Standard Car";
+  const text="Hello TWENDE, I want to book a "+type+". Ride mode: "+rideModeLabel+" ("+rideMode+"). Pickup: "+pickup+". Destination: "+destination+". Please help confirm availability and standard fare.";
   whats.href="https://wa.me/"+phone+"?text="+encodeURIComponent(text);
  }
  document.getElementById("rideServiceType")?.addEventListener("change",updateWhatsApp);
