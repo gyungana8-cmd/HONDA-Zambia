@@ -27,14 +27,40 @@ for line in imports:
 old='web.setWebViewClient(new WebViewClient());'
 new='''web.setWebViewClient(new WebViewClient() {
       private boolean openExternal(String url) {
-        if (url == null || !url.toLowerCase().startsWith("tel:")) return false;
-        try {
-          Intent dial = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
-          startActivity(dial);
-        } catch (Exception e) {
-          android.widget.Toast.makeText(MainActivity.this, "No phone dialler is available.", android.widget.Toast.LENGTH_LONG).show();
+        if (url == null) return false;
+        String lower = url.toLowerCase();
+        if (lower.startsWith("tel:")) {
+          try {
+            startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse(url)));
+          } catch (Exception e) {
+            android.widget.Toast.makeText(MainActivity.this, "No phone dialler is available.", android.widget.Toast.LENGTH_LONG).show();
+          }
+          return true;
         }
-        return true;
+        if (lower.startsWith("whatsapp:") || lower.startsWith("https://wa.me/") ||
+            lower.startsWith("https://api.whatsapp.com/") || lower.startsWith("https://www.whatsapp.com/")) {
+          try {
+            Intent chat = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            if (chat.resolveActivity(getPackageManager()) != null) {
+              startActivity(chat);
+            } else if (lower.startsWith("whatsapp:")) {
+              // WhatsApp is not installed: use the HTTPS click-to-chat page in a browser.
+              String fallback = url.replaceFirst("(?i)^whatsapp://send/\\?", "https://wa.me/?");
+              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fallback)));
+            } else {
+              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            }
+          } catch (Exception e) {
+            try {
+              String fallback = url.replaceFirst("(?i)^whatsapp://send/\\?", "https://wa.me/?");
+              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fallback)));
+            } catch (Exception ignored) {
+              android.widget.Toast.makeText(MainActivity.this, "WhatsApp or a web browser is not available.", android.widget.Toast.LENGTH_LONG).show();
+            }
+          }
+          return true;
+        }
+        return false;
       }
       @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
         return openExternal(url);
@@ -107,5 +133,5 @@ if 'android.permission.POST_NOTIFICATIONS' not in ms:
     ms=ms.replace('<uses-permission android:name="android.permission.INTERNET" />',
       '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',1)
 m.write_text(ms)
-print("TWENDE native push-token bridge, high-importance sound channel and telephone dialler handler applied")
+print("TWENDE native push-token bridge, high-importance sound channel, telephone dialler and WhatsApp external-link handler applied")
 PY
