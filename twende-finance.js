@@ -40,7 +40,7 @@
       });
     }
     async function loadTrips(){
-      const {data,error}=await db.from("twende_trip_finances").select("ride_id,service_type,driver_id,completed_at,gross_fare,commission_rate,company_commission,owner_share,expected_cash,reported_cash,cash_difference,reconciliation_status,reconciliation_note").order("completed_at",{ascending:false}).limit(100);
+      const {data,error}=await db.from("twende_trip_finances").select("ride_id,service_type,driver_id,completed_at,gross_fare,commission_rate,company_commission,driver_earnings,expected_cash,reported_cash,cash_difference,reconciliation_status,reconciliation_note").order("completed_at",{ascending:false}).limit(100);
       const out=document.getElementById("twendeFinanceTrips");if(!out)return;
       if(error){out.innerHTML='<p class="muted">Trip ledger unavailable: '+esc(error.message)+'</p>';return;}
       const rows=data||[];
