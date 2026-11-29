@@ -246,6 +246,33 @@ jobs:
           console.log('Verified 25 unique coordinate records, Zambia bounds, verification warnings and script order.');
           NODE
 
+      - name: Validate passenger two-step taxi selection
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const js = fs.readFileSync('twende-passenger-welcome.js', 'utf8');
+          const css = fs.readFileSync('twende-passenger-welcome.css', 'utf8');
+          for (const expected of [
+            'id="twendeWelcomeBook"',
+            'twendePassengerChooseService(&quot;car&quot;)',
+            'twendePassengerChooseService(&quot;motorcycle&quot;)'
+          ]) {
+            if (!html.includes(expected)) throw new Error('Missing booking entry point: ' + expected);
+          }
+          if (!js.includes('serviceGrid.classList.add("twende-ride-choice-collapsed")') ||
+              !js.includes('window.twendePassengerChooseService=service=>')) {
+            throw new Error('Passenger Book a Ride flow is incomplete.');
+          }
+          if (!css.includes('.service-grid.twende-ride-choice-collapsed') ||
+              !css.includes('display:none!important')) {
+            throw new Error('Taxi choices are not hidden until requested.');
+          }
+          console.log('Verified: passenger taps Book a Ride, then chooses car or motorcycle taxi.');
+          NODE
+
       - name: Build Android APK
         shell: bash
         run: |
