@@ -281,7 +281,9 @@ jobs:
           if (!app.includes('setInterval(check,3000)')) throw new Error('Passenger live request status polling is missing.');
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
           if (!html.includes('app.js?v=20261129-passenger-wait-countdown1')) throw new Error('Passenger countdown cache version is not loaded.');
-          if (!fares.includes('Estimated fare: ')) throw new Error('Calculated fare output is missing.');
+          if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
+          if (!fares.includes('Car: ' + '"+money(carFare)')) throw new Error('Car route fare is not displayed.');
+          if (!fares.includes('Motorcycle: ' + '"+money(motorcycleFare)')) throw new Error('Motorcycle route fare is not displayed.');
           if (!html.includes('passenger-map.js?v=20261129-proceed-active2')) throw new Error('Proceed button fix asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           console.log('Verified quick destination selection, taxi choice, and route fare calculation.');
