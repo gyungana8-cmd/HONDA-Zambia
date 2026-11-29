@@ -15,6 +15,7 @@ let currentUser = null, currentProfile = null, role = "rider";
 let verifiedAdmin = false, hasDriverRegistration = false, hasOwnerAccess = false, currentAdminRole = null;
 let activePortal = null, activePortalUserId = null;
 Object.defineProperty(window, "currentTwendeUser", { configurable:true, get:()=>currentUser });
+Object.defineProperty(window, "currentTwendeProfile", { configurable:true, get:()=>currentProfile });
 let verifiedPassengerPhone = null;
 let selectedBike = null, liveBikes = [], liveBookings = [];
 const $ = s => document.querySelector(s);
