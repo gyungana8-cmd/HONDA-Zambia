@@ -52,25 +52,14 @@
  window.twendeRefreshPassengerWelcome=refresh;
  refresh();
  window.twendeDb?.auth?.onAuthStateChange(()=>{setTimeout(refresh,250);});
- const serviceGrid=$(".service-grid");
  const bookButton=$("#twendeWelcomeBook");
- if(serviceGrid)serviceGrid.classList.add("twende-ride-choice-collapsed");
- const setRideChoicesVisible=visible=>{
-  if(serviceGrid)serviceGrid.classList.toggle("twende-ride-choice-collapsed",!visible);
-  if(bookButton){
-   bookButton.setAttribute("aria-expanded",String(visible));
-   bookButton.innerHTML=visible?'<span aria-hidden="true">×</span> Hide Ride Options':'<span aria-hidden="true">➤</span> Book a Ride';
-  }
-  if(visible)serviceGrid?.scrollIntoView({behavior:"smooth",block:"center"});
- };
- bookButton?.setAttribute("aria-controls","twendeRideChoices");
- serviceGrid?.setAttribute("id","twendeRideChoices");
  bookButton?.setAttribute("aria-expanded","false");
  bookButton?.addEventListener("click",()=>{
-  setRideChoicesVisible(serviceGrid?.classList.contains("twende-ride-choice-collapsed"));
+  if(typeof window.twendeOpenBookingDialog==="function")window.twendeOpenBookingDialog();
+  else if(typeof toast==="function")toast("TWENDE booking is still loading. Please try again.");
  });
  window.twendePassengerChooseService=service=>{
-  setRideChoicesVisible(false);
+  window.twendeCloseBookingDialog?.();
   if(typeof window.openTwendeRideDialog==="function")window.openTwendeRideDialog(service==="motorcycle"?"motorcycle":"car");
   else if(typeof toast==="function")toast("TWENDE booking is still loading. Please try again.");
  };
