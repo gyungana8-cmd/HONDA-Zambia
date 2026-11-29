@@ -28,3 +28,14 @@
 .twende-support-strip b{font-size:13px}.twende-support-strip p{font-size:11px;color:#737373;margin:4px 0 0;line-height:1.35}
 .twende-support-strip button{border:0;border-radius:10px;padding:10px 12px;background:#ffcc00;color:#171717;font-size:11px;font-weight:900;white-space:nowrap}
 @media(max-width:390px){.twende-directory-grid{gap:8px}.twende-place-shortcut{padding:10px;min-height:88px}.twende-support-strip{flex-wrap:wrap}.twende-support-strip button{width:100%}}
+
+/* Two-step booking: keep vehicle choices hidden until the passenger taps Book a Ride. */
+body.passenger-mode #ride-services .service-grid.twende-ride-choice-collapsed{
+ display:none!important;
+}
+body.passenger-mode #ride-services .service-grid:not(.twende-ride-choice-collapsed){
+ display:grid!important;
+}
+body.passenger-mode .twende-book-primary[aria-expanded="true"]{
+ background:#ffcc00!important;color:#171717!important;
+}
