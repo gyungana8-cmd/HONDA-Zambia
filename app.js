@@ -1053,6 +1053,57 @@ async function loadAdminDashboard(){
   // Administrators review applications; they do not assign drivers to owners' vehicles.
   if(!sections.length)sections.push('<p class="muted">Your administrator account is active, but no operational modules are assigned to this role yet. Contact the Primary Administrator if you need additional access.</p>');
   host.innerHTML=sections.join("")+'<p class="muted">Only modules authorised for your administrator role are shown here.</p>';
+  // Render a map of approved online vehicles with their most recently saved GPS position.
+  const fleetMapHost=document.createElement("section");
+  fleetMapHost.id="twendeAdminFleetMapSection";
+  fleetMapHost.style.cssText="margin:18px 0;padding:14px;border:1px solid var(--line,#ddd);border-radius:16px;background:#fff";
+  const fleetVehicles=typeof rows!=="undefined" ? rows : [];
+  const mappedFleet=fleetVehicles.filter(v=>v.approval_status==="approved"&&v.is_online&&Number.isFinite(Number(v.last_latitude))&&Number.isFinite(Number(v.last_longitude))&&v.last_latitude!==null&&v.last_longitude!==null);
+  if(canReviewFleet){
+    fleetMapHost.innerHTML='<h3 style="margin-top:0">Live Fleet Map — Mufumbwe</h3><p class="muted">Showing approved online vehicles with a recorded GPS position. Select a marker for driver and vehicle details.</p><div id="twendeAdminFleetMap" role="region" aria-label="Map of online TWENDE vehicles in Mufumbwe" style="height:380px;min-height:280px;border-radius:12px;overflow:hidden;background:#eef1f3"></div><p class="muted" id="twendeAdminFleetMapStatus" style="margin-bottom:0"></p>';
+    const fleetSection=host.querySelector(".owner-metrics")?.parentElement;
+    const fleetHeading=[...host.querySelectorAll("h3")].find(h=>h.textContent.includes("Live Fleet Control Centre"));
+    if(fleetHeading)fleetHeading.insertAdjacentElement("afterend",fleetMapHost);
+    if(!mappedFleet.length){
+      $("#twendeAdminFleetMapStatus").textContent="No approved online vehicles have uploaded GPS coordinates yet.";
+    }else{
+      const loadLeaflet=async()=>{
+        if(window.L)return true;
+        if(!document.querySelector('link[data-twende-admin-leaflet]')){
+          const link=document.createElement("link");link.rel="stylesheet";link.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";link.dataset.twendeAdminLeaflet="1";document.head.append(link);
+        }
+        if(!document.querySelector('script[data-twende-admin-leaflet]')){
+          await new Promise((resolve,reject)=>{
+            const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.dataset.twendeAdminLeaflet="1";script.onload=resolve;script.onerror=reject;document.head.append(script);
+          });
+        }
+        return !!window.L;
+      };
+      try{
+        if(await loadLeaflet()){
+          const mapNode=$("#twendeAdminFleetMap");
+          if(mapNode){
+            const map=L.map(mapNode,{scrollWheelZoom:false});
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+            const bounds=[];
+            mappedFleet.forEach(v=>{
+              const lat=Number(v.last_latitude),lng=Number(v.last_longitude);
+              const isCar=v.vehicle_type==="car";
+              const marker=L.circleMarker([lat,lng],{radius:10,color:isCar?"#1769aa":"#198754",weight:3,fillColor:isCar?"#58a6e7":"#36b978",fillOpacity:.95}).addTo(map);
+              const label=[v.driver_name||"TWENDE driver",v.vehicle_type==="motorcycle"?"Motorcycle taxi":"Car taxi",(v.vehicle_make||"")+" "+(v.vehicle_model||""),v.plate_number||"Registration unavailable","GPS: "+lat.toFixed(5)+", "+lng.toFixed(5),v.location_updated_at?"Updated: "+new Date(v.location_updated_at).toLocaleString("en-ZM"):"GPS update time unavailable"].filter(Boolean).map(esc).join("<br>");
+              marker.bindPopup(label);bounds.push([lat,lng]);
+            });
+            if(bounds.length===1)map.setView(bounds[0],14);else map.fitBounds(bounds,{padding:[28,28],maxZoom:14});
+            setTimeout(()=>map.invalidateSize(),150);
+            $("#twendeAdminFleetMapStatus").textContent=mappedFleet.length+" approved online vehicle(s) mapped. Use Refresh fleet status to reload GPS positions.";
+          }
+        }
+      }catch(error){
+        console.warn("TWENDE admin fleet map:",error);
+        $("#twendeAdminFleetMapStatus").textContent="Map could not load. Check your internet connection and refresh.";
+      }
+    }
+  }
 }
 $("#refreshAdmin")?.addEventListener("click",loadAdminDashboard);
 $("#adminContent")?.addEventListener("click",async e=>{
