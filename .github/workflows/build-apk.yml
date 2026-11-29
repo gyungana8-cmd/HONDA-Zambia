@@ -261,7 +261,7 @@ jobs:
           if (!map.includes('window.twendeSelectQuickDestination=async name=>')) throw new Error('Quick destination selection missing.');
           if (!map.includes('dataset.twendePinRequired="true"')) throw new Error('Unverified shortcuts must require a map pin.');
           if (!fares.includes('dataset.twendePinRequired==="true"')) throw new Error('Fare calculation must block unverified destinations until pinned.');
-          if (!map.includes('destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label:place.label}')) throw new Error('Quick destination coordinates are not saved.');
+          if (!map.includes('destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label:destinationLabel}')) throw new Error('Quick destination coordinates are not saved.');
           if (!map.includes('grid.classList.remove("twende-ride-choice-collapsed")')) throw new Error('Quick destination does not reveal taxi choices.');
           if (!welcome.includes('window.twendeSelectQuickDestination?.(button.dataset.twendePlace)')) throw new Error('Quick destination click is not connected.');
           if (!fares.includes('routeSummary.insertAdjacentElement("afterend",estimate)')) throw new Error('Fare estimate is not shown beside route summary.');
