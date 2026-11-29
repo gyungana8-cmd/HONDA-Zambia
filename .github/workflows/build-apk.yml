@@ -276,6 +276,10 @@ jobs:
           if (!welcome.includes('window.twendeSelectQuickDestination?.(button.dataset.twendePlace)')) throw new Error('Quick destination click is not connected.');
           if (!fares.includes('routeSummary.insertAdjacentElement("afterend",estimate)')) throw new Error('Fare estimate is not shown beside route summary.');
           if (!app.includes('$("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}))')) throw new Error('Taxi choice does not trigger fare recalculation.');
+          if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
+          if (!app.includes('setInterval(check,3000)')) throw new Error('Passenger live request status polling is missing.');
+          if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
+          if (!html.includes('app.js?v=20261129-passenger-wait-countdown1')) throw new Error('Passenger countdown cache version is not loaded.');
           if (!fares.includes('Estimated fare: ')) throw new Error('Calculated fare output is missing.');
           if (!html.includes('passenger-map.js?v=20261129-quick-destination-fare2')) throw new Error('Quick destination map asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
