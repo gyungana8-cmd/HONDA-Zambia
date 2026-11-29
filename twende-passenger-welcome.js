@@ -36,7 +36,7 @@
    <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as destination</small></button>').join("")}</div>
    <p class="twende-directory-note">Pickup and destination routes must be confirmed by GPS before a fare can be calculated. Some local place coordinates still require field verification.</p>
   </section>
-  <section class="twende-support-strip"><div class="twende-support-symbol">☏</div><div><b>Need help with your ride?</b><p>Contact TWENDE Support for booking assistance.</p></div><button type="button" id="twendeWelcomeSupport">Contact Support</button></section>`;
+  <section class="twende-support-strip twende-ceo-support" aria-label="Contact CEO support"><img src="assets/gerald-yungana-support.jpg" alt="Gerald Yungana, TWENDE CEO" loading="lazy"><div class="twende-ceo-support-copy"><b>Contact CEO — Support</b><p>Reach Gerald Yungana directly for help.</p><strong>+260 978 370 448</strong></div><div class="twende-ceo-support-actions"><a href="tel:+260978370448">☎ Call CEO</a><a href="https://wa.me/260978370448?text=Hello%20Gerald%2C%20I%20need%20help%20with%20TWENDE." target="_blank" rel="noopener">◉ WhatsApp</a></div></section>`;
  const anchor=$("#ride-services .section-heading");
  if(anchor)anchor.insertAdjacentElement("afterend",panel);
  const refresh=async()=>{
