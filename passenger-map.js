@@ -45,22 +45,14 @@
   const panel=document.createElement("section");
   panel.className="twende-live-panel";
   panel.innerHTML=`
-    <div class="twende-location-row">
-      <span class="twende-location-symbol" aria-hidden="true">●</span>
-      <div class="twende-location-copy"><strong>Your location</strong><span id="twendeCurrentLocation">Location not set yet</span></div>
-      <button class="twende-location-action" id="twendeLocateMe" type="button">Use GPS</button>
+    <div class="twende-booking-fields">
+      <label class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="street-address" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div></label>
+      <label class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Where are you going?" aria-label="Search a destination or local landmark"><span aria-hidden="true">⌄</span></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></label>
     </div>
-    <div class="twende-pickup-wrap"><label for="twendePickupSearch">Pickup location</label><input id="twendePickupSearch" type="text" autocomplete="street-address" placeholder="Use GPS or enter pickup location"></div>
-    <div class="twende-destination-wrap">
-      <label for="twendeDestinationSearch">Where to?</label>
-      <input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Search schools, hospitals, markets, roads, compounds or landmarks" aria-label="Search a destination or local landmark">
-      <div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div>
-    </div>
-    <p id="twendeMapStatus" class="twende-map-status" role="status">Set your location and destination, or choose a TWENDE service below.</p>
-    <div id="twendeMapDetails" hidden>
-      <div id="twendePassengerMap" aria-label="Map showing your GPS pickup and available TWENDE taxis"></div>
-      <div class="twende-map-legend"><span><i class="twende-map-dot"></i>Your pickup</span><span><i class="twende-map-dot car"></i>Car taxi</span><span><i class="twende-map-dot bike"></i>Motorcycle taxi</span></div>
-    </div>
+    <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
+    <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Find Available Riders</button>
+    <p id="twendeMapStatus" class="twende-map-status" role="status">Enter your pickup and destination, or set either pin on the map.</p>
+    <div id="twendeMapDetails" hidden><div id="twendePassengerMap" aria-label="Map to select pickup and drop-off points and view available TWENDE taxis"></div><div class="twende-map-legend"><span><i class="twende-map-dot"></i>Pickup</span><span><i class="twende-map-dot car"></i>Car taxi</span><span><i class="twende-map-dot bike"></i>Motorcycle taxi</span></div></div>
   `;
   const serviceGrid=home.querySelector(".service-grid");
   const bookingDialog=document.createElement("dialog");
@@ -71,8 +63,10 @@
   document.body.append(bookingDialog);
   bookingDialog.querySelector(".twende-booking-close").addEventListener("click",()=>bookingDialog.close());
   bookingDialog.append(panel);
+  const quickDirectory=document.querySelector("#twendePassengerWelcome .twende-quick-directory");
+  if(quickDirectory)bookingDialog.append(quickDirectory);
   if(serviceGrid){
-    serviceGrid.classList.remove("twende-services-hidden","twende-ride-choice-collapsed");
+    serviceGrid.classList.add("twende-ride-choice-collapsed");
     bookingDialog.append(serviceGrid);
   }
   window.twendeOpenBookingDialog=()=>{
@@ -85,7 +79,7 @@
   const setStatus=s=>{if(status)status.textContent=s;};
   window.addEventListener("offline",()=>setStatus("You are offline. Connect to the internet to search places and see live taxis."));
   window.addEventListener("online",()=>{setStatus("Connection restored. Refreshing nearby TWENDE taxis…");if(userPoint)refreshDrivers();});
-  let map=null, pickupMarker=null, destinationMarker=null, routeLayer=null, userPoint=null, destinationPoint=null;
+  let map=null, pickupMarker=null, destinationMarker=null, routeLayer=null, userPoint=null, destinationPoint=null, activePinMode="pickup";
   let driverMarkers=new Map(), refreshTimer=null, leafletLoading=null;
   const cache=new Map();
   const fallbackCenter=[-13.13683,25.00296];
@@ -184,14 +178,19 @@
     map.on("click",async event=>{
       const point={lat:event.latlng.lat,lng:event.latlng.lng};
       const label=await reverse(point.lat,point.lng);
-      userPoint={...point,label};
-      window.twendePickupCoords=userPoint;
-      $("#ridePickup").value=label;
-      $("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
-      showPickup();
-      map.setView([point.lat,point.lng],16);
-      setStatus("Pickup adjusted on the map. Choose a TWENDE taxi below.");
-      refreshDrivers().catch(error=>console.warn("TWENDE nearby drivers:",error));
+      if(activePinMode==="destination"){
+        destinationPoint={...point,label};window.twendeDestinationCoords=destinationPoint;
+        $("#rideDestination").value=label;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
+        if($("#twendeDestinationSearch"))$("#twendeDestinationSearch").value=label;
+        showDestination();setStatus("Drop-off pin saved. Now tap Find Available Riders.");
+      }else{
+        userPoint={...point,label};window.twendePickupCoords=userPoint;
+        $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
+        if($("#twendePickupSearch"))$("#twendePickupSearch").value=label;
+        showPickup();setStatus("Pickup pin saved. Now set your drop-off location.");
+        refreshDrivers().catch(error=>console.warn("TWENDE nearby drivers:",error));
+      }
+      activePinMode=null;map.setView([point.lat,point.lng],16);
     });
     const tileProviders=[
       {url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",options:{maxZoom:19,attribution:"© OpenStreetMap"}},
@@ -289,6 +288,7 @@
     destinationPoint=null;
     window.twendeDestinationCoords=null;
     $("#rideDestination").value="";
+    $("#twendePickupSearch").value=userPoint.label;
     setStatus("GPS found your pickup. Updating the address…");
     $("#twendeMapDetails").hidden=false;
 
@@ -530,6 +530,23 @@
       button.disabled=false;
       button.textContent="Use GPS";
     }
+  });
+  const activatePin=async mode=>{
+    activePinMode=mode;$("#twendeMapDetails").hidden=false;
+    setStatus(mode==="pickup"?"Tap the map where you want the driver to pick you up.":"Tap the map where you want to be dropped off.");
+    try{await ensureMap();map.invalidateSize(true);if(userPoint)map.setView([userPoint.lat,userPoint.lng],15);}
+    catch(error){setStatus(error.message||"Map unavailable. You can still type your location.");}
+  };
+  $("#twendeSetPickupPin").addEventListener("click",()=>activatePin("pickup"));
+  $("#twendeSetDropoffPin").addEventListener("click",()=>activatePin("destination"));
+  $("#twendeFindRiders").addEventListener("click",async()=>{
+    const pickup=$("#ridePickup").value.trim(),destination=$("#rideDestination").value.trim();
+    if(!pickup){setStatus("Please enter your pickup location or use GPS.");$("#twendePickupSearch").focus();return;}
+    if(!destination||!destinationPoint){setStatus("Please select a drop-off location from the suggestions.");$("#twendeDestinationSearch").focus();return;}
+    if(userPoint){try{await ensureMap();showPickup();showDestination();await drawRoute();}catch(e){console.warn("Route preview:",e);}}
+    setStatus("Choose whether you need a car taxi or motorcycle taxi.");
+    const grid=home.querySelector(".service-grid");if(grid)grid.classList.remove("twende-ride-choice-collapsed");
+    grid?.scrollIntoView({behavior:"smooth",block:"center"});
   });
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
