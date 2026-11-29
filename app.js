@@ -7,7 +7,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.twendeDb = db;
 
 const TWENDE_ENTRY_PORTAL = new URLSearchParams(window.location.search).get("portal");
-const TWENDE_PARTNER_APP = TWENDE_ENTRY_PORTAL === "partner" || TWENDE_ENTRY_PORTAL === "driver";
+const TWENDE_PARTNER_APP = false; // Passenger and driver access share one TWENDE app and login screen.
 const TWENDE_PASSENGER_NATIVE_APP = window.location.protocol === "file:" && !TWENDE_PARTNER_APP;
 if (TWENDE_PARTNER_APP) document.body.classList.add("partner-entry-mode");
 if (TWENDE_PASSENGER_NATIVE_APP) document.documentElement.classList.add("twende-passenger-app");
@@ -78,7 +78,8 @@ function updateUI() {
   document.body.classList.toggle("owner-mode",isOwner);
   document.body.classList.toggle("admin-mode",isAdmin);
   $("#accountStatus").textContent=guest?"Passenger":(currentProfile?.full_name||currentUser?.email||"TWENDE partner");
-  $("#authButton").classList.add("hidden");
+  $("#authButton").classList.toggle("hidden",!!currentUser&&!guest);
+  $("#authButton").textContent="Passenger / Rider sign in";
   $("#signOutButton").classList.toggle("hidden",!currentUser||guest);
   $("#dashTitle").textContent=isOwner?"Vehicle owner dashboard":isDriver?"Driver dashboard":isAdmin?"Administrator dashboard":"Your dashboard";
   $("#switchRole")?.classList.add("hidden");
@@ -1115,8 +1116,8 @@ async function startApp(){
     return;
   }
   const entryPortal = new URLSearchParams(window.location.search).get("portal");
-  const restrictedPortalEntry = entryPortal==="driver" || entryPortal==="admin" || entryPortal==="partner";
-  if(TWENDE_PARTNER_APP) document.body.classList.add("partner-entry-mode");
+  const restrictedPortalEntry = entryPortal==="admin";
+  // Driver and passenger entry points use the same app shell; no separate partner-only landing page.
   if(!session && !restrictedPortalEntry){
     const guest=await db.auth.signInAnonymously();
     if(guest.error){console.error("Passenger guest session:",guest.error);toast("Enable anonymous sign-ins in Supabase Auth settings to allow passengers to book without accounts.");}
@@ -1144,6 +1145,16 @@ async function startApp(){
       && !!(passenger?.phone||passengerProfile.phone||passenger?.user_metadata?.phone)
       && !["driver","owner","admin"].includes(passengerProfile.role);
     if(passenger && !passengerRegistered) showPassengerRegistration(null);
+  }
+  if(entryPortal==="driver" || entryPortal==="partner"){
+    // Open the shared sign-in dialog with the Rider tab selected for driver-app deep links.
+    $("#passengerPhoneForm").classList.add("hidden");
+    $("#passengerOtpForm").classList.add("hidden");
+    $("#passengerNameForm").classList.add("hidden");
+    $("#registerForm").classList.add("hidden");
+    $("#loginForm").classList.remove("hidden");
+    document.getElementById("twendeRiderTab")?.click();
+    if(!$("#authDialog").open) $("#authDialog").showModal();
   }
   // Nearby vehicles are fetched when a taxi class is selected, not during startup.
   // This keeps the first screen responsive on slower mobile connections.
