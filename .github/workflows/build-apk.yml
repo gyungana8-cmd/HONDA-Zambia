@@ -135,9 +135,12 @@ jobs:
           test -s data/twende-mufumbwe-destinations.js || { echo "Missing bundled Mufumbwe destination directory"; exit 1; }
           mkdir -p "$ASSET_DIR/data"
           cp -f data/twende-mufumbwe-destinations.js "$ASSET_DIR/data/"
+          cp -f data/twende-mufumbwe-location-names.js "$ASSET_DIR/data/"
           test -s "$ASSET_DIR/data/twende-mufumbwe-destinations.js"
+          test -s "$ASSET_DIR/data/twende-mufumbwe-location-names.js"
           node --check data/twende-mufumbwe-destinations.js
-          echo "Verified bundled Mufumbwe destination directory in Android assets"
+          node --check data/twende-mufumbwe-location-names.js
+          echo "Verified bundled Mufumbwe GPS and name directories in Android assets"
           for REQUIRED in index.html app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js styles.css twende-brand-overrides.css twende-account-ui.css twende-role-menu.css twende-passenger-welcome.css; do
             test -s "$ASSET_DIR/$REQUIRED" || { echo "Missing required TWENDE web asset: $REQUIRED"; exit 1; }
           done
@@ -176,14 +179,21 @@ jobs:
             if (!Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)) throw new Error('Invalid destination coordinate: ' + p.name);
             if (p.latitude >= 0 || p.longitude <= 0 || p.latitude < -18.5 || p.latitude > -8 || p.longitude < 21 || p.longitude > 34) throw new Error('Coordinate outside Zambia bounds or wrong hemisphere: ' + p.name);
           }
+          const namesContext = { window: {} };
+          vm.runInNewContext(fs.readFileSync('data/twende-mufumbwe-location-names.js', 'utf8'), namesContext);
+          const names = namesContext.window.TWENDE_MUFUMBWE_LOCATION_NAMES;
+          if (!Array.isArray(names) || names.length < 80 || new Set(names).size !== names.length) throw new Error('Mufumbwe picker names are missing, incomplete, or duplicated');
           const html = fs.readFileSync('index.html', 'utf8');
+          const namesBundle = html.indexOf('data/twende-mufumbwe-location-names.js');
           const bundle = html.indexOf('data/twende-mufumbwe-destinations.js');
           const map = html.indexOf('passenger-map.js?v=20261129-quick-destination-fare2');
-          if (bundle < 0 || map < 0 || bundle > map) throw new Error('Destination bundle must load before passenger-map.js');
+          if (bundle < 0 || namesBundle < 0 || map < 0 || bundle > map || namesBundle > map) throw new Error('Mufumbwe bundles must load before passenger-map.js');
+          const passengerWelcome = fs.readFileSync('twende-passenger-welcome.js', 'utf8');
+          if (!passengerWelcome.includes('window.TWENDE_MUFUMBWE_LOCATION_NAMES=places')) throw new Error('Quick book directory does not use the Mufumbwe location names');
           const passenger = fs.readFileSync('passenger-map.js', 'utf8');
           if (!passenger.includes('window.TWENDE_MUFUMBWE_DESTINATIONS')) throw new Error('Passenger map does not consume bundled directory');
           if (!passenger.includes('fetch("data/twende-mufumbwe-routes.json"')) throw new Error('Web JSON fallback is missing');
-          console.log('Validated ' + places.length + ' unique GPS-backed destination records and passenger script loading order.');
+          console.log('Validated ' + places.length + ' GPS-backed places and ' + names.length + ' Mufumbwe picker locations.');
           NODE
 
       - name: Verify TWENDE Android branding
