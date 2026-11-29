@@ -294,7 +294,12 @@
         ?{lat:Number(selectedDestination.lat),lng:Number(selectedDestination.lng),label:selectedDestination.label}
         :await geocode(destinationLabel);
       const km=await routeDistance(pickup,destination);
-      const fare=await fareFor(type,km);
+      // Show both live tariff estimates for every confirmed road route. The
+      // selected service's amount remains the value attached to the booking.
+      const [carFare,motorcycleFare]=await Promise.all([
+        fareFor("car",km),fareFor("motorcycle",km)
+      ]);
+      const fare=type==="car"?carFare:motorcycleFare;
       // Discard late responses if the passenger changed either field, service,
       // or selected map coordinates while routing/fare lookup was in progress.
       if(calculationVersion!==fareCalculationVersion ||
@@ -303,7 +308,7 @@
          type!==($("#rideServiceType")?.value||"") ||
          startingCoordinates!==coordinateSignature()) return null;
       passengerFareEstimate={pickupLabel,destinationLabel,type,pickup,destination,km,fare};
-      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Estimated fare: "+money(fare)+" (cash to driver)";
+      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare)+" • Motorcycle: "+money(motorcycleFare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+" (cash to driver)";
       estimate.classList.add("fare-ready");
       return passengerFareEstimate;
     }
