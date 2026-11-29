@@ -63,13 +63,23 @@
     </div>
   `;
   const serviceGrid=home.querySelector(".service-grid");
-  const rideHeading=home.querySelector(".twende-choose-ride-heading");
+  const bookingDialog=document.createElement("dialog");
+  bookingDialog.id="twendeBookingDialog";
+  bookingDialog.className="twende-booking-dialog";
+  bookingDialog.setAttribute("aria-labelledby","twendeBookingTitle");
+  bookingDialog.innerHTML='<div class="twende-booking-dialog-head"><div><span class="eyebrow">TWENDE ZAMBIA</span><h2 id="twendeBookingTitle">Book a Ride</h2><p>Set your pickup and destination, then choose your taxi.</p></div><button type="button" class="twende-booking-close" aria-label="Close booking">×</button></div>';
+  document.body.append(bookingDialog);
+  bookingDialog.querySelector(".twende-booking-close").addEventListener("click",()=>bookingDialog.close());
+  bookingDialog.append(panel);
   if(serviceGrid){
-    serviceGrid.classList.remove("twende-services-hidden");
-    // Keep the pickup and destination controls directly below “Where to?”
-    // and before the ride-choice heading, matching the approved passenger design.
-    home.insertBefore(panel,rideHeading||serviceGrid);
-  } else home.append(panel);
+    serviceGrid.classList.remove("twende-services-hidden","twende-ride-choice-collapsed");
+    bookingDialog.append(serviceGrid);
+  }
+  window.twendeOpenBookingDialog=()=>{
+    if(!bookingDialog.open)bookingDialog.showModal();
+    setTimeout(()=>{if(map)map.invalidateSize(true);},180);
+  };
+  window.twendeCloseBookingDialog=()=>{if(bookingDialog.open)bookingDialog.close();};
 
   const status=$("#twendeMapStatus");
   const setStatus=s=>{if(status)status.textContent=s;};
@@ -281,8 +291,7 @@
     $("#rideDestination").value="";
     setStatus("GPS found your pickup. Updating the address…");
     $("#twendeMapDetails").hidden=false;
-    const grid=home.querySelector(".service-grid");
-    if(grid)grid.classList.remove("twende-services-hidden");
+
     try{
       await ensureMap();
       showPickup();
