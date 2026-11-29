@@ -84,24 +84,43 @@
   let mufumbweDirectoryPromise=null;
   async function searchMufumbweDirectory(query){
     if(!mufumbweDirectoryPromise){
-      mufumbweDirectoryPromise=fetch("data/twende-mufumbwe-routes.json",{cache:"no-cache"})
-        .then(response=>{if(!response.ok)throw new Error("Mufumbwe directory unavailable.");return response.json();})
-        .then(payload=>{
-          const unique=new Map();
-          for(const route of (payload.routes||[])){
-            const place=route.destination||{};
-            const lat=Number(place.latitude),lng=Number(place.longitude);
-            if(!place.location_id||!place.name||!Number.isFinite(lat)||!Number.isFinite(lng))continue;
-            if(lat>=0||lng<=0||lat < -18.5||lat > -8||lng < 21||lng > 34)continue;
-            if(!unique.has(place.location_id))unique.set(place.location_id,{
-              lat,lng,label:place.name+", Mufumbwe, North-Western Province, Zambia",
-              directoryId:place.location_id,category:place.category||"landmark",
-              coordinateStatus:place.coordinates_status||"pending_verification"
-            });
-          }
-          return [...unique.values()];
-        })
-        .catch(error=>{console.warn("TWENDE Mufumbwe directory:",error);mufumbweDirectoryPromise=null;return [];});
+      // The Android APK loads this app from file://. A local JSON fetch can be
+      // blocked by WebView file-origin rules, so prefer the bundled JS directory.
+      const bundled=window.TWENDE_MUFUMBWE_DESTINATIONS;
+      const loadBundled=()=>{
+        const unique=new Map();
+        for(const place of (bundled||[])){
+          const lat=Number(place.latitude),lng=Number(place.longitude);
+          if(!place.location_id||!place.name||!Number.isFinite(lat)||!Number.isFinite(lng))continue;
+          if(lat>=0||lng<=0||lat < -18.5||lat > -8||lng < 21||lng > 34)continue;
+          if(!unique.has(place.location_id))unique.set(place.location_id,{
+            lat,lng,label:place.name+", Mufumbwe, North-Western Province, Zambia",
+            directoryId:place.location_id,category:place.category||"landmark",
+            coordinateStatus:place.coordinates_status||"pending_verification"
+          });
+        }
+        return [...unique.values()];
+      };
+      mufumbweDirectoryPromise=Array.isArray(bundled)
+        ?Promise.resolve(loadBundled())
+        :fetch("data/twende-mufumbwe-routes.json",{cache:"no-cache"})
+          .then(response=>{if(!response.ok)throw new Error("Mufumbwe directory unavailable.");return response.json();})
+          .then(payload=>{
+            const unique=new Map();
+            for(const route of (payload.routes||[])){
+              const place=route.destination||{};
+              const lat=Number(place.latitude),lng=Number(place.longitude);
+              if(!place.location_id||!place.name||!Number.isFinite(lat)||!Number.isFinite(lng))continue;
+              if(lat>=0||lng<=0||lat < -18.5||lat > -8||lng < 21||lng > 34)continue;
+              if(!unique.has(place.location_id))unique.set(place.location_id,{
+                lat,lng,label:place.name+", Mufumbwe, North-Western Province, Zambia",
+                directoryId:place.location_id,category:place.category||"landmark",
+                coordinateStatus:place.coordinates_status||"pending_verification"
+              });
+            }
+            return [...unique.values()];
+          })
+          .catch(error=>{console.warn("TWENDE Mufumbwe directory:",error);mufumbweDirectoryPromise=null;return [];});
     }
     const places=await mufumbweDirectoryPromise;
     const normalized=query.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
