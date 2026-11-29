@@ -383,6 +383,238 @@
       "route_geometry": null,
       "verification_status": "route_names_recorded_gps_and_road_route_pending",
       "notes": "Phase 1 route candidate. Verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-hospital-to-kalende-bible-college",
+      "origin": {
+        "location_id": "mufumbwe-district-hospital",
+        "name": "Mufumbwe District Hospital",
+        "category": "health_facility",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kalende-bible-college",
+        "name": "Kalende Bible College",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Destination name supplied by the user; verify exact site, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-jolly-bees-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-jolly-bees-school",
+        "name": "Jolly Bees School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Destination name supplied by the user; verify exact site, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-chizela-primary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-chizela-primary-school",
+        "name": "Chizela Primary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Destination name supplied by the user; verify exact site, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kakilufya-primary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kakilufya-primary-school",
+        "name": "Kakilufya Primary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Destination name supplied by the user; verify exact site, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-jairos-fumpa",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-jairos-fumpa",
+        "name": "Jairos Fumpa",
+        "category": "local_place",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Place name supplied by the user; confirm the precise pickup/drop-off point and verify GPS coordinates and road distance locally."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-zawa",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-zawa",
+        "name": "ZAWA",
+        "category": "local_service_point",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Place name supplied by the user; confirm the exact ZAWA site and verify GPS coordinates and road distance locally."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-main-market",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-main-market",
+        "name": "Mufumbwe Main Market",
+        "category": "market",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination candidate, not yet confirmed by the user. Confirm the official/local name and exact market entrance before using it."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-police-station",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-police-station",
+        "name": "Mufumbwe Police Station",
+        "category": "public_service",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "proposed_destination_pending_local_confirmation",
+      "notes": "Suggested destination candidate, not yet confirmed by the user. Confirm the exact station/site and entrance before using it."
     }
   ]
 }
