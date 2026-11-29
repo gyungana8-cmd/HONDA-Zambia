@@ -35,6 +35,151 @@
       "route_geometry": null,
       "verification_status": "route_names_recorded_gps_and_road_route_pending",
       "notes": "Initial Phase 1 route supplied by the user. Do not calculate fares or navigation distance from straight-line estimates; collect verified road route and coordinates first."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-secondary-school",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-secondary-school",
+        "name": "Mufumbwe Secondary School",
+        "category": "school",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Origin and destination names are recorded; verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-council-compound",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-council-compound",
+        "name": "Council Compound",
+        "category": "government_compound",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Origin and destination names are recorded; verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-zesco",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-zesco",
+        "name": "ZESCO",
+        "category": "utility_office",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Origin and destination names are recorded; verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-kikonge",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-kikonge",
+        "name": "Kikonge",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Origin and destination names are recorded; verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
+    },
+    {
+      "route_id": "mufumbwe-boma-to-shukwe",
+      "origin": {
+        "location_id": "mufumbwe-boma-town-centre",
+        "name": "Boma / Town Centre",
+        "category": "town_centre",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "destination": {
+        "location_id": "mufumbwe-shukwe",
+        "name": "Shukwe",
+        "category": "community",
+        "latitude": null,
+        "longitude": null,
+        "coordinates_status": "awaiting_local_verification"
+      },
+      "intermediate_points": [],
+      "service_types": [
+        "car",
+        "motorcycle"
+      ],
+      "road_distance_km": null,
+      "estimated_travel_minutes": null,
+      "route_geometry": null,
+      "verification_status": "route_names_recorded_gps_and_road_route_pending",
+      "notes": "Phase 1 route candidate. Origin and destination names are recorded; verify exact pickup point, GPS coordinates, road route and distance locally before enabling navigation or fare calculations."
     }
   ]
 }
