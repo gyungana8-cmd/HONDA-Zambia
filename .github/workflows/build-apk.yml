@@ -290,6 +290,7 @@ jobs:
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
           if (!html.includes('<script src="app.js?v=')) throw new Error('Passenger app.js bundle is not loaded.');
           if (/get_twende_surge_multiplier|surgeMultiplier|surge_multiplier|Demand pricing|current demand/i.test(fares + app + html)) throw new Error('Surge pricing references must be removed from the passenger fare and booking flow.');
+          if (html.includes('twendeRideMode') || app.includes('ride_mode:') || /standard_car|comfort_car|premium_car|accessible_ride/.test(html + app)) throw new Error('Legacy 16 ride-mode selector or payload remains.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
