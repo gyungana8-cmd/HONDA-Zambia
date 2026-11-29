@@ -157,6 +157,35 @@ jobs:
             exit 1
           fi
 
+      - name: Validate Mufumbwe passenger directory integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check data/twende-mufumbwe-destinations.js
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const context = { window: {} };
+          vm.runInNewContext(fs.readFileSync('data/twende-mufumbwe-destinations.js', 'utf8'), context);
+          const places = context.window.TWENDE_MUFUMBWE_DESTINATIONS;
+          if (!Array.isArray(places) || places.length === 0) throw new Error('Bundled destination directory is empty');
+          const ids = new Set();
+          for (const p of places) {
+            if (!p.location_id || !p.name || ids.has(p.location_id)) throw new Error('Missing or duplicate destination ID');
+            ids.add(p.location_id);
+            if (!Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)) throw new Error('Invalid destination coordinate: ' + p.name);
+            if (p.latitude >= 0 || p.longitude <= 0 || p.latitude < -18.5 || p.latitude > -8 || p.longitude < 21 || p.longitude > 34) throw new Error('Coordinate outside Zambia bounds or wrong hemisphere: ' + p.name);
+          }
+          const html = fs.readFileSync('index.html', 'utf8');
+          const bundle = html.indexOf('data/twende-mufumbwe-destinations.js');
+          const map = html.indexOf('passenger-map.js?v=20261129-android-bundle1');
+          if (bundle < 0 || map < 0 || bundle > map) throw new Error('Destination bundle must load before passenger-map.js');
+          const passenger = fs.readFileSync('passenger-map.js', 'utf8');
+          if (!passenger.includes('window.TWENDE_MUFUMBWE_DESTINATIONS')) throw new Error('Passenger map does not consume bundled directory');
+          if (!passenger.includes('fetch("data/twende-mufumbwe-routes.json"')) throw new Error('Web JSON fallback is missing');
+          console.log('Validated ' + places.length + ' unique GPS-backed destination records and passenger script loading order.');
+          NODE
+
       - name: Verify TWENDE Android branding
         shell: bash
         run: |
