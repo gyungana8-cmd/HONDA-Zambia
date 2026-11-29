@@ -740,13 +740,17 @@ async function submitTwendeTaxiRequest(){
       if(insertResult.error.code==="42703")throw new Error("Booking database update is required. Apply supabase/twende_booking_reliability_fix.sql first.");
       throw new Error("Booking failed: "+(insertResult.error.message||"database error"));
     }
-    // The database has confirmed the booking. Close the picker immediately,
-    // remove its transient sending state, and leave the ride request active.
+    // The database has confirmed the booking. Show a 60-second response
+    // countdown and keep checking the request until the selected driver responds.
+    const confirmedRideId=insertResult.data.id;
+    const requestedService=service;
+    const requestedFare=fareEstimate.fare;
     twendeTaxiRequestKey=null;
     const rideDialog=$("#rideDialog");
     if(rideDialog?.open)rideDialog.close();
     form.reset();
     clearTwendeRidePickerState();
+    showTwendePassengerWait(confirmedRideId,requestedService,requestedFare);
     const fleet=$("#nearbyTaxiFleet");
     if(fleet)fleet.innerHTML='<p class="muted">Choose a taxi service to make another request.</p>';
     toast("Taxi request sent successfully. Waiting for the selected driver.");
@@ -769,6 +773,68 @@ async function submitTwendeTaxiRequest(){
   }
 }
 window.submitTwendeTaxiRequest=submitTwendeTaxiRequest;
+
+// Kahonda-style passenger request tracker: 60-second initial response countdown,
+// followed by continued status checks until the driver accepts or the request ends.
+let twendePassengerWaitTimer=null;
+let twendePassengerWaitPoll=null;
+function closeTwendePassengerWait(){
+  if(twendePassengerWaitTimer){clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;}
+  if(twendePassengerWaitPoll){clearInterval(twendePassengerWaitPoll);twendePassengerWaitPoll=null;}
+  const dialog=document.querySelector("#twendePassengerWaitDialog");
+  if(dialog?.open)dialog.close();
+}
+function showTwendePassengerWait(rideId,service,fare){
+  closeTwendePassengerWait();
+  let dialog=document.querySelector("#twendePassengerWaitDialog");
+  if(!dialog){
+    dialog=document.createElement("dialog");
+    dialog.id="twendePassengerWaitDialog";
+    dialog.className="twende-booking-dialog";
+    dialog.innerHTML='<div class="twende-booking-dialog-head"><div><span class="eyebrow">TWENDE LIVE BOOKING</span><h2>Searching for your taxi</h2><p id="twendeWaitService"></p></div><button type="button" class="twende-booking-close" aria-label="Close status">×</button></div><div style="text-align:center;padding:18px"><div id="twendeWaitCountdown" style="font-size:56px;font-weight:800;color:#087443">60</div><p id="twendeWaitStatus" role="status">Your request has been sent. Waiting for the driver to respond…</p><p id="twendeWaitFare" style="font-weight:700"></p><div class="twende-map-status">The driver has 60 seconds to respond. We will keep checking the booking status after the countdown.</div></div>';
+    document.body.append(dialog);
+    dialog.querySelector(".twende-booking-close").addEventListener("click",()=>dialog.close());
+    dialog.addEventListener("close",()=>{if(twendePassengerWaitTimer){clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;}if(twendePassengerWaitPoll){clearInterval(twendePassengerWaitPoll);twendePassengerWaitPoll=null;}});
+  }
+  const kind=service==="car"?"Car taxi":"Motorcycle taxi";
+  dialog.querySelector("#twendeWaitService").textContent=kind+" • Request sent";
+  dialog.querySelector("#twendeWaitFare").textContent="Estimated fare: "+money(fare)+" • Payment: Cash";
+  const count=dialog.querySelector("#twendeWaitCountdown");
+  const status=dialog.querySelector("#twendeWaitStatus");
+  count.textContent="60";status.textContent="Your request has been sent. Waiting for the driver to respond…";
+  if(!dialog.open)dialog.showModal();
+  let remaining=60;
+  twendePassengerWaitTimer=setInterval(()=>{
+    remaining=Math.max(0,remaining-1);count.textContent=String(remaining);
+    if(remaining===0){
+      clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;
+      status.textContent="60 seconds have passed. Still checking for the driver's response…";
+    }
+  },1000);
+  const check=async()=>{
+    const {data,error}=await db.from("ride_requests").select("status,driver_id,passenger_name,passenger_phone").eq("id",rideId).maybeSingle();
+    if(error){console.warn("TWENDE passenger request status:",error);return;}
+    if(!data)return;
+    if(data.status==="accepted"){
+      status.textContent="Your taxi has accepted! Your driver details are being refreshed below.";
+      count.textContent="✓";count.style.color="#087443";
+      if(twendePassengerWaitTimer){clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;}
+      if(twendePassengerWaitPoll){clearInterval(twendePassengerWaitPoll);twendePassengerWaitPoll=null;}
+      toast("Your TWENDE driver accepted the ride.");
+      await loadPassengerRides();
+      return;
+    }
+    if(["rejected","cancelled","expired","completed"].includes(String(data.status||"").toLowerCase())){
+      status.textContent="This request is "+data.status+". Refresh the taxi list to choose another available driver.";
+      if(twendePassengerWaitTimer){clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;}
+      if(twendePassengerWaitPoll){clearInterval(twendePassengerWaitPoll);twendePassengerWaitPoll=null;}
+      await loadPassengerRides();
+    }
+  };
+  void check();
+  twendePassengerWaitPoll=setInterval(check,3000);
+}
+
 $("#rideForm").addEventListener("submit",e=>{e.preventDefault();submitTwendeTaxiRequest();});
 
 let twendeNearbyFleetTimer=null;
