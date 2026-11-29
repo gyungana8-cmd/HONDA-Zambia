@@ -33,7 +33,7 @@
  if(anchor)anchor.insertAdjacentElement("afterend",panel);
  const refresh=async()=>{
   let name="Passenger";
-  try{name=window.currentTwendeUser?.user_metadata?.full_name||window.currentProfile?.full_name||"Passenger";}catch{}
+  try{name=window.currentTwendeUser?.user_metadata?.full_name||window.currentTwendeProfile?.full_name||"Passenger";}catch{}
   const greet=$("#twendePassengerGreeting");if(greet)greet.textContent=name&&name!=="Passenger"?"Welcome back, "+name+"!":"Hello, Passenger!";
   let total=0,week=0;
   try{
