@@ -7,7 +7,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.twendeDb = db;
 
 const TWENDE_ENTRY_PORTAL = new URLSearchParams(window.location.search).get("portal");
-const TWENDE_PARTNER_APP = TWENDE_ENTRY_PORTAL === "partner" || TWENDE_ENTRY_PORTAL === "driver";
+const TWENDE_PARTNER_APP = false; // Passenger and driver access share one TWENDE app and login screen.
 const TWENDE_PASSENGER_NATIVE_APP = window.location.protocol === "file:" && !TWENDE_PARTNER_APP;
 if (TWENDE_PARTNER_APP) document.body.classList.add("partner-entry-mode");
 if (TWENDE_PASSENGER_NATIVE_APP) document.documentElement.classList.add("twende-passenger-app");
@@ -54,9 +54,12 @@ document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click
 
 function isGuestRider(user=currentUser){ return !!user?.is_anonymous; }
 function updateUI() {
-  const guest=TWENDE_PASSENGER_NATIVE_APP || !currentUser || isGuestRider();
-  // A user may hold more than one approved role. The selected portal, not the
-  // user's highest privilege, determines which dashboard is visible.
+  // Native WebView must not force an authenticated driver back into guest mode.
+  const guest=!currentUser || isGuestRider();
+  const signedPassenger=!guest && (role==="rider" || (!hasDriverRegistration && !hasOwnerAccess && !verifiedAdmin));
+  const partnerActive=!guest && ["driver","owner","admin"].includes(activePortal);
+  // A passenger remains in the passenger experience after creating an account.
+  // Only an explicitly selected, approved partner portal opens operator tools.
   if(!guest && !activePortal){
     if(currentProfile?.role==="driver" && hasDriverRegistration) activePortal="driver";
     else if(currentProfile?.role==="owner" && hasOwnerAccess) activePortal="owner";
@@ -70,23 +73,32 @@ function updateUI() {
   const isAdmin=!guest && activePortal==="admin" && verifiedAdmin;
   const isOwner=!guest && activePortal==="owner" && hasOwnerAccess;
   const isDriver=!guest && activePortal==="driver" && hasDriverRegistration;
-  document.body.classList.toggle("passenger-mode",guest);
+  document.body.classList.toggle("passenger-mode",!partnerActive);
   document.body.classList.toggle("partner-authenticated",!guest&&(isDriver||isOwner));
   document.documentElement.classList.toggle("twende-passenger-app",TWENDE_PASSENGER_NATIVE_APP);
-  document.body.classList.toggle("operator-mode",!guest);
+  document.body.classList.toggle("operator-mode",partnerActive);
   document.body.classList.toggle("driver-mode",isDriver);
   document.body.classList.toggle("owner-mode",isOwner);
   document.body.classList.toggle("admin-mode",isAdmin);
-  $("#accountStatus").textContent=guest?"Passenger":(currentProfile?.full_name||currentUser?.email||"TWENDE partner");
-  $("#authButton").classList.add("hidden");
+  $("#accountStatus").textContent=partnerActive?(currentProfile?.full_name||currentUser?.email||"TWENDE partner"):"Passenger";
+  const welcome=$("#twendeSessionWelcome");
+  if(welcome){
+    welcome.classList.toggle("hidden",guest);
+    const displayName=currentProfile?.full_name||currentUser?.user_metadata?.full_name||currentUser?.phone||"Passenger";
+    $("#twendeWelcomeName").textContent=displayName;
+    $("#twendeLocalNetworkStatus").textContent=navigator.onLine?"Local Network Status: Active":"Local Network Status: Offline";
+    $("#twendeLocalNetworkDot").classList.toggle("is-offline",!navigator.onLine);
+  }
+  $("#authButton").classList.toggle("hidden",!!currentUser&&!guest);
+  $("#authButton").textContent="Passenger / Rider sign in";
   $("#signOutButton").classList.toggle("hidden",!currentUser||guest);
   $("#dashTitle").textContent=isOwner?"Vehicle owner dashboard":isDriver?"Driver dashboard":isAdmin?"Administrator dashboard":"Your dashboard";
   $("#switchRole")?.classList.add("hidden");
   $("#menuBtn")?.classList.remove("hidden");
-  $("#nav")?.classList.toggle("hidden",guest);
+  $("#nav")?.classList.toggle("hidden",!partnerActive);
   $("#adminNav")?.classList.toggle("hidden",!isAdmin);
-  $("#ride-services")?.classList.toggle("hidden",!guest);
-  $("#driver-panel")?.classList.toggle("hidden",guest||!isDriver);
+  $("#ride-services")?.classList.toggle("hidden",partnerActive);
+  $("#driver-panel")?.classList.toggle("hidden",!isDriver);
   $("#twendePendingApproval")?.classList.toggle("hidden",!pendingPartnerApproval);
   $("#adminPanel")?.classList.toggle("hidden",!isAdmin);
   $("#dashboard")?.classList.toggle("hidden",!isOwner);
@@ -573,7 +585,6 @@ function openRideDialog(service) {
   clearTwendeRidePickerState();
   selectedRideService=service;pendingPassengerService=service;
   $("#rideServiceType").value=service;
-  const rideMode=$("#twendeRideMode");if(rideMode)rideMode.value=service==="motorcycle"?"standard_motorcycle":"standard_car";
   $("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}));
   $("#rideDialogTitle").textContent=service==="car"?"Choose a car taxi":"Choose a motorcycle taxi";
   $("#selectedTwendeVehicleId").value="";$("#rideRequestSubmit").disabled=true;$("#rideRequestSubmit").textContent="Choose a vehicle first";
@@ -588,13 +599,15 @@ function openRideDialog(service) {
   (async()=>{
     try{
       let {data,error}=await db.auth.getSession();if(error)throw error;
-      let session=data?.session;
-      if(!session){
-        const guest=await db.auth.signInAnonymously();
-        if(guest.error)throw new Error("Passenger registration could not start. Please try again.");
-        session=guest.data?.session;
+      const session=data?.session;
+      if(!session?.user){
+        $("#rideDialog").close();
+        $("#loginForm").classList.remove("hidden");
+        $("#registerForm").classList.add("hidden");
+        if(!$("#authDialog").open)$("#authDialog").showModal();
+        toast("Please sign in or create a passenger account before booking.");
+        return;
       }
-      if(!session?.user)throw new Error("Passenger session could not start. Check your internet connection.");
       if(!currentUser||currentUser.id!==session.user.id)await onSession(session);
       const user=session.user;
       const profile=currentProfile||{};
@@ -696,12 +709,11 @@ async function submitTwendeTaxiRequest(){
     }
     const row={
       rider_id:user.id,passenger_name:passengerName,passenger_phone:passengerPhone,
-      service_type:service,driver_vehicle_id:selectedVehicleId,pickup_text:pickup,destination_text:destination,
+      service_type:service,ride_mode:service==="motorcycle"?"standard_motorcycle":"standard_car",driver_vehicle_id:selectedVehicleId,pickup_text:pickup,destination_text:destination,
       pickup_lat:fareEstimate.pickup.lat,pickup_lng:fareEstimate.pickup.lng,
       destination_lat:fareEstimate.destination.lat,destination_lng:fareEstimate.destination.lng,
       route_distance_km:Number(fareEstimate.km.toFixed(2)),
       estimated_fare:Number(fareEstimate.fare.toFixed(2)),fare_currency:"ZMW",
-      ride_mode:document.querySelector("#twendeRideMode")?.value||"standard_car",surge_multiplier:Number(fareEstimate.surgeMultiplier||1),
       payment_method:"cash",status:"pending",request_key:twendeTaxiRequestKey
     };
     if(inlineMessage){inlineMessage.hidden=false;inlineMessage.textContent="Sending your request to the selected TWENDE driver…";inlineMessage.style.display="block";inlineMessage.classList.add("is-visible");}
@@ -1117,13 +1129,11 @@ async function startApp(){
     return;
   }
   const entryPortal = new URLSearchParams(window.location.search).get("portal");
-  const restrictedPortalEntry = entryPortal==="driver" || entryPortal==="admin" || entryPortal==="partner";
-  if(TWENDE_PARTNER_APP) document.body.classList.add("partner-entry-mode");
-  if(!session && !restrictedPortalEntry){
-    const guest=await db.auth.signInAnonymously();
-    if(guest.error){console.error("Passenger guest session:",guest.error);toast("Enable anonymous sign-ins in Supabase Auth settings to allow passengers to book without accounts.");}
-    else session=guest.data.session;
-  }
+  const restrictedPortalEntry = entryPortal==="admin";
+  // Driver and passenger entry points use the same app shell; no separate partner-only landing page.
+  // First-time users must choose Passenger or Rider / Driver and sign in or
+  // create an account before reaching the booking screen. Do not silently
+  // create an anonymous session on a fresh installation.
   await onSession(session);
   if(restrictedPortalEntry){
     // Dedicated partner/admin entry points never enter the passenger guest-registration flow.
@@ -1145,7 +1155,21 @@ async function startApp(){
       && (passengerProfile.full_name||passenger?.user_metadata?.full_name)!=="Passenger"
       && !!(passenger?.phone||passengerProfile.phone||passenger?.user_metadata?.phone)
       && !["driver","owner","admin"].includes(passengerProfile.role);
-    if(passenger && !passengerRegistered) showPassengerRegistration(null);
+    if(!passenger){
+      $("#loginForm").classList.remove("hidden");
+      $("#registerForm").classList.add("hidden");
+      $("#authDialog").showModal();
+    }else if(!passengerRegistered) showPassengerRegistration(null);
+  }
+  if(entryPortal==="driver" || entryPortal==="partner"){
+    // Open the shared sign-in dialog with the Rider tab selected for driver-app deep links.
+    $("#passengerPhoneForm").classList.add("hidden");
+    $("#passengerOtpForm").classList.add("hidden");
+    $("#passengerNameForm").classList.add("hidden");
+    $("#registerForm").classList.add("hidden");
+    $("#loginForm").classList.remove("hidden");
+    document.getElementById("twendeRiderTab")?.click();
+    if(!$("#authDialog").open) $("#authDialog").showModal();
   }
   // Nearby vehicles are fetched when a taxi class is selected, not during startup.
   // This keeps the first screen responsive on slower mobile connections.

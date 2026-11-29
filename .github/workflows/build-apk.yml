@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+      - fix/no-surge-apk-build-20261129
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -284,11 +288,15 @@ jobs:
           if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
           if (!app.includes('setInterval(check,3000)')) throw new Error('Passenger live request status polling is missing.');
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
-          if (!html.includes('app.js?v=20261129-passenger-wait-countdown1')) throw new Error('Passenger countdown cache version is not loaded.');
+          if (!html.includes('<script src="app.js?v=')) throw new Error('Passenger app.js bundle is not loaded.');
+          if (/get_twende_surge_multiplier|surgeMultiplier|surge_multiplier|Demand pricing|current demand/i.test(fares + app + html)) throw new Error('Surge pricing references must be removed from the passenger fare and booking flow.');
+          if (html.includes('twendeRideMode') || /comfort_car|premium_car|xl_car|family_car|executive_car|express_motorcycle|delivery_motorcycle|scheduled_ride|airport_transfer|hospital_ride|school_ride|business_ride|group_ride|accessible_ride/.test(html + app)) throw new Error('Legacy 16-option ride-mode selector remains.');
+          if (!app.includes('ride_mode:service==="motorcycle"?"standard_motorcycle":"standard_car"')) throw new Error('New booking must retain standard_car or standard_motorcycle ride_mode metadata.');
+          if (!html.includes('Ride mode: "+rideModeLabel+" ("+rideMode+")')) throw new Error('WhatsApp booking message must retain the ride-mode label and value.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
-          if (!fares.includes('Car: "+money(carFare)')) throw new Error('Car route fare is not displayed.');
-          if (!fares.includes('Motorcycle: "+money(motorcycleFare)')) throw new Error('Motorcycle route fare is not displayed.');
-          if (!html.includes('gps-fares.js?v=20261129-both-route-fares1')) throw new Error('Both route fare asset version is not loaded.');
+          if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
+          if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
+          if (!html.includes('gps-fares.js?v=20261129-standard-fares1')) throw new Error('Standard fare asset version is not loaded.');
           if (!html.includes('passenger-map.js?v=20261129-direct-taxi-choice2')) throw new Error('Proceed button fix asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           console.log('Verified quick destination selection, taxi choice, and route fare calculation.');
@@ -310,10 +318,24 @@ jobs:
           cd "$PROJECT_DIR"
           if [ -f gradlew ]; then
             chmod +x gradlew
-            ./gradlew --no-daemon assembleDebug
+            GRADLE_CMD=(./gradlew --no-daemon --max-workers=2 assembleDebug)
           else
-            gradle --no-daemon assembleDebug
+            GRADLE_CMD=(gradle --no-daemon --max-workers=2 assembleDebug)
           fi
+          # Maven Central can temporarily return HTTP 429 under CI load.
+          # Retry dependency resolution/build with backoff before failing.
+          for attempt in 1 2 3; do
+            if "${GRADLE_CMD[@]}"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              wait_seconds=$((attempt * 30))
+              echo "Gradle build failed (possibly Maven Central rate limiting). Retrying in ${wait_seconds}s..."
+              sleep "$wait_seconds"
+            fi
+          done
+          echo "ERROR: Android build failed after three attempts."
+          exit 1
 
       - name: Verify TWENDE vehicle artwork in APK
         shell: bash
@@ -362,6 +384,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: twende-build-${{ github.run_number }}

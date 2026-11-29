@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffcc00"><meta name="mobile-web-app-capable" content="yes"><title>Twende | Taxi Zambia</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-brand-overrides.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-account-ui.css?v=20261129-kahonda-auth2"><link rel="stylesheet" href="twende-role-menu.css?v=20261122-passenger-app1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-brand-overrides.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-account-ui.css?v=20261129-kahonda-welcome1"><link rel="stylesheet" href="twende-role-menu.css?v=20261122-passenger-app1">
 <link rel="stylesheet" href="twende-partner-portal.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-passenger-welcome.css?v=20261129-quick-destination-fare2">
 <style>
 /* Compact staged passenger vehicle picker: profile and route are not repeated as form fields. */
@@ -26,7 +26,7 @@
 @media(max-width:480px){.twende-picker-form{padding:22px 16px 14px}.twende-picker-form .fleet-vehicle-card{grid-template-columns:90px minmax(0,1fr);gap:9px;padding:9px}.twende-picker-form .fleet-vehicle-card .twende-fleet-photo{width:90px;height:90px}}
 </style></head>
 <body class="passenger-mode">
-<script>/* Activate the dedicated partner shell before any external script or passenger UI can run. */(function(){var q=new URLSearchParams(window.location.search);if(q.get("portal")==="partner"||q.get("portal")==="driver"){document.body.classList.add("partner-entry-mode");document.documentElement.classList.add("twende-partner-app");}})();</script>
+<!-- Passenger and Rider/Driver access intentionally share this single app shell. -->
 <div id="twendeSplash" class="twende-splash" role="status" aria-label="TWENDE is loading"><div class="twende-splash-glow" aria-hidden="true"></div><img src="twende-logo.svg" alt="TWENDE"><strong>TWENDE</strong><span>ZAMBIA</span><i>MOVE WITH CONFIDENCE</i><div class="twende-splash-loader" aria-hidden="true"><span></span></div></div>
 <header class="topbar twende-app-header">
 <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
@@ -38,6 +38,10 @@
 <button class="twende-header-profile" id="twendeHeaderProfileButton" type="button" aria-label="My profile" onclick="document.getElementById('twendeTabProfile').click()">♙</button>
 <button class="twende-notification-button" id="twendeNotificationsButton" type="button" aria-label="Booking notifications" aria-expanded="false"><span aria-hidden="true">🔔</span><i class="twende-notification-badge hidden" id="twendeNotificationBadge">0</i></button>
 </header>
+<section id="twendeSessionWelcome" class="twende-session-welcome hidden" aria-live="polite">
+ <div class="twende-network-status"><i id="twendeLocalNetworkDot"></i><strong id="twendeLocalNetworkStatus">Local Network Status: Checking…</strong></div>
+ <div class="twende-session-greeting"><div><small>WELCOME BACK</small><strong id="twendeWelcomeName">Passenger</strong></div><button type="button" id="twendeWelcomeLogout">Log out</button></div>
+</section>
 <section class="twende-passenger-hero" aria-label="TWENDE taxi services">
  <div class="twende-passenger-hero-copy"><strong>Book a Taxi<br>Anytime, Anywhere<br><em>with TWENDE</em></strong><span>Safe • Reliable • Affordable</span></div>
  <div class="twende-passenger-hero-vehicles" aria-hidden="true">
@@ -105,7 +109,7 @@
 </nav>
 <footer class="twende-footer"><a class="brand" href="#" aria-label="TWENDE Zambia home"><img class="twende-logo" src="twende-logo.svg" alt="TWENDE Zambia"><span class="brand-wordmark">TWENDE <small>ZAMBIA</small></span></a><p>Connecting passengers with trusted car and motorcycle taxi drivers across Zambia.</p><small>TWENDE Zambia • Cash taxi bookings</small></footer>
 <dialog id="authDialog">
-<form id="loginForm" class="dialog-form"><button class="close" type="button" data-close="authDialog">×</button><span class="eyebrow">WELCOME TO TWENDE</span><h2>Welcome to TWENDE</h2><p class="muted">Sign in to book a ride, or join our network of trusted riders.</p><div class="twende-auth-location"><span aria-hidden="true">⌖</span><strong>Strictly serving Mufumbwe District only</strong></div><div class="twende-auth-tabs" role="group" aria-label="Choose account type"><button type="button" class="is-active" id="twendePassengerTab">♙ Passenger</button><button type="button" id="twendeRiderTab">◉ Rider</button></div><section id="twendePassengerAccess"><h3>Passenger Login</h3><label>Phone number<input id="passengerLoginPhone" type="tel" autocomplete="tel" placeholder="0977 123 456" required></label><label>Password<input id="passengerLoginPassword" type="password" autocomplete="current-password" minlength="6" required></label><button class="btn btn-red full" type="button" id="twendePassengerLogin">Log In</button><p class="muted">New to TWENDE? <button type="button" class="text-button" id="twendePassengerCreate">Create an account</button></p></section><section id="twendeRiderAccess" class="hidden"><h3>Rider Login</h3><label>Phone number<input id="loginPhone" type="tel" autocomplete="tel" placeholder="0977 123 456" required></label><label>Password<div class="password-field"><input id="loginPassword" type="password" autocomplete="current-password" minlength="6" required><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label><button class="btn btn-red full" type="submit">Log In & Go Online</button><p class="muted">Want to ride for TWENDE? <button type="button" class="text-button" id="showRegister">Apply here</button></p></section><section class="twende-auth-contact" aria-label="TWENDE direct support"><img class="twende-auth-ceo-photo" src="assets/gerald-yungana-support.jpg" alt="Gerald Yungana, TWENDE CEO"><div class="twende-auth-contact-copy"><strong>Contact CEO — Support</strong><span>Reach Gerald Yungana directly for help.</span><b>+260 978 370 448</b></div><div class="twende-auth-contact-actions"><a href="tel:+260978370448" aria-label="Call Gerald Yungana">☎ Call CEO</a><a href="https://wa.me/260978370448?text=Hello%20TWENDE%20Support%2C%20I%20need%20help." target="_blank" rel="noopener" aria-label="WhatsApp Gerald Yungana">◉ WhatsApp</a></div></section></form>
+<form id="loginForm" class="dialog-form"><button class="close" type="button" data-close="authDialog">×</button><span class="eyebrow">WELCOME TO TWENDE</span><h2>Welcome to TWENDE</h2><p class="muted">Sign in to book a ride, or join our network of trusted riders.</p><div class="twende-auth-location"><span aria-hidden="true">⌖</span><strong>Strictly serving Mufumbwe District only</strong></div><div class="twende-auth-tabs" role="group" aria-label="Choose account type"><button type="button" class="is-active" id="twendePassengerTab">♙ Passenger</button><button type="button" id="twendeRiderTab">◉ Rider / Driver</button></div><section id="twendePassengerAccess"><h3>Passenger Login</h3><label>Phone number<input id="passengerLoginPhone" type="tel" autocomplete="tel" placeholder="0977 123 456" required></label><label>Password<input id="passengerLoginPassword" type="password" autocomplete="current-password" minlength="6" required></label><button class="btn btn-red full" type="button" id="twendePassengerLogin">Log In</button><p class="muted">New to TWENDE? <button type="button" class="text-button" id="twendePassengerCreate">Create an account</button></p></section><section id="twendeRiderAccess" class="hidden"><h3>Rider / Driver Login</h3><label>Phone number<input id="loginPhone" type="tel" autocomplete="tel" placeholder="0977 123 456" required></label><label>Password<div class="password-field"><input id="loginPassword" type="password" autocomplete="current-password" minlength="6" required><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label><button class="btn btn-red full" type="submit">Log In to Driver Dashboard</button><p class="muted">Want to ride for TWENDE? <button type="button" class="text-button" id="showRegister">Apply here</button></p></section><section class="twende-auth-contact" aria-label="TWENDE direct support"><img class="twende-auth-ceo-photo" src="assets/gerald-yungana-support.jpg" alt="Gerald Yungana, TWENDE CEO"><div class="twende-auth-contact-copy"><strong>Contact CEO — Support</strong><span>Reach Gerald Yungana directly for help.</span><b>+260 978 370 448</b></div><div class="twende-auth-contact-actions"><a href="tel:+260978370448" aria-label="Call Gerald Yungana">☎ Call CEO</a><a href="https://wa.me/260978370448?text=Hello%20TWENDE%20Support%2C%20I%20need%20help." target="_blank" rel="noopener" aria-label="WhatsApp Gerald Yungana">◉ WhatsApp</a></div></section></form>
 <form id="passwordRecoveryForm" class="dialog-form hidden"><button class="close" type="button" data-close="authDialog">×</button><span class="eyebrow">ACCOUNT RECOVERY</span><h2>Reset your password</h2><p class="muted">Enter the email address used for your TWENDE account. We will send a secure password-reset link.</p><label>Email address<input id="recoveryEmail" type="email" autocomplete="email" required></label><button class="btn btn-red full" type="submit">Send reset link</button><p class="muted"><button type="button" class="text-button" id="backToLogin">Back to sign in</button></p></form>
 <form id="passwordUpdateForm" class="dialog-form hidden"><button class="close" type="button" data-close="authDialog">×</button><span class="eyebrow">SECURE ACCOUNT RECOVERY</span><h2>Choose a new password</h2><p class="muted">Your reset link has been verified. Enter a new password of at least 6 characters.</p><label>New password<div class="password-field"><input id="newAccountPassword" type="password" autocomplete="new-password" minlength="6" required><button class="password-toggle" type="button" data-password-toggle="newAccountPassword" aria-label="Show password" aria-pressed="false">Show</button></div></label><button class="btn btn-red full" type="submit">Save new password</button></form>
 <form id="registerForm" class="dialog-form hidden"><button class="close" type="button" data-close="authDialog">×</button><span class="eyebrow">JOIN THE MARKETPLACE</span><h2>Create a driver / owner account</h2>
@@ -126,12 +130,25 @@
 <label>Motorcycle make<input id="bikeMake" value="Other" required></label><label>Motorcycle model<input id="bikeModel" placeholder="e.g. Honda CG 125" required></label>
 <label>Location<input id="bikeLocation" placeholder="Town or district" required></label><label>Daily hire rate (ZMW)<input id="bikeRate" type="number" min="1" step="0.01" required></label>
 <label>Description<textarea id="bikeDescription" rows="3" placeholder="Condition, engine size, transmission…"></textarea></label><button class="btn btn-red full" type="submit">Publish motorcycle listing</button></form></dialog>
-<dialog id="rideDialog" class="twende-vehicle-picker"><form id="rideForm" class="dialog-form twende-picker-form"><button class="close" type="button" data-close="rideDialog">×</button><span class="eyebrow">TWENDE TAXI</span><h2 id="rideDialogTitle">Choose your taxi</h2><p class="muted">Select an available vehicle. Your saved passenger details are added automatically.</p><input type="hidden" id="rideServiceType"><input type="hidden" id="passengerName"><input type="hidden" id="passengerPhone"><input type="hidden" id="ridePickup"><input type="hidden" id="rideDestination"><input type="hidden" id="selectedTwendeVehicleId"><section class="twende-mode-picker"><h3>Choose a ride mode</h3><p class="muted">Select the service that best fits your trip.</p><select id="twendeRideMode" aria-label="Ride mode"><option value="standard_car" data-service="car" selected>Standard Car</option><option value="comfort_car" data-service="car" >Comfort Car</option><option value="premium_car" data-service="car" >Premium Car</option><option value="xl_car" data-service="car" >XL Car</option><option value="family_car" data-service="car" >Family Car</option><option value="executive_car" data-service="car" >Executive Car</option><option value="standard_motorcycle" data-service="motorcycle" >Standard Motorcycle</option><option value="express_motorcycle" data-service="motorcycle" >Express Motorcycle</option><option value="delivery_motorcycle" data-service="motorcycle" >Delivery Motorcycle</option><option value="scheduled_ride" data-service="car" >Scheduled Ride</option><option value="airport_transfer" data-service="car" >Airport Transfer</option><option value="hospital_ride" data-service="car" >Hospital Ride</option><option value="school_ride" data-service="car" >School Ride</option><option value="business_ride" data-service="car" >Business Ride</option><option value="group_ride" data-service="car" >Group Ride</option><option value="accessible_ride" data-service="car" >Accessible Ride</option></select><p class="muted" id="twendeSurgeNotice">Fare is calculated from the road route and current demand.</p></section><div class="twende-route-summary"><div><small>FROM</small><strong id="twendePickerPickup">Set pickup location on the homepage</strong></div><div><small>TO</small><strong id="twendePickerDestination">Enter destination on the homepage</strong></div></div><section class="available-fleet booking-nearby"><h3>Available nearby</h3><p class="muted">Choose the vehicle you want to book.</p><div id="nearbyTaxiFleet" class="fleet-list"><p class="muted">Checking available vehicles…</p></div></section><div class="twende-picker-footer"><a id="twendeWhatsAppBooking" class="btn btn-outline full" href="https://wa.me/260978370448" target="_blank" rel="noopener">Book through WhatsApp</a><div class="estimate">Payment method <b>Cash</b></div><div id="rideSubmitMessage" class="booking-submit-message" role="alert" aria-live="assertive" hidden></div><button class="btn btn-red full" id="rideRequestSubmit" type="submit" disabled>Choose a vehicle first</button></div></form></dialog>
+<dialog id="rideDialog" class="twende-vehicle-picker"><form id="rideForm" class="dialog-form twende-picker-form"><button class="close" type="button" data-close="rideDialog">×</button><span class="eyebrow">TWENDE TAXI</span><h2 id="rideDialogTitle">Choose your taxi</h2><p class="muted">Select an available vehicle. Your saved passenger details are added automatically.</p><input type="hidden" id="rideServiceType"><input type="hidden" id="passengerName"><input type="hidden" id="passengerPhone"><input type="hidden" id="ridePickup"><input type="hidden" id="rideDestination"><input type="hidden" id="selectedTwendeVehicleId"><section class="twende-mode-picker"><p class="muted" id="twendeFareNotice">Choose Car Taxi or Motorcycle Taxi. Standard road-route fares apply; no surge pricing.</p></section><div class="twende-route-summary"><div><small>FROM</small><strong id="twendePickerPickup">Set pickup location on the homepage</strong></div><div><small>TO</small><strong id="twendePickerDestination">Enter destination on the homepage</strong></div></div><section class="available-fleet booking-nearby"><h3>Available nearby</h3><p class="muted">Choose the vehicle you want to book.</p><div id="nearbyTaxiFleet" class="fleet-list"><p class="muted">Checking available vehicles…</p></div></section><div class="twende-picker-footer"><a id="twendeWhatsAppBooking" class="btn btn-outline full" href="https://wa.me/260978370448" target="_blank" rel="noopener">Book through WhatsApp</a><div class="estimate">Payment method <b>Cash</b></div><div id="rideSubmitMessage" class="booking-submit-message" role="alert" aria-live="assertive" hidden></div><button class="btn btn-red full" id="rideRequestSubmit" type="submit" disabled>Choose a vehicle first</button></div></form></dialog>
 <dialog id="driverDialog"><form id="driverForm" class="dialog-form"><button class="close" type="button" data-close="driverDialog">×</button><span class="eyebrow">DRIVER PARTNER</span><h2>Register as a TWENDE driver</h2><p class="muted">You can register as a driver even if you do not own a vehicle. TWENDE reviews driver approval separately from vehicle approval.</p><label>Full name<input id="driverName" required></label><label>Phone number<input id="driverPhone" type="tel" placeholder="+260…" required></label><label class="check-row"><input id="driverHasVehicle" type="checkbox"> I own or have access to a vehicle I want to register now</label><section id="driverVehicleDetails" hidden><h3 id="driverVehicleDetailsTitle">Optional vehicle registration</h3><p class="muted" id="driverVehicleDetailsIntro">You can skip this and be assigned to an approved vehicle by an owner later.</p><label>Taxi type<select id="driverVehicleType" disabled><option value="" selected>Choose taxi type</option><option value="motorcycle">Motorcycle taxi</option><option value="car">Car taxi</option></select></label><label id="driverMakeLabel">Vehicle make<input id="driverVehicleMake" placeholder="e.g. Toyota, Honda, Yamaha" disabled></label><label id="driverModelLabel">Vehicle model<input id="driverVehicleModel" placeholder="e.g. Corolla, GTR 1400" disabled></label><label id="driverPlateLabel">Vehicle registration number<input id="driverPlate" disabled></label><label>Operating area<input id="driverArea" placeholder="e.g. Mufumbwe" disabled></label></section><button class="btn btn-red full" type="submit">Submit driver application</button></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>(function(){var started=Date.now();function hideTwendeSplash(){var splash=document.getElementById("twendeSplash");if(!splash)return;var delay=Math.max(0,1250-(Date.now()-started));setTimeout(function(){splash.classList.add("is-hidden");},delay);}if(document.readyState==="complete")hideTwendeSplash();else window.addEventListener("load",hideTwendeSplash,{once:true});setTimeout(hideTwendeSplash,5500);})();</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261129-16-ride-modes1"></script><script src="twende-admin-control-centre.js?v=20261121-specialist1"></script><script src="twende-homepage-media.js?v=20261122-hero-background-only1"></script><script src="twende-finance.js?v=20261129-ledger-field-fix1"></script><script src="twende-partner-portal.js?v=20261121-owner-application1"></script><script src="twende-owner-fleet.js?v=20261121-owner-driver-display2"></script><script src="twende-owner-driver-agreements.js?v=20261121-agreements1"></script><script src="twende-driver-wallet.js?v=20261121-wallet1"></script><script src="gps-fares.js?v=20261129-surge-pricing1"></script><script src="data/twende-mufumbwe-destinations.js?v=20261129-android-bundle1"></script><script src="data/twende-mufumbwe-location-names.js?v=20261129-mufumbwe-picker1"></script>
-<script src="passenger-map.js?v=20261129-direct-taxi-choice2"></script><script src="twende-account-ui.js?v=20261129-support-contact1"></script><script src="twende-role-menu.js?v=20261122-partner-shell3"></script><script src="twende-mobile-shell.js?v=20261119-farefix1"></script><script src="twende-passenger-welcome.js?v=20261129-local-shortcuts-clickfix2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261129-first-launch-auth1"></script><script src="twende-admin-control-centre.js?v=20261121-specialist1"></script><script src="twende-homepage-media.js?v=20261122-hero-background-only1"></script><script src="twende-finance.js?v=20261129-ledger-field-fix1"></script><script src="twende-partner-portal.js?v=20261121-owner-application1"></script><script src="twende-owner-fleet.js?v=20261121-owner-driver-display2"></script><script src="twende-owner-driver-agreements.js?v=20261121-agreements1"></script><script src="twende-driver-wallet.js?v=20261121-wallet1"></script><script src="gps-fares.js?v=20261129-standard-fares1"></script><script src="data/twende-mufumbwe-destinations.js?v=20261129-android-bundle1"></script><script src="data/twende-mufumbwe-location-names.js?v=20261129-mufumbwe-picker1"></script>
+<script src="passenger-map.js?v=20261129-direct-taxi-choice2"></script><script src="twende-account-ui.js?v=20261129-support-contact1"></script><script src="twende-role-menu.js?v=20261129-passenger-driver-switch1"></script><script src="twende-mobile-shell.js?v=20261119-farefix1"></script><script src="twende-passenger-welcome.js?v=20261129-local-shortcuts-clickfix2"></script><script>
+/* Session greeting, logout and live network state for the passenger home. */
+(()=>{
+ const logout=document.getElementById("twendeWelcomeLogout");
+ if(logout)logout.addEventListener("click",()=>document.getElementById("signOutButton")?.click());
+ const refresh=()=>{
+  const online=navigator.onLine;
+  const label=document.getElementById("twendeLocalNetworkStatus");
+  const dot=document.getElementById("twendeLocalNetworkDot");
+  if(label)label.textContent=online?"Local Network Status: Active":"Local Network Status: Offline";
+  if(dot)dot.classList.toggle("is-offline",!online);
+ };
+ window.addEventListener("online",refresh);window.addEventListener("offline",refresh);refresh();
+})();
 /* Dedicated partner welcome actions: never route partner users into passenger registration. */
 (()=> {
  const signIn=document.getElementById("partnerSignInButton");
@@ -164,8 +181,52 @@
 })();
 </script>
 <script>
-/* Kahonda-style passenger/rider choice on the TWENDE welcome sign-in screen. */
-(()=>{const passenger=document.getElementById("twendePassengerTab"),rider=document.getElementById("twendeRiderTab"),p=document.getElementById("twendePassengerAccess"),r=document.getElementById("twendeRiderAccess");if(!passenger||!rider)return;const select=which=>{const isPassenger=which==="passenger";window.twendeRequestedPortal=isPassenger?null:"driver";passenger.classList.toggle("is-active",isPassenger);rider.classList.toggle("is-active",!isPassenger);p.classList.toggle("hidden",!isPassenger);r.classList.toggle("hidden",isPassenger);document.getElementById("loginPhone").required=!isPassenger;document.getElementById("loginPassword").required=!isPassenger;};passenger.addEventListener("click",()=>select("passenger"));rider.addEventListener("click",()=>select("rider"));document.getElementById("twendePassengerContinue")?.addEventListener("click",()=>{document.getElementById("loginForm").classList.add("hidden");document.getElementById("passengerPhoneForm").classList.remove("hidden");document.getElementById("authDialog").showModal();});document.getElementById("showRegister")?.addEventListener("click",()=>{document.getElementById("loginForm").classList.add("hidden");document.getElementById("registerForm").classList.remove("hidden");document.getElementById("registerForm").querySelector("h2").textContent="Apply to join TWENDE";});})();
+/* Kahonda-style passenger/rider choice on the shared TWENDE sign-in screen.
+   Disable hidden-role inputs so browser form validation cannot block rider login. */
+(()=> {
+ const passenger=document.getElementById("twendePassengerTab");
+ const rider=document.getElementById("twendeRiderTab");
+ const p=document.getElementById("twendePassengerAccess");
+ const r=document.getElementById("twendeRiderAccess");
+ if(!passenger||!rider||!p||!r)return;
+ const setSectionEnabled=(section,enabled)=>{
+   section.querySelectorAll("input,select,textarea").forEach(field=>{field.disabled=!enabled;});
+ };
+ const select=which=>{
+   const isPassenger=which==="passenger";
+   window.twendeRequestedPortal=isPassenger?null:"driver";
+   passenger.classList.toggle("is-active",isPassenger);
+   rider.classList.toggle("is-active",!isPassenger);
+   passenger.setAttribute("aria-pressed",String(isPassenger));
+   rider.setAttribute("aria-pressed",String(!isPassenger));
+   p.classList.toggle("hidden",!isPassenger);
+   r.classList.toggle("hidden",isPassenger);
+   setSectionEnabled(p,isPassenger);
+   setSectionEnabled(r,!isPassenger);
+   const riderPhone=document.getElementById("loginPhone");
+   const riderPassword=document.getElementById("loginPassword");
+   if(riderPhone)riderPhone.required=!isPassenger;
+   if(riderPassword)riderPassword.required=!isPassenger;
+   const passengerPhone=document.getElementById("passengerLoginPhone");
+   const passengerPassword=document.getElementById("passengerLoginPassword");
+   if(passengerPhone)passengerPhone.required=isPassenger;
+   if(passengerPassword)passengerPassword.required=isPassenger;
+ };
+ passenger.addEventListener("click",()=>select("passenger"));
+ rider.addEventListener("click",()=>select("rider"));
+ window.twendeSelectAuthRole=select;
+ select("passenger");
+ document.getElementById("twendePassengerCreate")?.addEventListener("click",()=>{
+   document.getElementById("loginForm").classList.add("hidden");
+   document.getElementById("passengerPhoneForm").classList.remove("hidden");
+   document.getElementById("authDialog").showModal();
+ });
+ document.getElementById("showRegister")?.addEventListener("click",()=>{
+   document.getElementById("loginForm").classList.add("hidden");
+   document.getElementById("registerForm").classList.remove("hidden");
+   document.getElementById("registerForm").querySelector("h2").textContent="Apply to join TWENDE";
+ });
+})();
 </script>
 <script>
 /* Final sign-in guard: preserve the portal selected before authentication. */
@@ -183,7 +244,8 @@ form.addEventListener("submit",async event=>{
  box.textContent="";button.disabled=true;
  try{
   if(typeof db==="undefined"||!db.auth)throw new Error("Authentication service is not ready. Refresh the page and try again.");
-  const {data,error}=await db.auth.signInWithPassword({phone:(()=>{const raw=document.getElementById("loginPhone").value.trim(),d=raw.replace(/\\D/g,"");return d.startsWith("260")?"+"+d:d.length===10&&d.startsWith("0")?"+260"+d.slice(1):raw;})(),password:document.getElementById("loginPassword").value});
+   const riderPhone=normalizePassengerPhone(document.getElementById("loginPhone").value);if(!riderPhone)throw new Error("Enter a valid Zambian mobile number, e.g. 0977 123 456.");
+   const {data,error}=await db.auth.signInWithPassword({phone:riderPhone,password:document.getElementById("loginPassword").value});
   if(error){show("Sign-in failed: "+error.message);return;}
   if(typeof onSession==="function")await onSession(data.session);
   else{show("Sign-in succeeded, but the TWENDE session could not be opened. Please refresh.");return;}
@@ -219,28 +281,20 @@ window.twendeShowBookingForm = function(service) {
 
 <script>
 (()=> {
- const mode=document.getElementById("twendeRideMode");
  const whats=document.getElementById("twendeWhatsAppBooking");
  const phone="260978370448";
- const labels={"standard_car":"Standard Car","comfort_car":"Comfort Car","premium_car":"Premium Car","xl_car":"XL Car","family_car":"Family Car","executive_car":"Executive Car","standard_motorcycle":"Standard Motorcycle","express_motorcycle":"Express Motorcycle","delivery_motorcycle":"Delivery Motorcycle","scheduled_ride":"Scheduled Ride","airport_transfer":"Airport Transfer","hospital_ride":"Hospital Ride","school_ride":"School Ride","business_ride":"Business Ride","group_ride":"Group Ride","accessible_ride":"Accessible Ride"};
  function updateWhatsApp(){
-  if(!mode||!whats)return;
+  if(!whats)return;
   const pickup=document.getElementById("ridePickup")?.value||"Not set";
   const destination=document.getElementById("rideDestination")?.value||"Not set";
-  const type=mode.selectedOptions[0]?.dataset.service||"car";
-  const text="Hello TWENDE, I want to book a "+(labels[mode.value]||mode.value)+" ("+type+") ride. Pickup: "+pickup+". Destination: "+destination+". Please help confirm availability and fare.";
+  const service=document.getElementById("rideServiceType")?.value||"car";
+  const type=service==="motorcycle"?"motorcycle taxi":"car taxi";
+  const rideMode=service==="motorcycle"?"standard_motorcycle":"standard_car";
+  const rideModeLabel=service==="motorcycle"?"Standard Motorcycle":"Standard Car";
+  const text="Hello TWENDE, I want to book a "+type+". Ride mode: "+rideModeLabel+" ("+rideMode+"). Pickup: "+pickup+". Destination: "+destination+". Please help confirm availability and standard fare.";
   whats.href="https://wa.me/"+phone+"?text="+encodeURIComponent(text);
  }
- mode?.addEventListener("change",()=>{
-  const service=mode.selectedOptions[0]?.dataset.service||"car";
-  const hidden=document.getElementById("rideServiceType");
-  if(hidden&&hidden.value!==service){
-   hidden.value=service;
-   if(typeof window.loadTwendeFleetForMode==="function")window.loadTwendeFleetForMode(service);
-   if(typeof window.calculateTwendePassengerFare==="function")window.calculateTwendePassengerFare(true).catch(console.warn);
-  }
-  updateWhatsApp();
- });
+ document.getElementById("rideServiceType")?.addEventListener("change",updateWhatsApp);
  ["ridePickup","rideDestination"].forEach(id=>document.getElementById(id)?.addEventListener("change",updateWhatsApp));
  whats?.addEventListener("click",updateWhatsApp);
  updateWhatsApp();
