@@ -265,20 +265,33 @@ function showPassengerRegistration(service){
   if(!$("#authDialog").open)$("#authDialog").showModal();
 }
 $("#passengerPhoneForm").onsubmit=async e=>{
-  e.preventDefault();const b=e.submitter;b.disabled=true;
-  try{
-    const phone=normalizePassengerPhone($("#passengerPhoneEntry").value);
-    if(!phone)throw new Error("Enter a valid Zambian mobile number, for example 097XXXXXXX.");
-    pendingPassengerPhone=phone;
-    $("#passengerPhoneForm").classList.add("hidden");
-    $("#passengerNameForm").classList.remove("hidden");
-    const parts=(currentProfile?.full_name||currentUser?.user_metadata?.full_name||"").trim().split(/\\s+/);
-    $("#passengerFirstName").value=parts[0]||"";
-    $("#passengerLastName").value=parts.slice(1).join(" ");
-    showAuthNotice("#passengerNameForm","SMS verification is temporarily disabled. Enter your name to complete passenger registration.",true);
-  }catch(error){showAuthNotice("#passengerPhoneForm",error.message||"Please check your mobile number.");}
-  finally{b.disabled=false;}
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  const phone=normalizePassengerPhone($("#passengerPhoneEntry").value);
+  const fullName=$("#passengerCreateName").value.trim();
+  const password=$("#passengerCreatePassword").value;
+  if(!phone)throw new Error("Enter a valid Zambian mobile number, e.g. 0977 123 456.");
+  if(!fullName)throw new Error("Enter your full name.");
+  if(password.length<6)throw new Error("Use a password with at least 6 characters.");
+  await db.auth.signOut();
+  const {data,error}=await db.auth.signUp({phone,password,options:{data:{full_name:fullName,phone,role:"rider",passenger_registration_complete:true}}});
+  if(error)throw error;
+  if(!data.session||!data.user)throw new Error("Phone OTP is still enabled in Supabase Auth. Disable phone confirmations so account creation completes without an OTP.");
+  const {error:profileError}=await db.from("profiles").upsert({id:data.user.id,full_name:fullName,phone,role:"rider"});
+  if(profileError)throw profileError;
+  await onSession(data.session);$("#authDialog").close();$("#passengerPhoneForm").reset();
+  toast("Passenger account created. Welcome to TWENDE, "+fullName+".");
+ }catch(error){showAuthNotice("#passengerPhoneForm",error.message||"Passenger account could not be created.");}
+ finally{b.disabled=false;}
 };
+$("#twendePassengerCreate")?.addEventListener("click",()=>{ $("#loginForm").classList.add("hidden");$("#passengerPhoneForm").classList.remove("hidden");$("#authDialog").showModal();});
+$("#passengerBackToLogin")?.addEventListener("click",()=>{$("#passengerPhoneForm").classList.add("hidden");$("#loginForm").classList.remove("hidden");});
+$("#twendePassengerLogin")?.addEventListener("click",async()=>{
+ const phone=normalizePassengerPhone($("#passengerLoginPhone").value),password=$("#passengerLoginPassword").value;
+ if(!phone){showAuthNotice("#loginForm","Enter a valid Zambian mobile number.");return;}
+ try{const {data,error}=await db.auth.signInWithPassword({phone,password});if(error)throw error;await onSession(data.session);$("#authDialog").close();}
+ catch(error){showAuthNotice("#loginForm","Sign-in failed: "+(error.message||"Please try again."));}
+});
 $("#passengerOtpForm").onsubmit=e=>{e.preventDefault();showAuthNotice("#passengerOtpForm","SMS verification is temporarily disabled. You do not need an OTP to register.",true);};
 $("#changePassengerPhone").onclick=()=>{
   $("#passengerNameForm").classList.add("hidden");$("#passengerPhoneForm").classList.remove("hidden");
@@ -335,69 +348,28 @@ function showRegistrationError(message,success=false){
   box.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;margin:12px 0;padding:14px 16px;border-radius:12px;border:1px solid "+(success?"#16834a":"#c62828")+";background:"+(success?"#eaf7ef":"#fff0f0")+";color:"+(success?"#145c35":"#8f1717")+";font-size:14px;font-weight:700;line-height:1.45;white-space:normal;overflow-wrap:anywhere;position:relative;z-index:5";
 }
 $("#registerForm").onsubmit=async e=>{
-  e.preventDefault();
-  const b=e.submitter||$("#registerForm button[type='submit']");
-  $("#registerError")?.remove();
-  b.disabled=true;
-  try{
-    const email=$("#registerEmail").value.trim().toLowerCase();
-    const password=$("#registerPassword").value;
-    const profileData={
-      full_name:$("#registerName").value.trim(),
-      phone:$("#registerPhone").value.trim(),
-      role:$("#registerRole").value
-    };
-    const {data:sessionData,error:sessionError}=await db.auth.getSession();
-    if(sessionError) throw sessionError;
-    const activeUser=sessionData.session?.user||null;
-    currentUser=activeUser;
-
-    // Convert a passenger's anonymous session in two safe stages:
-    // first link and verify the email, then set the password after verification.
-    if(activeUser?.is_anonymous){
-      const {data,error}=await db.auth.updateUser(
-        {email,data:profileData},
-        {emailRedirectTo:window.location.origin+window.location.pathname}
-      );
-      if(error) throw error;
-      showRegistrationError(
-        "Email verification requested for "+email+". Open the verification email and confirm it. Keep this browser session open. After confirmation, return to this form and submit the same email and your chosen password to finish account setup.",
-        true
-      );
-      return;
-    }
-
-    // Once the email is verified, finish the existing account instead of creating a duplicate.
-    if(activeUser?.email && activeUser.email.toLowerCase()===email){
-      const {data,error}=await db.auth.updateUser({password,data:profileData});
-      if(error) throw error;
-      const {data:latest}=await db.auth.getSession();
-      await onSession(data.session||latest.session);
-      showRegistrationError("Your TWENDE account is now linked and your password has been set. You can sign in normally next time.",true);
-      return;
-    }
-
-    // No anonymous session: create a normal email/password account.
-    const {data,error}=await db.auth.signUp({
-      email,password,
-      options:{
-        data:profileData,
-        emailRedirectTo:window.location.origin+window.location.pathname
-      }
-    });
-    if(error) throw error;
-    if(data.session){
-      await onSession(data.session);
-      showRegistrationError("TWENDE account created successfully.",true);
-    }else{
-      showRegistrationError("Account created. Check your email to confirm the address, then sign in.",true);
-    }
-  }catch(error){
-    console.error("TWENDE registration failed:",error);
-    showRegistrationError("Account setup failed: "+(error?.message||"Unexpected network or application error. Please try again."));
-  }finally{
-    b.disabled=false;
-  }
+ e.preventDefault();const b=e.submitter||$("#registerForm button[type='submit']");b.disabled=true;
+ try{
+  const fullName=$("#registerName").value.trim(),phone=normalizePassengerPhone($("#registerPhone").value),password=$("#registerPassword").value;
+  const partnerType=$("#registerRole").value==="owner"?"vehicle_owner":"driver";
+  const vehicleTypes=[...document.querySelectorAll("input[name='registerVehicleType']:checked")].map(x=>x.value);
+  if(!fullName)throw new Error("Enter your full name.");
+  if(!phone)throw new Error("Enter a valid Zambian mobile number.");
+  if(password.length<6)throw new Error("Use a password with at least 6 characters.");
+  if(partnerType==="vehicle_owner"&&!vehicleTypes.length)throw new Error("Select at least one vehicle category.");
+  await db.auth.signOut();
+  const {data,error}=await db.auth.signUp({phone,password,options:{data:{full_name:fullName,phone,role:partnerType==="driver"?"driver":"owner"}}});
+  if(error)throw error;
+  if(!data.session||!data.user)throw new Error("Phone OTP is still enabled in Supabase Auth. Disable phone confirmations to allow registration without OTP.");
+  const {error:profileError}=await db.from("profiles").upsert({id:data.user.id,full_name:fullName,phone,role:partnerType==="driver"?"driver":"owner"});
+  if(profileError)throw profileError;
+  await onSession(data.session);
+  const {error:appError}=await db.rpc("twende_submit_partner_application",{p_partner_type:partnerType,p_vehicle_types:vehicleTypes});
+  if(appError)throw appError;
+  await onSession(data.session);
+  showRegistrationError("Application submitted successfully. Your account is PENDING approval. You can log in now, but Go Online will become available only after TWENDE approves your account.",true);
+ }catch(error){showRegistrationError("Account application failed: "+(error.message||"Please try again."));}
+ finally{b.disabled=false;}
 };
 function showAuthNotice(formId,message,success=false){
   const form=$(formId);let box=form.querySelector(".auth-inline-notice");
