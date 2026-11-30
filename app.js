@@ -819,7 +819,30 @@ function showTwendePassengerWait(rideId,service,fare){
     remaining=Math.max(0,remaining-1);count.textContent=String(remaining);
     if(remaining===0){
       clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;
-      status.textContent="60 seconds have passed. Still checking for the driver's response…";
+      status.textContent="The driver has not responded within 60 seconds. You can cancel this request and choose another available rider.";
+      let retry=dialog.querySelector("#twendeChooseAnotherRider");
+      if(!retry){
+        retry=document.createElement("button");retry.id="twendeChooseAnotherRider";retry.type="button";
+        retry.textContent="Cancel & choose another rider";
+        retry.style.cssText="width:100%;min-height:50px;border:0;border-radius:999px;background:#08783d;color:#fff;font-weight:850;margin-top:14px;padding:12px";
+        status.insertAdjacentElement("afterend",retry);
+        retry.addEventListener("click",async()=>{
+          retry.disabled=true;retry.textContent="Cancelling request…";
+          try{
+            const result=await db.from("ride_requests").update({status:"cancelled"}).eq("id",rideId).eq("status","pending").select("id").maybeSingle();
+            if(result.error)throw result.error;
+            if(!result.data)throw new Error("The request is no longer pending. Refresh your bookings to check its status.");
+            closeTwendePassengerWait();
+            await loadPassengerRides();
+            if(typeof window.twendeOpenDiscoveryRiders==="function")window.twendeOpenDiscoveryRiders();
+            else toast("Open Book a Ride to choose another available taxi.");
+          }catch(error){
+            console.warn("TWENDE passenger cancel request:",error);
+            status.textContent="We could not cancel this request yet. Please refresh My Bookings or contact support before making another request.";
+            retry.disabled=false;retry.textContent="Retry cancellation";
+          }
+        });
+      }
     }
   },1000);
   const check=async()=>{
