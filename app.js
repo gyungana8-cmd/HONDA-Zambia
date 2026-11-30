@@ -297,10 +297,37 @@ $("#passengerPhoneForm").onsubmit=async e=>{
 $("#twendePassengerCreate")?.addEventListener("click",()=>{ $("#loginForm").classList.add("hidden");$("#passengerPhoneForm").classList.remove("hidden");$("#authDialog").showModal();});
 $("#passengerBackToLogin")?.addEventListener("click",()=>{$("#passengerPhoneForm").classList.add("hidden");$("#loginForm").classList.remove("hidden");});
 $("#twendePassengerLogin")?.addEventListener("click",async()=>{
+ const button=$("#twendePassengerLogin");
+ if(button.dataset.busy==="true")return;
  const phone=normalizePassengerPhone($("#passengerLoginPhone").value),password=$("#passengerLoginPassword").value;
- if(!phone){showAuthNotice("#loginForm","Enter a valid Zambian mobile number.");return;}
- try{const {data,error}=await db.auth.signInWithPassword({phone,password});if(error)throw error;await onSession(data.session);$("#authDialog").close();}
- catch(error){showAuthNotice("#loginForm","Sign-in failed: "+(error.message||"Please try again."));}
+ if(!phone){showAuthNotice("#loginForm","Enter a valid Zambian mobile number, e.g. 076 123 4567.");return;}
+ if(!password){showAuthNotice("#loginForm","Enter your password.");$("#passengerLoginPassword").focus();return;}
+ if(typeof db==="undefined"||!db.auth){showAuthNotice("#loginForm","TWENDE sign-in is still starting. Please wait a moment and try again.");return;}
+ const original=button.textContent;
+ button.dataset.busy="true";button.disabled=true;button.textContent="Signing in…";
+ try{
+  const authResult=await Promise.race([
+   db.auth.signInWithPassword({phone,password}),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("The sign-in request timed out. Check your internet connection and try again.")),25000))
+  ]);
+  const {data,error}=authResult||{};
+  if(error)throw error;
+  if(!data?.session)throw new Error("The account was not signed in. Please check your phone number and password.");
+  // Close the modal immediately after successful authentication. The Supabase
+  // auth listener processes the session; dashboard/profile loading must not
+  // keep the login button or screen frozen.
+  $("#authDialog")?.close();
+  showAuthNotice("#loginForm","Login successful. Loading your TWENDE account…",true);
+  Promise.resolve(onSession(data.session)).catch(err=>{
+   console.error("TWENDE passenger session processing:",err);
+   toast("You are signed in, but your dashboard did not finish loading. Please reopen TWENDE.");
+  });
+ }catch(error){
+  console.error("TWENDE passenger sign-in:",error);
+  showAuthNotice("#loginForm","Sign-in failed: "+(error?.message||"Please check your connection and try again."));
+ }finally{
+  button.dataset.busy="false";button.disabled=false;button.textContent=original;
+ }
 });
 $("#passengerOtpForm").onsubmit=e=>{e.preventDefault();showAuthNotice("#passengerOtpForm","SMS verification is temporarily disabled. You do not need an OTP to register.",true);};
 $("#changePassengerPhone").onclick=()=>{
