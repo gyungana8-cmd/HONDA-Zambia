@@ -2,6 +2,19 @@
 (()=>{
   const $=s=>document.querySelector(s);
   const nav=$(".twende-bottom-nav");
+  const releasePassengerScrollLock=()=>{
+    const passenger= document.body.classList.contains("operator-mode") && document.body.classList.contains("passenger-mode");
+    const overlay=$("#twendeRoleMenu");
+    if(passenger && (!overlay || overlay.classList.contains("hidden"))){
+      document.body.classList.remove("twende-role-menu-open");
+      document.documentElement.style.removeProperty("overflow");
+      document.body.style.removeProperty("overflow");
+      document.body.style.removeProperty("position");
+    }
+  };
+  releasePassengerScrollLock();
+  window.addEventListener("twende:portal-updated",releasePassengerScrollLock);
+  window.addEventListener("pageshow",releasePassengerScrollLock);
   const ids=["twendeTabHome","twendeTabOrders","twendeTabSupport","twendeTabProfile"];
   const active=id=>ids.forEach(x=>$("#"+x)?.classList.toggle("active",x===id));
   if(nav){
@@ -14,6 +27,7 @@
     nav.style.setProperty("right","0","important");
     nav.style.setProperty("z-index","9999","important");
     nav.style.setProperty("width","100%","important");
+    nav.style.setProperty("padding-bottom","env(safe-area-inset-bottom, 0px)","important");
   }
   $("#twendeTabHome")?.addEventListener("click",()=>{
     active("twendeTabHome");
