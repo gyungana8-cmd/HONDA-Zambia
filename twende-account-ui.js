@@ -26,14 +26,6 @@
       <button type="button" data-info="about"><b>About</b><small>About TWENDE Zambia</small></button>
     </div>`;
   const main = $("main"); if(main) main.append(panel);
-  const nav=$("nav");
-  if(nav){
-    const link=document.createElement("a");link.href="#twendeAccountHub";link.id="twendeProfileNav";link.textContent="Profile";nav.append(link);
-  }
-  const menu=$(".topbar");
-  if(menu){
-    const button=document.createElement("button");button.type="button";button.className="btn btn-outline twende-profile-button";button.id="twendeProfileButton";button.textContent="My profile";menu.insertBefore(button,$("#accountStatus"));
-  }
   const showHub = section => {
     panel.classList.add("is-active");
     document.body.classList.add("twende-hub-open");
@@ -57,9 +49,7 @@
     host.innerHTML='<h3>Welcome to TWENDE</h3><p class="muted">Your passenger account, bookings and saved places in one place.</p>';
   }
   function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  $("#twendeProfileSignIn")?.addEventListener("click",()=>{panel.classList.remove("is-active");document.body.classList.remove("twende-hub-open");if(typeof window.twendeShowRoleMenu==="function")window.twendeShowRoleMenu();else{const dlg=$("#authDialog");$("#loginForm")?.classList.remove("hidden");if(dlg&&!dlg.open)dlg.showModal();}});
-  $("#twendeProfileButton")?.addEventListener("click",()=>showHub("profile"));
-  $("#twendeProfileNav")?.addEventListener("click",e=>{e.preventDefault();showHub("profile");});
+  $("#twendeProfileSignIn")?.addEventListener("click",()=>{panel.classList.remove("is-active");document.body.classList.remove("twende-hub-open");const dlg=$("#authDialog");$("#loginForm")?.classList.remove("hidden");$("#twendePassengerTab")?.click();if(dlg&&!dlg.open)dlg.showModal();});
   $("#twendeHubBack").onclick=hideHub;
   panel.querySelectorAll("[data-hub]").forEach(b=>b.onclick=()=>showHub(b.dataset.hub));
   panel.querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>{
