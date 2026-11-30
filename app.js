@@ -447,7 +447,7 @@ $("#passwordUpdateForm")?.addEventListener("submit",async e=>{
     $("#loginForm").classList.remove("hidden");
     // Rider/Driver accounts authenticate with their registered phone number,
     // even when the recovery link was delivered to their email address.
-    if($("#loginPhone"))$("#loginPhone").value=data.user?.phone||"";
+    if($("#loginPhone"))$("#loginPhone").value=data.user?.phone||data.user?.email||"";
     if($("#loginPassword"))$("#loginPassword").value="";
     if($("#loginEmail"))$("#loginEmail").value=data.user?.email||"";
     showAuthNotice("#loginForm","Password updated. Sign in using your new password.",true);
