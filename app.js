@@ -175,7 +175,7 @@ $("#twendePhoneLinkForm")?.addEventListener("submit",async e=>{
  const status=$("#twendePhoneLinkStatus");button.disabled=true;status.textContent="";
  try{
   if(!currentUser||isGuestRider())throw new Error("Please sign in to your existing Driver or Vehicle Owner account first.");
-  const raw=$("#twendePhoneLinkNumber").value.trim(),digits=raw.replace(/\\D/g,"");
+  const raw=$("#twendePhoneLinkNumber").value.trim(),digits=raw.replace(/\D/g,"");
   const phone=digits.startsWith("260")?"+"+digits:digits.startsWith("0")?"+260"+digits.slice(1):raw;
   if(!/^\\+260[0-9]{9}$/.test(phone))throw new Error("Enter a valid Zambian mobile number, for example +260978370448.");
   const {error}=await db.auth.updateUser({phone});
@@ -192,7 +192,7 @@ $("#twendePhoneVerifyForm")?.addEventListener("submit",async e=>{
  const status=$("#twendePhoneLinkStatus");button.disabled=true;
  try{
   if(!currentUser||isGuestRider())throw new Error("Your signed-in account is no longer available. Sign in again.");
-  const raw=$("#twendePhoneLinkNumber").value.trim(),digits=raw.replace(/\\D/g,"");
+  const raw=$("#twendePhoneLinkNumber").value.trim(),digits=raw.replace(/\D/g,"");
   const phone=digits.startsWith("260")?"+"+digits:digits.startsWith("0")?"+260"+digits.slice(1):raw;
   const token=$("#twendePhoneVerifyCode").value.trim();
   if(!token)throw new Error("Enter the SMS verification code.");
