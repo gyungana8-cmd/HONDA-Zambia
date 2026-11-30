@@ -97,10 +97,38 @@
     });
     host.appendChild(panel);
   }
+  async function appendDriverPasswordRecovery(){
+    const host=document.getElementById("adminContent");
+    if(!host||host.querySelector("#twendeDriverPasswordRecovery"))return;
+    const {data:allowed,error:permissionError}=await db.rpc("twende_admin_has_permission",{p_permission:"partners.review"});
+    if(permissionError||!allowed)return;
+    const {data:apps,error}=await db.rpc("twende_admin_list_partner_applications");
+    const panel=document.createElement("section");
+    panel.id="twendeDriverPasswordRecovery";panel.className="dash-card";
+    if(error){panel.innerHTML='<h3>Driver Password Recovery</h3><p class="muted">Could not load driver accounts: '+esc(error.message)+'</p>';host.appendChild(panel);return;}
+    const drivers=(apps||[]).filter(a=>a.partner_type==="driver");
+    panel.innerHTML='<h3>Driver Password Recovery</h3><p class="muted">Find a driver who has forgotten their password and send a secure reset link to their registered email address. Drivers choose their own new passwords.</p>'+
+      (drivers.map(a=>'<article class="dash-card"><strong>'+esc(a.applicant_name||"Driver")+'</strong><p>'+esc(a.phone||"No phone number")+'</p><p>Email: <strong>'+esc(a.email||"Not registered")+'</strong></p><p>Account status: '+esc(a.account_status||"unknown")+'</p>'+
+       (a.email?'<button type="button" class="btn btn-outline" data-driver-reset-email="'+esc(a.email)+'">Send password-reset link</button>':'<p class="muted">No email address is registered. Add a verified email address to enable email password recovery.</p>')+'</article>').join("")||'<p class="muted">No driver accounts are listed yet.</p>');
+    panel.addEventListener("click",async e=>{
+      const button=e.target.closest("[data-driver-reset-email]");if(!button)return;
+      const email=button.dataset.driverResetEmail;
+      if(!email)return;
+      if(!confirm("Send a secure password-reset link to "+email+"?"))return;
+      button.disabled=true;
+      try{
+        const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+        if(error)throw error;
+        toast("Password-reset email sent to "+email+". The driver must open the email and choose a new password.");
+      }catch(err){toast("Password-reset email could not be sent: "+(err?.message||"Please try again."));}
+      finally{button.disabled=false;}
+    });
+    host.appendChild(panel);
+  }
   if(typeof original==="function"){
     window.loadAdminDashboard=async function(){
       await original();
-      if(window.twendeRoleSnapshot?.admin){await appendAdminControls();await appendPartnerApplications();await window.twendeHomepageMedia?.renderAdminPanel?.();}
+      if(window.twendeRoleSnapshot?.admin){await appendAdminControls();await appendPartnerApplications();await appendDriverPasswordRecovery();await window.twendeHomepageMedia?.renderAdminPanel?.();}
     };
   }
   window.addEventListener("load",()=>setTimeout(()=>window.loadAdminDashboard?.(),250));
