@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffcc00"><meta name="mobile-web-app-capable" content="yes"><title>Twende | Taxi Zambia</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-brand-overrides.css?v=20261130-kahonda-mode-switch1"><link rel="stylesheet" href="twende-account-ui.css?v=20261129-kahonda-auth2"><link rel="stylesheet" href="twende-role-menu.css?v=20261130-kahonda-mode-switch1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-brand-overrides.css?v=20261130-kahonda-mode-switch1"><link rel="stylesheet" href="twende-account-ui.css?v=20261129-kahonda-auth2"><link rel="stylesheet" href="twende-role-menu.css?v=20261130-kahonda-mode-switch2">
 <link rel="stylesheet" href="twende-partner-portal.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-passenger-welcome.css?v=20261129-quick-destination-fare2">
 <style>
 /* Compact staged passenger vehicle picker: profile and route are not repeated as form fields. */
@@ -254,18 +254,36 @@ window.twendeShowBookingForm = function(service) {
 </script>
 
 <script>
+/* WhatsApp booking: prepare a complete, readable request for the TWENDE booking desk. */
 (()=> {
  const mode=document.getElementById("twendeRideMode");
  const whats=document.getElementById("twendeWhatsAppBooking");
  const phone="260978370448";
  const labels={"standard_car":"Car Taxi","standard_motorcycle":"Motorcycle Taxi"};
+ const field=id=>document.getElementById(id)?.value?.trim()||"Not provided";
  function updateWhatsApp(){
   if(!mode||!whats)return;
-  const pickup=document.getElementById("ridePickup")?.value||"Not set";
-  const destination=document.getElementById("rideDestination")?.value||"Not set";
+  const pickup=field("ridePickup"), destination=field("rideDestination");
+  const name=field("passengerName"), passengerPhone=field("passengerPhone");
   const type=mode.selectedOptions[0]?.dataset.service||"car";
-  const text="Hello TWENDE, I want to book a "+(labels[mode.value]||mode.value)+" ("+type+") ride. Pickup: "+pickup+". Destination: "+destination+". Please help confirm availability and fare.";
+  const fareNode=document.getElementById("gpsFareEstimate");
+  const fare=fareNode?.textContent?.trim()||"To be confirmed by TWENDE";
+  const text=[
+   "Hello TWENDE Booking Desk, I would like to request a taxi booking.",
+   "",
+   "Passenger: "+name,
+   "Contact number: "+passengerPhone,
+   "Service: "+(labels[mode.value]||"Car Taxi"),
+   "Pickup: "+pickup,
+   "Destination: "+destination,
+   "Estimated fare: "+fare,
+   "Payment: Cash",
+   "Operating area: Mufumbwe District",
+   "",
+   "Please confirm vehicle availability, final fare and pickup details before dispatch."
+  ].join("\n");
   whats.href="https://wa.me/"+phone+"?text="+encodeURIComponent(text);
+  whats.setAttribute("aria-label","Send taxi booking request to TWENDE on WhatsApp");
  }
  mode?.addEventListener("change",()=>{
   const service=mode.selectedOptions[0]?.dataset.service||"car";
@@ -277,8 +295,14 @@ window.twendeShowBookingForm = function(service) {
   }
   updateWhatsApp();
  });
- ["ridePickup","rideDestination"].forEach(id=>document.getElementById(id)?.addEventListener("change",updateWhatsApp));
+ ["ridePickup","rideDestination","passengerName","passengerPhone"].forEach(id=>{
+  const input=document.getElementById(id);
+  input?.addEventListener("change",updateWhatsApp);
+  input?.addEventListener("input",updateWhatsApp);
+ });
  whats?.addEventListener("click",updateWhatsApp);
+ const rideDialog=document.getElementById("rideDialog");
+ rideDialog?.addEventListener("toggle",updateWhatsApp);
  updateWhatsApp();
 })();
 </script>
