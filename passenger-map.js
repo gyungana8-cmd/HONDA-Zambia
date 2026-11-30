@@ -351,8 +351,9 @@
     return inside;
   }
   function pointInPolygon(point,polygon){
-    if(!polygon?.length||!pointInRing([point.lng,point.lat],polygon[0]))return false;
-    for(let i=1;i<polygon.length;i++)if(pointInRing([point.lng,point.lat],polygon[i]))return false;
+    if(!polygon?.length||!pointInRing(point,polygon[0]))return false;
+    // A GeoJSON polygon's first ring is its exterior; remaining rings are holes.
+    for(let i=1;i<polygon.length;i++)if(pointInRing(point,polygon[i]))return false;
     return true;
   }
   function geometryContainsPoint(point,geometry){
