@@ -314,6 +314,7 @@ jobs:
           if (!html.includes('gps-fares.js?v=20261129-surge-pricing1')) throw new Error('Current GPS fare asset version is not loaded.');
           if (!html.includes('passenger-map.js?v=20261129-direct-taxi-choice2')) throw new Error('Proceed button fix asset version not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
+          if (!css.includes('body.operator-mode.passenger-mode #ride-services{')) throw new Error('Authenticated passenger dashboard visibility fix is missing.');
           console.log('Verified quick destination selection, taxi choice, and route fare calculation.');
           NODE
 
