@@ -82,13 +82,16 @@
   const button=e.target.closest("button[data-portal]");if(!button)return;
   e.preventDefault();e.stopPropagation();choose(button.dataset.portal);
  },true);
- window.twendeShowRoleMenu=()=>{refresh();show();};
+ window.twendeShowRoleMenu=()=>{
+  try{refresh();show();}
+  catch(err){console.error("TWENDE account menu could not open:",err);overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");document.body.classList.add("twende-role-menu-open");}
+ };
  window.twendeRefreshRoleMenu=refresh;
  const openRoleMenu=e=>{e?.preventDefault?.();e?.stopPropagation?.();refresh();show();};
- $("#menuBtn")?.addEventListener("click",openRoleMenu,true);
- $("#twendeHeaderProfileButton")?.addEventListener("click",openRoleMenu,true);
+ $("#menuBtn")?.addEventListener("click",openRoleMenu);
+ $("#twendeHeaderProfileButton")?.addEventListener("click",openRoleMenu);
  document.addEventListener("click",e=>{
-  if(e.target.closest("#menuBtn")||e.target.closest("#twendeHeaderProfileButton")){e.preventDefault();e.stopPropagation();window.twendeShowRoleMenu();return;}
+  if(e.target.closest("#menuBtn")){e.preventDefault();e.stopPropagation();window.twendeShowRoleMenu();return;}
   if(e.target.closest("#twendeRoleMenuClose")||e.target===overlay){hide();return;}
   if(e.target.closest("#twendeRolePassenger")){hide();window.twendeShowPassengerHub?.("profile");return;}
   if(e.target.closest("#twendeRoleSignOut")){hide();$("#signOutButton")?.click();}
