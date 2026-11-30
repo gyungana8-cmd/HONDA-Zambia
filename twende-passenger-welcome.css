@@ -141,3 +141,49 @@ body.passenger-mode .twende-book-primary[aria-expanded="true"]{
  .twende-passenger-stats article{min-height:116px;border-radius:22px;padding:18px}
  .twende-book-primary{min-height:64px}
 }
+
+
+/* Authenticated passenger home: Kahonda-inspired dashboard, using TWENDE yellow/black branding and Mufumbwe coverage. */
+.twende-home-status{display:grid;gap:12px;margin:0 0 2px}
+.twende-home-district{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 16px;border:1px solid #e4d27b;border-radius:999px;background:#fff9df;color:#242424}
+.twende-home-district>span{font-size:23px;color:#967400}
+.twende-home-district strong{font-size:14px;line-height:1.3}
+.twende-home-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.twende-network-pill{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;background:#eaf4ed;color:#17683d;font-size:12px;font-weight:700}
+.twende-network-pill i{width:10px;height:10px;border-radius:50%;background:#37a35c;box-shadow:0 0 0 3px #37a35c22}
+.twende-network-pill b{font-weight:900}
+.twende-home-status-hint{font-size:11px;color:#747b80}
+.twende-ceo-support{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:17px;border-radius:22px;background:#fff}
+.twende-ceo-support>img{width:58px;height:58px;object-fit:cover;border-radius:50%;border:3px solid #e4d27b}
+.twende-ceo-support-copy{min-width:0;align-self:center}
+.twende-ceo-support-copy>b{font-size:15px}
+.twende-ceo-support-copy p{font-size:12px;color:#70787e;margin:4px 0}
+.twende-ceo-support-copy strong{font-size:12px;color:#171717}
+.twende-ceo-support-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.twende-ceo-support-actions a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:#fff7d6;color:#171717;text-decoration:none;font-size:13px;font-weight:800}
+.twende-ceo-support-actions a:last-child{background:#171717;color:#ffcc00}
+body.twende-passenger-authenticated .twende-passenger-hero,
+body.twende-passenger-authenticated #ride-services>.section-heading,
+body.twende-passenger-authenticated #ride-services>.service-grid,
+body.twende-passenger-authenticated #motorcycles,
+body.twende-passenger-authenticated #motorcycle-marketplace,
+body.twende-passenger-authenticated #how{display:none!important}
+body.twende-passenger-authenticated #ride-services{padding-top:12px}
+body.twende-passenger-authenticated .twende-passenger-welcome{gap:16px}
+body.twende-passenger-authenticated .twende-home-status{order:0}
+body.twende-passenger-authenticated .twende-welcome-card{order:1}
+body.twende-passenger-authenticated .twende-passenger-stats{order:2}
+body.twende-passenger-authenticated .twende-book-primary{order:3}
+body.twende-passenger-authenticated .twende-quick-directory{order:4}
+body.twende-passenger-authenticated .twende-support-strip{order:5}
+body.twende-passenger-authenticated .twende-welcome-card{background:#fff;border-color:#e1e4e6;box-shadow:0 5px 20px #17171708}
+body.twende-passenger-authenticated .twende-welcome-avatar{border-color:#e4d27b}
+body.twende-passenger-authenticated .twende-book-primary{background:#171717;color:#ffcc00}
+body.twende-passenger-authenticated .twende-quick-directory{border:0;padding:4px 0;background:transparent}
+body.twende-passenger-authenticated .twende-place-shortcut{min-height:98px;border-radius:22px;padding:15px;background:#fff}
+body.twende-passenger-authenticated .twende-place-shortcut>span{color:#9a7900}
+@media(max-width:420px){
+ .twende-home-district{border-radius:20px}
+ .twende-home-district strong{font-size:13px}
+ .twende-ceo-support-actions{grid-template-columns:1fr 1fr}
+}
