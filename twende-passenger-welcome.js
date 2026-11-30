@@ -22,6 +22,7 @@
  panel.id="twendePassengerWelcome";
  panel.className="twende-passenger-welcome";
  panel.innerHTML=`
+  <div class="twende-home-status"><div class="twende-home-district"><span aria-hidden="true">⌖</span><strong>Strictly serving Mufumbwe District only</strong></div><div class="twende-home-status-row"><span class="twende-network-pill"><i></i> Local Network Status: <b>Active</b></span><span class="twende-home-status-hint">GPS & local destinations</span></div></div>
   <section class="twende-welcome-card" aria-label="Passenger welcome">
    <div class="twende-welcome-avatar" aria-hidden="true">♙</div>
    <div class="twende-welcome-copy"><span>WELCOME TO TWENDE</span><h2 id="twendePassengerGreeting">Hello, Passenger!</h2><p>Your next ride around Mufumbwe is just a tap away.</p></div>
@@ -37,7 +38,7 @@
    <article><span>Total lifetime rides</span><strong id="twendeTripsTotal">0</strong></article>
   </div>
   <button class="twende-book-primary" id="twendeWelcomeBook" type="button"><span>➤</span> Book a Ride</button>
-  <section class="twende-support-strip twende-ceo-support" aria-label="Contact CEO support"><img src="assets/gerald-yungana-support.jpg" alt="Gerald Yungana, TWENDE CEO" loading="lazy"><div class="twende-ceo-support-copy"><b>Contact CEO — Support</b><p>Reach Gerald Yungana directly for help.</p><strong>+260 978 370 448</strong></div><div class="twende-ceo-support-actions"><a href="tel:+260978370448">☎ Call CEO</a><a href="https://wa.me/260978370448?text=Hello%20Gerald%2C%20I%20need%20help%20with%20TWENDE." target="_blank" rel="noopener">◉ WhatsApp</a></div></section>`;
+  <section class="twende-support-strip twende-ceo-support" aria-label="Contact TWENDE support"><img src="assets/gerald-yungana-support.jpg" alt="TWENDE support" loading="lazy"><div class="twende-ceo-support-copy"><b>Contact TWENDE Support</b><p>Need help with a booking? Contact our support team.</p><strong>+260 978 370 448</strong></div><div class="twende-ceo-support-actions"><a href="tel:+260978370448">☎ Call Support</a><a href="https://wa.me/260978370448?text=Hello%20TWENDE%20Support%2C%20I%20need%20help%20with%20my%20booking." target="_blank" rel="noopener">◉ WhatsApp</a></div></section>`;
  const anchor=$("#ride-services .section-heading");
  if(anchor)anchor.insertAdjacentElement("afterend",panel);
  const refresh=async()=>{
@@ -47,6 +48,7 @@
   const logout=$("#twendePassengerLogout");
   const snapshot=window.twendeRoleSnapshot||{};
   const realAccount=!!snapshot.signedIn&&!snapshot.guest;
+  document.body.classList.toggle("twende-passenger-authenticated",realAccount);
   if(logout){logout.hidden=false;logout.textContent=realAccount?"Log out":"Sign in / Switch account";logout.dataset.action=realAccount?"logout":"account";}
   let total=0,week=0;
   try{
