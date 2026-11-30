@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffcc00"><meta name="mobile-web-app-capable" content="yes"><title>Twende | Taxi Zambia</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-brand-overrides.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-account-ui.css?v=20261129-kahonda-auth2"><link rel="stylesheet" href="twende-role-menu.css?v=20261130-kahonda-screen-layout2">
-<link rel="stylesheet" href="twende-partner-portal.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-passenger-welcome.css?v=20261130-kahonda-home-layout2">
+<link rel="stylesheet" href="twende-partner-portal.css?v=20261122-driver-bell1"><link rel="stylesheet" href="twende-passenger-welcome.css?v=20261130-kahonda-authenticated-home3">
 <style>
 /* Compact staged passenger vehicle picker: profile and route are not repeated as form fields. */
 .twende-vehicle-picker{width:min(620px,96vw);max-height:88dvh;border:0;border-radius:26px;padding:0;box-shadow:0 18px 70px #0005}
@@ -24,7 +24,7 @@
 .twende-picker-footer{position:sticky;bottom:-18px;background:#fff;padding:10px 0 0;display:grid;gap:10px}
 .twende-picker-footer .estimate{margin:0}.twende-picker-footer #gpsFareEstimate{margin:0;font-size:13px}
 @media(max-width:480px){.twende-picker-form{padding:22px 16px 14px}.twende-picker-form .fleet-vehicle-card{grid-template-columns:90px minmax(0,1fr);gap:9px;padding:9px}.twende-picker-form .fleet-vehicle-card .twende-fleet-photo{width:90px;height:90px}}
-</style></head>
+</style><meta name="twende-passenger-home-layout" content="kahonda-authenticated-home3"></head>
 <body class="passenger-mode">
 <script>/* Activate the dedicated partner shell before any external script or passenger UI can run. */(function(){var q=new URLSearchParams(window.location.search);if(q.get("portal")==="partner"||q.get("portal")==="driver"){document.body.classList.add("partner-entry-mode");document.documentElement.classList.add("twende-partner-app");}})();</script>
 <div id="twendeSplash" class="twende-splash" role="status" aria-label="TWENDE is loading"><div class="twende-splash-glow" aria-hidden="true"></div><img src="twende-logo.svg" alt="TWENDE"><strong>TWENDE</strong><span>ZAMBIA</span><i>MOVE WITH CONFIDENCE</i><div class="twende-splash-loader" aria-hidden="true"><span></span></div></div>
