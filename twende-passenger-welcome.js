@@ -29,9 +29,9 @@
    <button class="twende-passenger-logout" id="twendePassengerLogout" type="button">Sign in / Switch account</button>
   </section>
   <section class="twende-quick-directory" aria-label="Quick book destinations">
-   <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a popular destination to prefill your taxi request.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
-   <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as destination</small></button>').join("")}</div>
-   <p class="twende-directory-note">Pickup and destination routes must be confirmed by GPS before a fare can be calculated. Some local place coordinates still require field verification.</p>
+   <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a GPS-verified Mufumbwe pickup point. Next, select your drop-off location.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
+   <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as pickup point</small></button>').join("")}</div>
+   <p class="twende-directory-note">Only GPS pins inside Mufumbwe District are accepted for pickup and drop-off. Places without a verified pin cannot be used yet.</p>
   </section>
   <div class="twende-passenger-stats">
    <article><span>Trips booked this week</span><strong id="twendeTripsWeek">0</strong></article>
