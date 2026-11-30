@@ -44,6 +44,7 @@
     .service-grid .service-card .btn{width:100%;min-height:48px;white-space:normal}
     @media(max-width:420px){.service-grid .service-card{grid-template-columns:minmax(0,1fr) minmax(118px,.9fr)!important}.service-grid .service-vehicle-image{height:125px!important}}
   `;
+  style.textContent += "\n    .twende-discovery-page{display:grid;gap:12px;padding:0 0 14px}\n    .twende-discovery-map-wrap{position:relative;margin:0 -18px}\n    .twende-discovery-map-wrap #twendeMapDetails{display:block!important}\n    .twende-discovery-map-wrap #twendePassengerMap{height:42vh;min-height:280px;max-height:440px;border-radius:0}\n    .twende-discovery-map-wrap .twende-map-legend{display:none}\n    .twende-discovery-map-controls{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#fff}\n    .twende-discovery-map-controls button{flex:1;min-height:42px;border:1px solid #dfe3e5;border-radius:999px;background:#fff;color:#17212b;font-weight:700}\n    .twende-discovery-sheet{display:grid;gap:12px;padding:8px 16px 22px;background:#fff;border-radius:22px 22px 0 0}\n    .twende-discovery-minimize{border:0;background:transparent;color:#52606a;font-weight:700;padding:5px}\n    .twende-discovery-heading{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900}\n    .twende-discovery-service-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n    .twende-discovery-service-tabs button{min-height:44px;border:1px solid #dfe3e5;border-radius:999px;background:#fff;color:#17212b;font-weight:800}\n    .twende-discovery-service-tabs button[aria-pressed=\"true\"]{background:#08783d;color:#fff;border-color:#08783d}\n    .twende-discovery-route{padding:12px;border:1px solid #b9dfd0;border-radius:16px;background:#e8f5ef;font-weight:750;line-height:1.45}\n    .twende-discovery-route small{display:block;color:#5f6e68;font-weight:500;margin-top:4px}\n    .twende-nearest-riders{display:grid;gap:12px}\n    .twende-nearest-card{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px;border:1px solid #dfe3e5;border-radius:22px;background:#fff;box-shadow:0 5px 16px #00000008}\n    .twende-nearest-photo{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#edf4ef}\n    .twende-nearest-info{min-width:0;display:grid;gap:4px}\n    .twende-nearest-info strong{font-size:16px;overflow-wrap:anywhere}\n    .twende-nearest-info small{color:#68727b;font-size:12px}\n    .twende-nearest-online{color:#08783d;font-weight:750;font-size:12px}\n    .twende-nearest-fare{text-align:right;color:#08783d;font-weight:900;font-size:20px;white-space:nowrap}\n    .twende-nearest-fare small{display:block;color:#68727b;font-size:11px;font-weight:500}\n    .twende-nearest-request{grid-column:1/-1;width:100%;min-height:48px;border:0;border-radius:999px;background:#08783d;color:#fff;font-weight:850;font-size:15px}\n    .twende-nearest-request:disabled{opacity:.55}\n    .twende-nearest-empty{padding:16px;border-radius:16px;background:#f3f5f6;color:#59636b}\n    @media(max-width:390px){.twende-nearest-card{grid-template-columns:58px minmax(0,1fr) auto;padding:11px}.twende-nearest-photo{width:58px;height:58px}}\n";
   document.head.append(style);
   const panel=document.createElement("section");
   panel.className="twende-live-panel";
@@ -71,12 +72,73 @@
   const choicePage=document.createElement("section");
   choicePage.className="twende-choice-page";
   choicePage.hidden=true;
-  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and destination</button><div class="twende-choice-intro"><span class="eyebrow">YOUR RIDE</span><h2>Choose your taxi</h2><p>How would you like to travel?</p><div class="twende-choice-route"><span id="twendeChoicePickup">Pickup location</span><b>↓</b><span id="twendeChoiceDestination">Destination</span></div></div>';
+  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and destination</button><section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-map-controls"><button type="button" id="twendeDiscoveryPickupPin">◎ Set pickup pin</button><button type="button" id="twendeDiscoveryDropoffPin">◎ Set drop-off pin</button></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">♧ <span id="twendeNearestHeading">3 Nearest TWENDE Riders</span></div><div class="twende-discovery-service-tabs"><button type="button" data-discovery-service="motorcycle" aria-pressed="true">Motorcycle Taxi</button><button type="button" data-discovery-service="car" aria-pressed="false">Car Taxi</button></div><div class="twende-discovery-route" id="twendeDiscoveryRoute">Pickup → Destination<small id="twendeDiscoveryFareNote">Distance-based fare • Cash payment</small></div><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Finding the nearest available TWENDE riders…</p></div></div></section>';
   if(serviceGrid){
     serviceGrid.classList.remove("twende-ride-choice-collapsed","twende-services-hidden");
     choicePage.append(serviceGrid);
   }
   bookingDialog.append(choicePage);
+  const discoveryMapWrap=choicePage.querySelector("#twendeDiscoveryMapWrap");
+  const discoveryMapDetails=$("#twendeMapDetails");
+  const discoveryPinActions=panel.querySelector(".twende-pin-actions");
+  if(discoveryMapDetails)discoveryMapWrap.append(discoveryMapDetails);
+  if(discoveryPinActions)choicePage.querySelector(".twende-discovery-map-controls").append(discoveryPinActions);
+  let discoveryService="motorcycle",nearbyDriverRows=[],discoveryFareEstimate=null,discoveryFareBusy=false;
+  const money=n=>"K"+Number(n||0).toFixed(2);
+  const renderNearestRiders=()=>{
+    const host=$("#twendeNearestRiders");if(!host)return;
+    const rows=nearbyDriverRows.filter(d=>d.vehicle_type===discoveryService).sort((a,b)=>Number(a.distance_km||999)-Number(b.distance_km||999)).slice(0,3);
+    $("#twendeNearestHeading").textContent=rows.length+" Nearest "+(discoveryService==="car"?"Car Taxis":"Motorcycle Riders");
+    $("#twendeDiscoveryRoute").childNodes[0].textContent=($("#ridePickup").value||"Pickup")+" → "+($("#rideDestination").value||"Destination");
+    $("#twendeDiscoveryFareNote").textContent=discoveryFareEstimate?("Distance-based fare · approx. "+Number(discoveryFareEstimate.km||0).toFixed(1)+" km · same price with any rider below. Cash payment."):"Calculating route fare…";
+    if(!rows.length){host.innerHTML='<p class="twende-nearest-empty">No '+(discoveryService==="car"?"car taxis":"motorcycle taxis")+' are online within 15 km of your pickup. Try the other taxi service or refresh shortly.</p>';return;}
+    const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    host.innerHTML=rows.map(d=>{
+      const name=d.driver_name||"TWENDE Driver";
+      const vehicle=[d.vehicle_make,d.vehicle_model].filter(Boolean).join(" ")||(discoveryService==="car"?"Car taxi":"Motorcycle taxi");
+      const photo=d.driver_photo_url||d.profile_photo_url||d.avatar_url||d.vehicle_photo_url||"";
+      const image=photo?'<img class="twende-nearest-photo" src="'+safe(photo)+'" alt="'+safe(name)+'">':'<div class="twende-nearest-photo" aria-hidden="true" style="display:grid;place-items:center;font-size:28px;color:#08783d">♙</div>';
+      const fare=discoveryFareEstimate?money(discoveryFareEstimate.fare):"—";
+      return '<article class="twende-nearest-card">'+image+'<div class="twende-nearest-info"><strong>'+safe(name)+'</strong><small>'+safe(d.vehicle_color||vehicle)+(d.plate_number?' · '+safe(d.plate_number):"")+'</small><span class="twende-nearest-online">● Online <span style="color:#68727b;font-weight:500"> · '+Number(d.distance_km||0).toFixed(1)+' km away</span></span></div><div class="twende-nearest-fare">'+fare+'<small>'+Number(d.distance_km||0).toFixed(1)+' km</small></div><button class="twende-nearest-request" type="button" data-request-vehicle="'+safe(d.vehicle_id)+'" data-request-service="'+discoveryService+'">➤ Request Ride</button></article>';
+    }).join("");
+    host.querySelectorAll("[data-request-vehicle]").forEach(button=>button.addEventListener("click",()=>{
+      window.twendePreselectedVehicleId=button.dataset.requestVehicle;
+      window.openTwendeRideDialog?.(button.dataset.requestService);
+    }));
+  };
+  const updateDiscoveryFare=async()=>{
+    if(discoveryFareBusy)return;discoveryFareBusy=true;discoveryFareEstimate=null;renderNearestRiders();
+    const serviceField=$("#rideServiceType"),mode=$("#twendeRideMode");
+    if(serviceField)serviceField.value=discoveryService;
+    if(mode)mode.value=discoveryService==="car"?"standard_car":"standard_motorcycle";
+    try{
+      if(typeof window.calculateTwendePassengerFare==="function"){
+        const result=await window.calculateTwendePassengerFare(true);
+        if(result&&Number.isFinite(Number(result.fare)))discoveryFareEstimate=result;
+      }
+    }catch(error){console.warn("TWENDE discovery fare:",error);}
+    finally{discoveryFareBusy=false;renderNearestRiders();}
+  };
+  choicePage.querySelectorAll("[data-discovery-service]").forEach(button=>button.addEventListener("click",()=>{
+    discoveryService=button.dataset.discoveryService;
+    choicePage.querySelectorAll("[data-discovery-service]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+    void updateDiscoveryFare();
+  }));
+  choicePage.querySelector("#twendeDiscoveryPickupPin").addEventListener("click",()=>activatePin("pickup"));
+  choicePage.querySelector("#twendeDiscoveryDropoffPin").addEventListener("click",()=>activatePin("destination"));
+  choicePage.querySelector("#twendeDiscoveryMinimize").addEventListener("click",()=>{
+    const wrap=$("#twendeDiscoveryMapWrap"),button=$("#twendeDiscoveryMinimize");
+    const minimized=wrap.dataset.minimized==="true";
+    wrap.dataset.minimized=String(!minimized);wrap.style.display=minimized?"block":"none";
+    button.textContent=minimized?"⌄ Minimize map":"⌃ Show map";
+    setTimeout(()=>map?.invalidateSize(true),120);
+  });
+  window.twendeOpenDiscoveryRiders=()=>{
+    showChoiceStep();
+    if(!bookingDialog.open)bookingDialog.showModal();
+    void refreshDrivers();
+    void updateDiscoveryFare();
+  };
   const bookingTitle=$("#twendeBookingTitle");
   const bookingDescription=bookingDialog.querySelector(".twende-booking-dialog-head p");
   const showRouteStep=()=>{
@@ -95,7 +157,12 @@
     if(bookingTitle)bookingTitle.textContent="Choose your taxi";
     if(bookingDescription)bookingDescription.textContent="Select car taxi or motorcycle taxi to continue.";
     if(serviceGrid)serviceGrid.classList.remove("twende-services-hidden","twende-ride-choice-collapsed");
+    if(discoveryMapDetails){discoveryMapDetails.hidden=false;discoveryMapWrap.append(discoveryMapDetails);}
     choicePage.scrollTop=0;
+    setTimeout(()=>map?.invalidateSize(true),160);
+    renderNearestRiders();
+    void refreshDrivers();
+    void updateDiscoveryFare();
   };
   choicePage.querySelector("#twendeBackToRoute").addEventListener("click",showRouteStep);
   window.twendeOpenBookingDialog=()=>{
@@ -527,7 +594,8 @@
     try{
       const {data,error}=await window.twendeDb.rpc("get_nearby_twende_drivers",{p_latitude:userPoint.lat,p_longitude:userPoint.lng,p_radius_km:15});
       if(error)throw error;
-      const rows=data||[],active=new Set(rows.map(x=>x.vehicle_id||[x.driver_id,x.vehicle_type].join(":")));
+      const rows=data||[];nearbyDriverRows=rows.slice();renderNearestRiders();
+      const active=new Set(rows.map(x=>x.vehicle_id||[x.driver_id,x.vehicle_type].join(":")));
       for(const [id,m] of driverMarkers){if(!active.has(id)){map.removeLayer(m);driverMarkers.delete(id);}}
       for(const d of rows){
         const p=[Number(d.latitude),Number(d.longitude)];
@@ -594,7 +662,7 @@
     if(!destinationPoint){setStatus("Confirm the destination drop-off pin on the map before proceeding.");activePinMode="destination";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView([userPoint.lat,userPoint.lng],14);return;}
     try{await ensureMap();showPickup();showDestination();await drawRoute();}
     catch(e){setStatus(e.message||"The route could not be confirmed. Adjust the pickup or drop-off pin.");return;}
-    setStatus("Route confirmed. Choose your preferred taxi.");
+    setStatus("Route confirmed. Finding the three nearest available TWENDE riders.");
     showChoiceStep();
   });
   $("#twendePickupSearch").addEventListener("input",()=>{
