@@ -19,15 +19,21 @@
   const driverApp=entryPortal==="driver"||entryPortal==="partner", adminApp=entryPortal==="admin";
   $("#twendeRoleMenuIntro").textContent=adminApp?"Administrator control centre access.":driverApp?"Choose your approved driver or vehicle-owner workspace.":snap.guest?"Passenger access is ready. Partner portals require an approved account.":"Choose an authorised TWENDE portal.";
   if(snap.guest){
-   add("Create passenger account","Register with your name, phone number and password","passenger-register","♙");
-   add("Passenger login","Already have a passenger account? Sign in","passenger","↪");
-   add("Apply as Rider / Driver","Create a driver account for approval","driver-register","🚗");
-   add("Rider / Driver login","Sign in to access Go Online","driver","↪");
-   add("Apply as Vehicle Owner","Register your vehicle-owner account","owner-register","🔑");
-   add("Vehicle owner login","Sign in to manage an approved fleet","owner","↪");
-   if(!driverApp&&!adminApp)add("Administrator login","Restricted to authorised administrators","admin","🛡️");
    const logout=$("#twendeRoleSignOut");
-   if(logout){logout.classList.toggle("hidden",!(snap.signedIn&&!snap.guest));logout.textContent="Log out";overlay.querySelector(".twende-role-sheet")?.insertBefore(logout,options);}
+   if(logout)logout.classList.add("hidden");
+   const passengerSelected=overlay.dataset.entryRole!=="driver";
+   overlay.dataset.entryRole=passengerSelected?"passenger":"driver";
+   options.innerHTML=`
+    <div class="twende-entry-brand"><img src="twende-logo.svg" alt="TWENDE"><div><strong>TWENDE</strong><small>RIDE CONNECTION</small></div></div>
+    <div class="twende-entry-location"><span>⌖</span><strong>Strictly serving Mufumbwe District only</strong></div>
+    <section class="twende-entry-hero"><h2>Welcome to <em>TWENDE</em></h2><p>Sign in to book a ride, or join our network of trusted riders.</p></section>
+    <div class="twende-entry-tabs" role="group" aria-label="Choose how to use TWENDE">
+     <button type="button" data-entry-role="passenger" class="${passengerSelected?"is-active":""}">♙ &nbsp; Passenger</button>
+     <button type="button" data-entry-role="driver" class="${!passengerSelected?"is-active":""}">◉ &nbsp; Rider</button>
+    </div>
+    <button type="button" class="twende-entry-primary" data-entry-action="login">${passengerSelected?"Passenger Login":"Rider Login"}</button>
+    <button type="button" class="twende-entry-create" data-entry-action="create">${passengerSelected?"New here? Create an account":"Want to ride with TWENDE? Apply here"}</button>
+    <button type="button" class="twende-entry-admin" data-entry-action="admin">Administrator access</button>`;
   }else{
    if(!driverApp&&snap.admin)add("Administrator portal","Manage the TWENDE system","admin","🛡️");
    if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Rider / Driver portal","View requests and Go Online","driver","🚗");
@@ -102,6 +108,16 @@
   });
  }
  options.addEventListener("click",e=>{
+  const roleButton=e.target.closest("button[data-entry-role]");
+  if(roleButton){overlay.dataset.entryRole=roleButton.dataset.entryRole;refresh();return;}
+  const action=e.target.closest("button[data-entry-action]");
+  if(action){
+   const selected=overlay.dataset.entryRole==="driver"?"driver":"passenger";
+   if(action.dataset.entryAction==="login")choose(selected);
+   else if(action.dataset.entryAction==="create")choose(selected==="driver"?"driver-register":"passenger-register");
+   else choose("admin");
+   return;
+  }
   const button=e.target.closest("button[data-portal]");if(!button)return;
   e.preventDefault();e.stopPropagation();choose(button.dataset.portal);
  },true);
