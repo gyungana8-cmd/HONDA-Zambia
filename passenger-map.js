@@ -46,7 +46,8 @@
   `;
   style.textContent += `\n    .twende-discovery-page{display:grid;gap:12px;padding:0 0 14px}
     .twende-choice-page>.service-grid{display:none!important}
-    .twende-discovery-map-wrap #twendeMapDetails[hidden]{display:block!important}\n    .twende-discovery-map-wrap{position:relative;margin:0 -18px}\n    .twende-discovery-map-wrap #twendeMapDetails{display:block!important}\n    .twende-discovery-map-wrap #twendePassengerMap{height:42vh;min-height:280px;max-height:440px;border-radius:0}\n    .twende-discovery-map-wrap .twende-map-legend{display:none}\n    .twende-discovery-map-controls{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#fff}\n    .twende-discovery-map-controls button{flex:1;min-height:42px;border:1px solid #dfe3e5;border-radius:999px;background:#fff;color:#17212b;font-weight:700}\n    .twende-discovery-sheet{display:grid;gap:12px;padding:8px 16px 22px;background:#fff;border-radius:22px 22px 0 0;min-height:0}.twende-booking-dialog{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.twende-booking-dialog[open]{margin:auto}.twende-discovery-route-summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#f4f7f5;border-radius:12px;font-size:13px}.twende-discovery-route-summary strong{overflow-wrap:anywhere}\n    .twende-discovery-minimize{border:0;background:transparent;color:#52606a;font-weight:700;padding:5px}\n    .twende-discovery-heading{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900}\n    .twende-discovery-service-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n    .twende-discovery-service-tabs button{min-height:44px;border:1px solid #dfe3e5;border-radius:999px;background:#fff;color:#17212b;font-weight:800}\n    .twende-discovery-service-tabs button[aria-pressed=\"true\"]{background:#08783d;color:#fff;border-color:#08783d}\n    .twende-discovery-route{padding:12px;border:1px solid #b9dfd0;border-radius:16px;background:#e8f5ef;font-weight:750;line-height:1.45}\n    .twende-discovery-route small{display:block;color:#5f6e68;font-weight:500;margin-top:4px}\n    .twende-nearest-riders{display:grid;gap:12px;min-height:0}.twende-choice-page{max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.twende-discovery-page{padding-bottom:max(22px,env(safe-area-inset-bottom))}\n    .twende-nearest-card{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px;border:1px solid #dfe3e5;border-radius:22px;background:#fff;box-shadow:0 5px 16px #00000008}\n    .twende-nearest-photo{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#edf4ef}\n    .twende-nearest-info{min-width:0;display:grid;gap:4px}\n    .twende-nearest-info strong{font-size:16px;overflow-wrap:anywhere}\n    .twende-nearest-info small{color:#68727b;font-size:12px}\n    .twende-nearest-online{color:#08783d;font-weight:750;font-size:12px}\n    .twende-nearest-fare{text-align:right;color:#08783d;font-weight:900;font-size:20px;white-space:nowrap}\n    .twende-nearest-fare small{display:block;color:#68727b;font-size:11px;font-weight:500}\n    .twende-nearest-request{grid-column:1/-1;width:100%;min-height:48px;border:0;border-radius:999px;background:#08783d;color:#fff;font-weight:850;font-size:15px}\n    .twende-nearest-request:disabled{opacity:.55}\n    .twende-nearest-empty{padding:16px;border-radius:16px;background:#f3f5f6;color:#59636b}\n    @media(max-width:390px){.twende-nearest-card{grid-template-columns:58px minmax(0,1fr) auto;padding:11px}.twende-nearest-photo{width:58px;height:58px}}\n`;
+    .twende-discovery-map-wrap #twendeMapDetails[hidden]{display:block!important}\n    .twende-discovery-map-wrap{position:relative;margin:0 -18px}\n    .twende-discovery-map-wrap #twendeMapDetails{display:block!important}\n    .twende-discovery-map-wrap #twendePassengerMap{height:42vh;min-height:280px;max-height:440px;border-radius:0}\n    .twende-discovery-map-wrap .twende-map-legend{display:none}\n    .twende-discovery-map-controls{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#fff}\n    .twende-discovery-map-controls button{flex:1;min-height:42px;border:1px solid #dfe3e5;border-radius:999px;background:#fff;color:#17212b;font-weight:700}\n    .twende-discovery-sheet{display:grid;gap:12px;padding:8px 16px 22px;background:#fff;border-radius:22px 22px 0 0;min-height:0}.twende-booking-dialog{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.twende-booking-dialog[open]{margin:auto}.twende-discovery-route-summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#f4f7f5;border-radius:12px;font-size:13px}.twende-discovery-route-summary strong{overflow-wrap:anywhere}\n    .twende-discovery-minimize{border:0;background:transparent;color:#52606a;font-weight:700;padding:5px}\n    .twende-discovery-heading{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900}\n    .twende-discovery-service-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n    .twende-discovery-service-tabs button{min-height:44px;border:1px solid #dfe3e5;border-radius:999px;background:#fff;color:#17212b;font-weight:800}\n    .twende-discovery-service-tabs button[aria-pressed=\"true\"]{background:#08783d;color:#fff;border-color:#08783d}\n    .twende-discovery-route{padding:12px;border:1px solid #b9dfd0;border-radius:16px;background:#e8f5ef;font-weight:750;line-height:1.45}\n    .twende-discovery-route small{display:block;color:#5f6e68;font-weight:500;margin-top:4px}\n    .twende-nearest-riders{display:grid;gap:12px;min-height:0}.twende-choice-page{max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.twende-discovery-page{padding-bottom:max(22px,env(safe-area-inset-bottom))}\n    .twende-nearest-card{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px;border:1px solid #dfe3e5;border-radius:22px;background:#fff;box-shadow:0 5px 16px #00000008}\n    .twende-nearest-photo{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#edf4ef}\n    .twende-nearest-info{min-width:0;display:grid;gap:4px}\n    .twende-nearest-info strong{font-size:16px;overflow-wrap:anywhere}\n    .twende-nearest-info small{color:#68727b;font-size:12px}\n    .twende-nearest-online{color:#08783d;font-weight:750;font-size:12px}\n    .twende-nearest-fare{text-align:right;color:#08783d;font-weight:900;font-size:20px;white-space:nowrap}\n    .twende-nearest-fare small{display:block;color:#68727b;font-size:11px;font-weight:500}\n    .twende-nearest-request{grid-column:1/-1;width:100%;min-height:48px;border:0;border-radius:999px;background:#08783d;color:#fff;font-weight:850;font-size:15px}\n    .twende-nearest-request:disabled{opacity:.55}\n    .twende-nearest-empty{padding:16px;border-radius:16px;background:#f3f5f6;color:#59636b}
+    .twende-fleet-directory{display:grid;gap:10px;border-top:1px solid #e5e9e7;padding-top:16px;margin-top:8px}.twende-fleet-subtitle{margin:0;color:#68727b;font-size:13px;line-height:1.45}.twende-registered-fleet{display:grid;gap:10px}.twende-fleet-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid #dfe3e5;border-radius:18px;background:#fff}.twende-fleet-photo{width:58px;height:58px;border-radius:13px;object-fit:cover;background:#edf2ef}.twende-fleet-info{min-width:0;display:grid;gap:4px}.twende-fleet-info strong{font-size:14px;overflow-wrap:anywhere}.twende-fleet-info small{font-size:12px;color:#68727b;overflow-wrap:anywhere}.twende-fleet-status{font-size:12px;font-weight:850}.twende-fleet-status.is-online{color:#08783d}.twende-fleet-status.is-offline{color:#78818a}.twende-fleet-request{grid-column:1/-1;width:100%;min-height:42px;border:0;border-radius:999px;background:#08783d;color:#fff;font-weight:800}.twende-fleet-request:disabled{background:#e8ecea;color:#89928d;cursor:not-allowed}.twende-fleet-distance{font-size:11px;color:#68727b;text-align:right}\n    @media(max-width:390px){.twende-nearest-card{grid-template-columns:58px minmax(0,1fr) auto;padding:11px}.twende-nearest-photo{width:58px;height:58px}}\n`;
   document.head.append(style);
   const panel=document.createElement("section");
   panel.className="twende-live-panel";
@@ -74,7 +75,7 @@
   const choicePage=document.createElement("section");
   choicePage.className="twende-choice-page";
   choicePage.hidden=true;
-  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and destination</button><section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-route-summary"><strong id="twendeChoicePickup">Pickup location</strong><span>→</span><strong id="twendeChoiceDestination">Destination</strong></div><div class="twende-discovery-map-controls"><button type="button" id="twendeDiscoveryPickupPin">◎ Set pickup pin</button><button type="button" id="twendeDiscoveryDropoffPin">◎ Set drop-off pin</button></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">♧ <span id="twendeNearestHeading">3 Nearest TWENDE Riders</span></div><div class="twende-discovery-service-tabs"><button type="button" data-discovery-service="motorcycle" aria-pressed="true">Motorcycle Taxi</button><button type="button" data-discovery-service="car" aria-pressed="false">Car Taxi</button></div><div class="twende-discovery-route" id="twendeDiscoveryRoute">Pickup → Destination<small id="twendeDiscoveryFareNote">Distance-based fare • Cash payment</small></div><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Finding the nearest available TWENDE riders…</p></div></div></section>';
+  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and destination</button><section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-route-summary"><strong id="twendeChoicePickup">Pickup location</strong><span>→</span><strong id="twendeChoiceDestination">Destination</strong></div><div class="twende-discovery-map-controls"><button type="button" id="twendeDiscoveryPickupPin">◎ Set pickup pin</button><button type="button" id="twendeDiscoveryDropoffPin">◎ Set drop-off pin</button></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">♧ <span id="twendeNearestHeading">3 Nearest TWENDE Riders</span></div><div class="twende-discovery-service-tabs"><button type="button" data-discovery-service="motorcycle" aria-pressed="true">Motorcycle Taxi</button><button type="button" data-discovery-service="car" aria-pressed="false">Car Taxi</button></div><div class="twende-discovery-route" id="twendeDiscoveryRoute">Pickup → Destination<small id="twendeDiscoveryFareNote">Distance-based fare • Cash payment</small></div><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Finding the nearest available TWENDE riders…</p></div><section class="twende-fleet-directory"><div class="twende-discovery-heading">All Registered TWENDE Drivers &amp; Taxis</div><p class="twende-fleet-subtitle">Approved car and motorcycle taxis serving Mufumbwe District, including those currently offline.</p><div id="twendeRegisteredFleet" class="twende-registered-fleet"><p class="twende-nearest-empty">Loading registered TWENDE vehicles…</p></div></section></div></section>';
   if(serviceGrid){
     serviceGrid.classList.remove("twende-ride-choice-collapsed","twende-services-hidden");
     choicePage.append(serviceGrid);
@@ -85,7 +86,7 @@
   const discoveryPinActions=panel.querySelector(".twende-pin-actions");
   if(discoveryMapDetails)discoveryMapWrap.append(discoveryMapDetails);
   if(discoveryPinActions)choicePage.querySelector(".twende-discovery-map-controls").append(discoveryPinActions);
-  let discoveryService="motorcycle",nearbyDriverRows=[],discoveryFareEstimate=null,discoveryFareBusy=false;
+  let discoveryService="motorcycle",nearbyDriverRows=[],registeredFleetRows=[],discoveryFareEstimate=null,discoveryFareBusy=false,registeredFleetBusy=false;
   const money=n=>"K"+Number(n||0).toFixed(2);
   const renderNearestRiders=()=>{
     const host=$("#twendeNearestRiders");if(!host)return;
@@ -106,6 +107,41 @@
     host.querySelectorAll("[data-request-vehicle]").forEach(button=>button.addEventListener("click",()=>{
       window.twendePreselectedVehicleId=button.dataset.requestVehicle;
       window.openTwendeRideDialog?.(button.dataset.requestService);
+    }));
+  };
+  const refreshRegisteredFleet=async()=>{
+    const host=$("#twendeRegisteredFleet");
+    if(!host||registeredFleetBusy)return;
+    if(!window.twendeDb||!window.currentTwendeUser){host.innerHTML='<p class="twende-nearest-empty">Sign in to view registered TWENDE vehicles.</p>';return;}
+    registeredFleetBusy=true;
+    try{
+      const args={p_latitude:userPoint?.lat??null,p_longitude:userPoint?.lng??null};
+      const {data,error}=await window.twendeDb.rpc("get_registered_twende_fleet",args);
+      if(error)throw error;
+      registeredFleetRows=Array.isArray(data)?data:[];
+      renderRegisteredFleet();
+    }catch(error){
+      console.warn("TWENDE registered fleet directory:",error);
+      host.innerHTML='<p class="twende-nearest-empty">The registered taxi directory could not be loaded. Apply the passenger registered-fleet SQL migration in Supabase.</p>';
+    }finally{registeredFleetBusy=false;}
+  };
+  const renderRegisteredFleet=()=>{
+    const host=$("#twendeRegisteredFleet");if(!host)return;
+    const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    if(!registeredFleetRows.length){host.innerHTML='<p class="twende-nearest-empty">No approved TWENDE vehicles are registered for Mufumbwe yet.</p>';return;}
+    host.innerHTML=registeredFleetRows.map(d=>{
+      const online=d.is_online===true;
+      const type=d.vehicle_type==="car"?"Car Taxi":"Motorcycle Taxi";
+      const name=d.driver_name||"TWENDE Driver";
+      const vehicle=[d.vehicle_make,d.vehicle_model].filter(Boolean).join(" ")||type;
+      const photo=d.vehicle_photo_url?'<img class="twende-fleet-photo" src="'+safe(d.vehicle_photo_url)+'" alt="'+safe(vehicle)+'">':'<div class="twende-fleet-photo" aria-hidden="true" style="display:grid;place-items:center;font-size:25px">'+(d.vehicle_type==="car"?"🚕":"🏍️")+'</div>';
+      const distance=Number.isFinite(Number(d.distance_km))?Number(d.distance_km).toFixed(1)+" km away":"Location unavailable";
+      const canRequest=online&&Number.isFinite(Number(d.distance_km))&&Number(d.distance_km)<=15;
+      return '<article class="twende-fleet-card">'+photo+'<div class="twende-fleet-info"><strong>'+safe(name)+'</strong><small>'+safe(type)+' · '+safe(vehicle)+'</small><small>'+safe(d.vehicle_color||"Colour not provided")+(d.plate_number?" · "+safe(d.plate_number):"")+'</small><span class="twende-fleet-status '+(online?"is-online":"is-offline")+'">● '+(online?"ONLINE":"NOT ONLINE")+'</span></div><div class="twende-fleet-distance">'+safe(distance)+'</div><button class="twende-fleet-request" type="button" '+(canRequest?'data-fleet-request="'+safe(d.vehicle_id)+'" data-fleet-service="'+safe(d.vehicle_type)+'"':'disabled')+'>'+(canRequest?"Request Ride":online?"Outside 15 km / location unavailable":"Currently unavailable")+'</button></article>';
+    }).join("");
+    host.querySelectorAll("[data-fleet-request]").forEach(button=>button.addEventListener("click",()=>{
+      window.twendePreselectedVehicleId=button.dataset.fleetRequest;
+      window.openTwendeRideDialog?.(button.dataset.fleetService);
     }));
   };
   const updateDiscoveryFare=async()=>{
@@ -139,6 +175,7 @@
     showChoiceStep();
     if(!bookingDialog.open)bookingDialog.showModal();
     void refreshDrivers();
+    void refreshRegisteredFleet();
     void updateDiscoveryFare();
   };
   const bookingTitle=$("#twendeBookingTitle");
@@ -303,6 +340,7 @@
         if($("#twendePickupSearch"))$("#twendePickupSearch").value=label;
         showPickup();setStatus("Pickup pin saved. Now set your drop-off location.");syncProceedState();
         refreshDrivers().catch(error=>console.warn("TWENDE nearby drivers:",error));
+    refreshRegisteredFleet().catch(error=>console.warn("TWENDE registered fleet:",error));
       }
       activePinMode=null;map.setView([point.lat,point.lng],16);
     });
