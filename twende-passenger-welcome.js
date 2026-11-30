@@ -65,6 +65,7 @@
   if($("#twendeTripsWeek"))$("#twendeTripsWeek").textContent=String(week);
  };
  window.twendeRefreshPassengerWelcome=refresh;
+ window.addEventListener("twende:portal-updated",()=>{setTimeout(refresh,0);});
  const networkPill=panel.querySelector(".twende-network-pill");
  const updateNetworkStatus=()=>{if(!networkPill)return;networkPill.innerHTML='<i></i> Local Network Status: <b>'+(navigator.onLine?'Online':'Offline')+'</b>';networkPill.classList.toggle('is-offline',!navigator.onLine);};
  window.addEventListener("online",updateNetworkStatus);window.addEventListener("offline",updateNetworkStatus);updateNetworkStatus();
