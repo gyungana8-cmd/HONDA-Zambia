@@ -39,8 +39,10 @@
   }
   window.twendeCapturePassengerLocation=async()=>{
     const p=await getPosition();
-    const label=await reverseGeocode(p.coords.latitude,p.coords.longitude);
-    return {lat:p.coords.latitude,lng:p.coords.longitude,label};
+    const point={lat:p.coords.latitude,lng:p.coords.longitude};
+    if(typeof window.twendeIsMufumbwePoint!=="function"||!await window.twendeIsMufumbwePoint(point))throw new Error("Your GPS location is outside Mufumbwe District or the official boundary could not be checked. TWENDE only accepts locations inside Mufumbwe District.");
+    const label=await reverseGeocode(point.lat,point.lng);
+    return {...point,label};
   };
   // Mufumbwe-focused place search. Photon provides live suggestions; selected
   // results retain their exact coordinates so fare routing does not geocode a label again.
@@ -51,55 +53,35 @@
     return [...new Set(parts)].join(", ");
   }
   async function searchPlaces(query) {
-    const q=query.trim();
-    if(q.length<3) return [];
-    const center=window.twendePickupCoords||MUFUMBWE_BIAS;
-    const localResults=[];
-    // "Mufumbwe District" is a large administrative area, not a usable
-    // passenger pickup point. For this broad town-only query, offer the
-    // documented Mufumbwe Town Centre coordinates first.
-    if(/^mufumbwe(?: district)?$/i.test(q)) {
-      const town={lat:-13.13683,lng:25.00296,label:"Mufumbwe Town Centre, Mufumbwe, North-Western Province, Zambia"};
-      placeCache.set(town.label.toLowerCase(),town);
-      localResults.push(town);
+    const q=String(query||"").trim();
+    if(q.length<2)return [];
+    if(typeof window.twendeIsMufumbwePoint!=="function")throw new Error("Mufumbwe district boundary is not loaded. Please retry when connected.");
+    const normalized=q.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const fixed=[
+      {lat:-13.13683,lng:25.00296,label:"Boma / Town Centre, Mufumbwe, North-Western Province, Zambia"},
+      {lat:-13.144667,lng:25.034417,label:"Mufumbwe District Hospital, Mufumbwe, North-Western Province, Zambia"}
+    ];
+    const bundled=window.TWENDE_MUFUMBWE_DESTINATIONS||[];
+    const rows=[...fixed,...bundled.map(p=>({lat:Number(p.latitude),lng:Number(p.longitude),label:p.name+", Mufumbwe, North-Western Province, Zambia"}))];
+    const out=[];
+    for(const point of rows){
+      if(!Number.isFinite(point.lat)||!Number.isFinite(point.lng))continue;
+      if(!await window.twendeIsMufumbwePoint(point))continue;
+      const name=point.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      if(name.includes(normalized)||normalized.includes(name)||normalized.split(/\s+/).filter(Boolean).every(w=>name.includes(w))){
+        placeCache.set(point.label.toLowerCase(),point);out.push(point);
+      }
     }
-    const url="https://photon.komoot.io/api/?q="+encodeURIComponent(q+", Zambia")+
-      "&lat="+center.lat+"&lon="+(center.lng??center.lon)+"&limit=8&lang=en";
-    const response=await fetch(url,{headers:{Accept:"application/json"}});
-    if(!response.ok) throw new Error("Destination search is temporarily unavailable.");
-    const data=await response.json();
-    const remote=(data.features||[]).filter(f=>{
-      const lng=Number(f.geometry?.coordinates?.[0]),lat=Number(f.geometry?.coordinates?.[1]);
-      // Accept valid Zambia coordinates even when Photon omits its country label.
-      return Number.isFinite(lng)&&Number.isFinite(lat)&&lat>=-18.5&&lat<=-8&&lng>=21&&lng<=34;
-    }).map(f=>{
-      const p=f.properties||{}, label=placeLabel(p)||q;
-      const point={lat:Number(f.geometry.coordinates[1]),lng:Number(f.geometry.coordinates[0]),label};
-      placeCache.set(label.toLowerCase(),point);
-      return point;
-    });
-    return [...localResults,...remote.filter(p=>!localResults.some(x=>x.label.toLowerCase()===p.label.toLowerCase()))];
+    return out.slice(0,12);
   }
   async function geocode(address) {
-    const q=address.trim();
-    if(!q) throw new Error("Enter a destination in Zambia.");
-    if(/^mufumbwe(?: district)?$/i.test(q)) {
-      return {lat:-13.13683,lng:25.00296,label:"Mufumbwe Town Centre, Mufumbwe, North-Western Province, Zambia"};
-    }
+    const q=String(address||"").trim();
+    if(!q)throw new Error("Choose a GPS-backed pickup and drop-off point inside Mufumbwe District.");
     const cached=placeCache.get(q.toLowerCase());
-    if(cached) return cached;
-    // First try the Mufumbwe-biased search service.
-    try {
-      const matches=await searchPlaces(q);
-      if(matches.length) return matches[0];
-    } catch(err) { console.warn("Photon place search:",err.message); }
-    // Fallback to Zambia-restricted Nominatim search with a Mufumbwe view bias.
-    const params=new URLSearchParams({format:"jsonv2",limit:"5",countrycodes:"zm",q:q+", Zambia"});
-    const response=await fetch("https://nominatim.openstreetmap.org/search?"+params.toString(),{headers:{Accept:"application/json"}});
-    if(!response.ok) throw new Error("Could not search destinations in Zambia. Check your internet connection and try again.");
-    const rows=await response.json();
-    if(!rows.length) throw new Error("Destination not found in Zambia. Try a nearby school, clinic, market, village or landmark name.");
-    return {lat:Number(rows[0].lat),lng:Number(rows[0].lon),label:rows[0].display_name};
+    if(!cached)throw new Error("This place has no approved Mufumbwe GPS pin. Select it from the local directory or set a map pin inside Mufumbwe District.");
+    if(typeof window.twendeIsMufumbwePoint!=="function"||!await window.twendeIsMufumbwePoint(cached))
+      throw new Error("This location is outside Mufumbwe District. TWENDE only accepts routes inside the district.");
+    return cached;
   }
   function attachDestinationSuggestions() {
     const input=$("#rideDestination");
@@ -137,17 +119,12 @@
   attachDestinationSuggestions();
   async function resolvePickup(pickupLabel) {
     const selected=window.twendePickupCoords;
-    if(selected && selected.label===pickupLabel &&
-       Number.isFinite(Number(selected.lat)) && Number.isFinite(Number(selected.lng))) {
-      return {lat:Number(selected.lat),lng:Number(selected.lng)};
-    }
-    // Only use device GPS when the passenger explicitly chose a current-location
-    // pickup. A manually entered address must never be silently replaced by GPS.
-    if(/^(my )?(current|present) (gps )?location$|^gps location$/i.test(pickupLabel.trim())) {
-      const pos=await getPosition();
-      return {lat:pos.coords.latitude,lng:pos.coords.longitude};
-    }
-    return geocode(pickupLabel);
+    if(!selected||selected.label!==pickupLabel||!Number.isFinite(Number(selected.lat))||!Number.isFinite(Number(selected.lng)))
+      throw new Error("Pickup must be selected using GPS or a verified Mufumbwe map pin. Typed addresses alone are not accepted.");
+    const point={lat:Number(selected.lat),lng:Number(selected.lng)};
+    if(typeof window.twendeIsMufumbwePoint!=="function"||!await window.twendeIsMufumbwePoint(point))
+      throw new Error("Pickup is outside Mufumbwe District. TWENDE only accepts pickups inside the district.");
+    return point;
   }
   async function routeDistance(from,to) {
     const url="https://router.project-osrm.org/route/v1/driving/"+from.lng+","+from.lat+";"+to.lng+","+to.lat+"?overview=false&alternatives=false&steps=false";
@@ -292,9 +269,9 @@
       const pickup=await resolvePickup(pickupLabel);
       if($("#rideDestination")?.dataset.twendePinRequired==="true")throw new Error("Please confirm this destination by setting its drop-off pin on the map before calculating the fare.");
       const selectedDestination=window.twendeDestinationCoords;
-      const destination=selectedDestination&&selectedDestination.label===destinationLabel
-        ?{lat:Number(selectedDestination.lat),lng:Number(selectedDestination.lng),label:selectedDestination.label}
-        :await geocode(destinationLabel);
+      if(!selectedDestination||selectedDestination.label!==destinationLabel)throw new Error("Drop-off must be selected from the Mufumbwe GPS directory or confirmed with a map pin inside the district.");
+      const destination={lat:Number(selectedDestination.lat),lng:Number(selectedDestination.lng),label:selectedDestination.label};
+      if(typeof window.twendeIsMufumbwePoint!=="function"||!await window.twendeIsMufumbwePoint(pickup)||!await window.twendeIsMufumbwePoint(destination))throw new Error("Both pickup and drop-off must be inside Mufumbwe District.");
       const km=await routeDistance(pickup,destination);
       // Show both live tariff estimates for every confirmed road route. The
       // selected service's amount remains the value attached to the booking.
