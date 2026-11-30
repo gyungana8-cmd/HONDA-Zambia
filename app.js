@@ -809,10 +809,25 @@ function showTwendePassengerWait(rideId,service,fare){
       return;
     }
     if(["rejected","cancelled","expired","completed"].includes(String(data.status||"").toLowerCase())){
-      status.textContent="This request is "+data.status+". Refresh the taxi list to choose another available driver.";
+      const declined=["rejected","expired","cancelled"].includes(String(data.status||"").toLowerCase());
+      status.textContent=declined?"That rider didn’t respond in time or is no longer available. Pick another available rider below.":"Your ride has been completed.";
       if(twendePassengerWaitTimer){clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;}
       if(twendePassengerWaitPoll){clearInterval(twendePassengerWaitPoll);twendePassengerWaitPoll=null;}
       await loadPassengerRides();
+      if(declined){
+        let retry=dialog.querySelector("#twendeChooseAnotherRider");
+        if(!retry){
+          retry=document.createElement("button");retry.id="twendeChooseAnotherRider";retry.type="button";
+          retry.textContent="Choose another available rider";
+          retry.style.cssText="width:100%;min-height:50px;border:0;border-radius:999px;background:#08783d;color:#fff;font-weight:850;margin-top:14px;padding:12px";
+          status.insertAdjacentElement("afterend",retry);
+          retry.addEventListener("click",()=>{
+            closeTwendePassengerWait();
+            if(typeof window.twendeOpenDiscoveryRiders==="function")window.twendeOpenDiscoveryRiders();
+            else toast("Open Book a Ride to choose another available taxi.");
+          });
+        }
+      }
     }
   };
   void check();
