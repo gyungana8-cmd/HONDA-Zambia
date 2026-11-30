@@ -24,7 +24,14 @@
    options.innerHTML=`
     <div class="twende-entry-brand"><img src="twende-logo.svg" alt="TWENDE"><div><strong>TWENDE</strong><small>ADMINISTRATION</small></div></div>
     <section class="twende-entry-hero"><h2>Administrator <em>Control Centre</em></h2><p>Authorised administrators only. Sign in with your registered administrator email and password.</p></section>
-    <button type="button" class="twende-entry-primary" data-entry-action="admin">Administrator sign in</button>`;
+    <form id="twendeAdminLoginForm" class="twende-admin-login-form">
+     <label for="twendeAdminEmail">Administrator email address</label>
+     <input id="twendeAdminEmail" name="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+     <label for="twendeAdminPassword">Password</label>
+     <input id="twendeAdminPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+     <p id="twendeAdminLoginError" role="alert" aria-live="polite" class="hidden"></p>
+     <button type="submit" class="twende-entry-primary">Sign in to Control Centre</button>
+    </form>`;
   }else if(snap.guest){
    const logout=$("#twendeRoleSignOut");
    if(logout)logout.classList.add("hidden");
@@ -116,6 +123,28 @@
    if(!dlg.open&&!dlg.hasAttribute("open")){dlg.setAttribute("open","");dlg.style.display="block";}
   });
  }
+ options.addEventListener("submit",async e=>{
+  const form=e.target.closest("#twendeAdminLoginForm");if(!form)return;
+  e.preventDefault();e.stopPropagation();
+  const button=form.querySelector('button[type="submit"]'),errorBox=form.querySelector("#twendeAdminLoginError");
+  button.disabled=true;errorBox.classList.add("hidden");errorBox.textContent="";
+  try{
+   if(typeof db==="undefined"||!db.auth)throw new Error("Authentication service is not ready. Refresh and try again.");
+   window.twendeRequestedPortal="admin";
+   const {data,error}=await db.auth.signInWithPassword({email:form.querySelector("#twendeAdminEmail").value.trim(),password:form.querySelector("#twendeAdminPassword").value});
+   if(error)throw error;
+   if(typeof onSession!=="function")throw new Error("The TWENDE session handler is unavailable. Refresh and try again.");
+   await onSession(data.session);
+   const snapshot=window.twendeRoleSnapshot||{};
+   if(snapshot.admin!==true)throw new Error("This account is not authorised for the Administrator Control Centre. Use the registered administrator email.");
+   await window.twendeSetActivePortal?.("admin");
+   window.twendeRequestedPortal=null;
+  }catch(err){
+   console.error("TWENDE administrator sign-in:",err);
+   errorBox.textContent=err?.message||"Administrator sign-in failed. Please try again.";
+   errorBox.classList.remove("hidden");
+  }finally{button.disabled=false;}
+ },true);
  options.addEventListener("click",e=>{
   const roleButton=e.target.closest("button[data-entry-role]");
   if(roleButton){overlay.dataset.entryRole=roleButton.dataset.entryRole;refresh();return;}
