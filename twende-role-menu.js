@@ -100,4 +100,13 @@
  },true);
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.classList.contains("hidden"))hide();});
  refresh();
+ // On a fresh Android passenger install, open account selection immediately
+ // instead of dropping the user onto the booking screen without registration.
+ // Existing signed-in users continue directly to the passenger home screen.
+ if(document.documentElement.classList.contains("twende-passenger-app")){
+  window.setTimeout(()=>{
+   const snapshot=window.twendeRoleSnapshot||{};
+   if(!snapshot.signedIn) window.twendeShowRoleMenu();
+  },1800);
+ }
 })();
