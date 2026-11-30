@@ -42,9 +42,9 @@
     <button type="button" class="twende-entry-create" data-entry-action="create">${passengerSelected?"New here? Create an account":"Want to ride with TWENDE? Apply here"}</button>
     <button type="button" class="twende-entry-admin" data-entry-action="admin">Administrator access</button>`;
   }else{
-   // Keep an administrator sign-in route visible even when the current session is a passenger or driver.
-   // Backend role checks remain authoritative; this button never grants administrator privileges.
-   add(snap.admin?"Administrator Control Centre":"Administrator sign in",snap.admin?"Manage the TWENDE system":"Primary administrator and authorised officers","admin","🛡️");
+   // Administrator entry is shown only inside the dedicated admin portal.
+   // Backend role checks remain authoritative.
+   if(adminApp)add(snap.admin?"Administrator Control Centre":"Administrator sign in",snap.admin?"Manage the TWENDE system":"Primary administrator and authorised officers","admin","🛡️");
    if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Rider / Driver portal","View requests and Go Online","driver","🚗");
    if(!adminApp&&(snap.role==="owner"||snap.hasOwnerAccess))add("Vehicle owner portal","Manage fleet, drivers and income","owner","🔑");
    add("Passenger home","Return to passenger booking","passenger","♙");
