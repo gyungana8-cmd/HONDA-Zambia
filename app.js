@@ -848,14 +848,19 @@ async function loadAvailableTaxiFleet(service=selectedRideService){
    const rows=(data||[]).filter(v=>v.vehicle_type===service);
    const card=v=>`<article class="fleet-vehicle-card" data-vehicle-card="${esc(v.vehicle_id)}">${v.vehicle_photo_url?`<img class="twende-fleet-photo" src="${esc(v.vehicle_photo_url)}" alt="${esc((v.vehicle_color||"")+" "+(v.vehicle_make||"")+" "+(v.vehicle_model||""))}" loading="lazy">`:twendeVehicleImage(service,service==="car"?"TWENDE car taxi":"TWENDE motorcycle taxi")}<div class="fleet-vehicle-details"><span class="fleet-brand-tag">TWENDE ${service==="car"?"CAR TAXI":"MOTORCYCLE TAXI"}</span><div class="fleet-plate">${esc(v.plate_number||"Registration pending")}</div><strong>${esc(v.vehicle_make||"Make not supplied")} ${esc(v.vehicle_model||"")}</strong><span>Colour: ${esc(v.vehicle_color||"Not recorded")}</span><span>Driver: ${esc(v.driver_name||"TWENDE driver")}</span><span><strong>${Number(v.distance_km||0).toFixed(1)} km away</strong> • Online now</span><button type="button" class="twende-select-vehicle" data-select-vehicle="${esc(v.vehicle_id)}">Choose this taxi</button></div></article>`;
    host.innerHTML=rows.map(card).join("")||`<p class="muted">No ${service==="car"?"car taxis":"motorcycle taxis"} are online within 15 km of your pickup right now. Try again shortly.</p>`;
-   host.querySelectorAll("[data-select-vehicle]").forEach(button=>button.addEventListener("click",()=>{
-     const id=button.dataset.selectVehicle;
+   const selectFleetVehicle=id=>{
+     if(!id||!rows.some(v=>String(v.vehicle_id)===String(id)))return false;
      $("#selectedTwendeVehicleId").value=id;
      host.querySelectorAll(".fleet-vehicle-card").forEach(card=>card.classList.toggle("is-selected",card.dataset.vehicleCard===id));
      host.querySelectorAll("[data-select-vehicle]").forEach(b=>{b.textContent=b.dataset.selectVehicle===id?"Selected":"Choose this taxi";});
      $("#rideRequestSubmit").disabled=false;
      $("#rideRequestSubmit").textContent="Confirm booking";
-   }));
+     return true;
+   };
+   host.querySelectorAll("[data-select-vehicle]").forEach(button=>button.addEventListener("click",()=>selectFleetVehicle(button.dataset.selectVehicle)));
+   if(window.twendePreselectedVehicleId){
+     if(selectFleetVehicle(window.twendePreselectedVehicleId))window.twendePreselectedVehicleId=null;
+   }
  }
  async function loadPassengerRides(){
   const host=$("#passengerRides");if(!host)return;
