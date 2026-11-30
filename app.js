@@ -254,6 +254,8 @@ async function processTwendeSession(session) {
 $("#authButton").onclick=()=>{
   $("#loginForm").classList.remove("hidden");$("#registerForm").classList.add("hidden");
   $("#passengerPhoneForm").classList.add("hidden");$("#passengerOtpForm").classList.add("hidden");
+  $("#passengerNameForm").classList.add("hidden");
+  $("#passwordRecoveryForm")?.classList.add("hidden");$("#passwordUpdateForm")?.classList.add("hidden");
   $("#authDialog").showModal();
 };
 
