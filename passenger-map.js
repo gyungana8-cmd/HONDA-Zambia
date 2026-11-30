@@ -92,10 +92,6 @@
   choicePage.className="twende-choice-page";
   choicePage.hidden=true;
   choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and drop-off</button><section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-route-summary"><div><small>YOUR PICKUP</small><strong id="twendeChoicePickup">Pickup location</strong></div><span aria-hidden="true">→</span><div><small>YOUR DROP-OFF</small><strong id="twendeChoiceDestination">Destination</strong></div></div><div class="twende-discovery-map-controls"><button type="button" id="twendeDiscoveryPickupPin">◎ Set pickup pin</button><button type="button" id="twendeDiscoveryDropoffPin">◎ Set drop-off pin</button></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">Available TWENDE taxis</div><p class="twende-fleet-subtitle">Choose an online car taxi or motorcycle taxi. The same route fare applies to every vehicle of that service.</p><div class="twende-discovery-route" id="twendeDiscoveryRoute">Pickup → Drop-off<small id="twendeDiscoveryFareNote">Calculating standard fares · Cash payment · No surge pricing</small></div><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Finding online TWENDE taxis…</p></div></div></section>';
-  if(serviceGrid){
-    serviceGrid.classList.remove("twende-ride-choice-collapsed","twende-services-hidden");
-    choicePage.append(serviceGrid);
-  }
   bookingDialog.append(choicePage);
   const discoveryMapWrap=choicePage.querySelector("#twendeDiscoveryMapWrap");
   const discoveryMapDetails=$("#twendeMapDetails");
