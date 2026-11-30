@@ -132,7 +132,7 @@ body.owner-mode #dashboard{display:block!important}
 .twende-entry-tabs button.is-active{background:#ffcc00;color:#171717;box-shadow:0 2px 8px #0001}
 .twende-entry-primary{width:100%;min-height:58px;border:0;border-radius:999px;background:#171717;color:#ffcc00;font-size:17px;font-weight:900}
 .twende-entry-create{width:100%;min-height:50px;border:1px solid #d9dde0;border-radius:16px;background:#fff;color:#30383c;font-size:14px;font-weight:750}
-.twende-entry-admin{justify-self:center;border:0;background:transparent;color:#737b80;text-decoration:underline;padding:14px;font-size:12px}
+.twende-entry-admin{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-height:52px!important;margin-top:4px!important;padding:12px 16px!important;border:1px solid #d7b400!important;border-radius:14px!important;background:#fff8d6!important;color:#171717!important;font-size:14px!important;font-weight:850!important;text-decoration:none!important;cursor:pointer!important}.twende-entry-admin::before{content:'🛡️';font-size:17px!important}
 .twende-role-menu-open{overflow:hidden}
 @media(max-width:520px){.twende-role-sheet{padding:26px 20px 28px!important}.twende-entry-hero{margin-top:20px;padding:26px 20px}.twende-entry-hero h2{font-size:28px!important}}
 /* Kahonda-style login screen presented as a full-height mobile sheet. */
