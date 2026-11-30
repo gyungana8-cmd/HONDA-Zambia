@@ -54,7 +54,7 @@
    if(adminApp)add(snap.admin?"Administrator Control Centre":"Administrator sign in",snap.admin?"Manage the TWENDE system":"Primary administrator and authorised officers","admin","🛡️");
    if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Rider / Driver portal","View requests and Go Online","driver","🚗");
    if(!adminApp&&(snap.role==="owner"||snap.hasOwnerAccess))add("Vehicle owner portal","Manage fleet, drivers and income","owner","🔑");
-   add("Passenger home","Return to passenger booking","passenger","♙");
+   if(!adminApp)add("Passenger home","Return to passenger booking","passenger","♙");
    if(!options.children.length){const p=document.createElement("p");p.className="muted";p.textContent="No approved driver or vehicle-owner access is linked to this account yet.";options.append(p);}
    const logout=$("#twendeRoleSignOut");
    if(logout){logout.classList.remove("hidden");logout.textContent="Log out";overlay.querySelector(".twende-role-sheet")?.insertBefore(logout,options);}
