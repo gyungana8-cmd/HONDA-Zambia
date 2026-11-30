@@ -148,3 +148,26 @@ body.owner-mode #dashboard{display:block!important}
 #authDialog #twendePassengerAccess .btn,#authDialog #twendeRiderAccess .btn{min-height:58px;border-radius:999px;background:#171717;color:#ffcc00;font-weight:900}
 #authDialog .close{position:sticky;top:0;float:right;z-index:3}
 @media(min-width:700px){#authDialog{height:auto;max-height:92vh;margin:auto;border-radius:24px;box-shadow:0 18px 60px #0004}#authDialog::backdrop{background:#1119}}
+
+
+/* TWENDE first-entry and sign-in screens: Kahonda's clear two-role layout,
+   adapted to TWENDE yellow/black branding and Mufumbwe-only operations. */
+.twende-entry-brand{margin:4px 0 2px}
+.twende-entry-brand img{background:#ffcc00}
+.twende-entry-location{background:#fff9df;border-color:#e8d27a}
+.twende-entry-hero{background:linear-gradient(120deg,#fff,#fff9df);margin:18px 0 2px}
+.twende-entry-hero h2{font-size:29px!important}
+.twende-entry-tabs button.is-active{background:#ffcc00;color:#171717}
+.twende-entry-primary{background:#171717;color:#ffcc00;border-radius:999px;min-height:58px}
+.twende-entry-create{border-radius:14px;min-height:52px}
+#authDialog{background:#fff}
+#authDialog .dialog-form>h2{font-size:29px;letter-spacing:-.04em}
+#authDialog .twende-auth-location{background:#fff9df;border-color:#e8d27a}
+#authDialog .twende-auth-tabs button.is-active{background:#ffcc00;color:#171717}
+#authDialog #twendePassengerAccess,#authDialog #twendeRiderAccess{padding:20px;border-radius:24px}
+#authDialog #twendePassengerAccess h3,#authDialog #twendeRiderAccess h3{font-size:22px;margin:2px 0 12px}
+#authDialog .twende-auth-contact{margin-top:10px}
+@media(max-width:600px){
+ #authDialog .twende-auth-contact{padding:12px}
+ #authDialog .twende-auth-contact-copy span{font-size:11px}
+}
