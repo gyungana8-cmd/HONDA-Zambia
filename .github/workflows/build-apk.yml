@@ -360,8 +360,13 @@ jobs:
           if (!map.includes('window.twendeSelectQuickDestination=async name=>')) throw new Error('Quick destination selection missing.');
           if (!map.includes('dataset.twendePinRequired="true"')) throw new Error('Unverified shortcuts must require a map pin.');
           if (!fares.includes('dataset.twendePinRequired==="true"')) throw new Error('Fare calculation must block unverified destinations until pinned.');
-          if (!map.includes('destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label:destinationLabel}')) throw new Error('Quick destination coordinates are not saved.');
-          if (!map.includes('if(serviceGrid)serviceGrid.classList.add("twende-ride-choice-collapsed")')) throw new Error('Quick destination does not collapse taxi choices before pickup confirmation.');
+          if (!map.includes('userPoint={lat:Number(place.lat),lng:Number(place.lng),label:place.label}')) throw new Error('Quick shortcut does not save its GPS-backed pickup coordinates.');
+          if (!map.includes('Now select your Mufumbwe drop-off location')) throw new Error('Quick shortcut must proceed to drop-off selection.');
+          if (!map.includes('ensureMufumbweBoundary')) throw new Error('Official Mufumbwe district boundary is not loaded.');
+          if (!map.includes('requireMufumbwePoint(gpsPoint,"Your phone GPS location")')) throw new Error('Phone GPS is not geofenced to Mufumbwe.');
+          if (!map.includes('geometryContainsPoint')) throw new Error('Point-in-polygon district validation is missing.');
+          if (!map.includes('services3.arcgis.com/BU6Aadhn6tbBEdyk')) throw new Error('Official Zambia NSDI boundary source is missing.');
+          if (!map.includes('$("#ridePickup").value=place.label')) throw new Error('Quick shortcut pickup is not applied to the booking form.');
           if (!map.includes('showChoiceStep();')) throw new Error('Proceed does not open the dedicated taxi-choice page.');
           if (!map.includes('Choose your taxi')) throw new Error('Dedicated taxi-choice page heading is missing.');
           if (!map.includes('twendeBackToRoute')) throw new Error('Taxi-choice page cannot return to route selection.');
@@ -390,11 +395,14 @@ jobs:
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
-          if (!html.includes('gps-fares.js?v=20261129-surge-pricing1')) throw new Error('Current GPS fare asset version is not loaded.');
-          if (!html.includes('passenger-map.js?v=20261130-registered-fleet1')) throw new Error('Proceed button fix asset version not loaded.');
+          if (!html.includes('gps-fares.js?v=20261130-mufumbwe-geofence1')) throw new Error('Current GPS fare asset version is not loaded.');
+          if (!html.includes('passenger-map.js?v=20261130-mufumbwe-geofence1')) throw new Error('Mufumbwe geofence asset version is not loaded.');
+          if (!html.includes('twende-passenger-welcome.js?v=20261130-quick-pickup1')) throw new Error('Quick pickup label asset version is not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           if (!css.includes('body.operator-mode.passenger-mode #ride-services{')) throw new Error('Authenticated passenger dashboard visibility fix is missing.');
-          console.log('Verified quick destination selection, taxi choice, and route fare calculation.');
+          if (!fares.includes('outside Mufumbwe District')) throw new Error('Fare calculation does not reject out-of-district coordinates.');
+          if (!welcome.includes('Set as pickup point')) throw new Error('Quick-book shortcuts are not labelled as pickup points.');
+          console.log('Verified Mufumbwe geofence, GPS-backed quick pickup, drop-off selection, taxi choice, and route fare calculation.');
           NODE
 
       - name: Build Android APK
