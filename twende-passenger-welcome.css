@@ -100,3 +100,15 @@ body.passenger-mode .twende-book-primary[aria-expanded="true"]{
 #gpsFareEstimate.fare-ready{border-color:#d5b12d;background:#fff3bd;color:#161616}
 .twende-picker-form #gpsFareEstimate{order:2;margin:0}
 .twende-picker-form .available-fleet{order:3}
+
+
+/* Passenger home: quick destinations are placed immediately below the welcome card. */
+.twende-welcome-card{position:relative;flex-wrap:wrap}
+.twende-welcome-copy{flex:1 1 190px}
+.twende-passenger-logout{flex:0 0 auto;min-height:40px;padding:9px 14px;border:1px solid #d7b300;border-radius:12px;background:#ffcc00;color:#171717;font-size:12px;font-weight:900;cursor:pointer;touch-action:manipulation}
+.twende-passenger-logout[hidden]{display:none!important}
+.twende-passenger-welcome{display:flex;flex-direction:column}
+.twende-quick-directory{order:2;margin:4px 0 16px}
+.twende-passenger-stats{order:3}
+.twende-book-primary{order:4}
+@media(max-width:390px){.twende-welcome-card{align-items:flex-start}.twende-welcome-avatar{width:48px;height:48px;flex-basis:48px}.twende-passenger-logout{margin-left:auto}}
