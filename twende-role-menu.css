@@ -108,3 +108,43 @@ body.admin-mode #dashboard,
 body.admin-mode #driver-panel{display:none!important}
 body.driver-mode #driver-panel{display:block!important}
 body.owner-mode #dashboard{display:block!important}
+
+
+/* Kahonda-style first entry screen: compact passenger/rider choice, not a long role list. */
+.twende-role-overlay{align-items:stretch!important;justify-content:center!important;padding:0!important;background:#f5f6f6!important;backdrop-filter:none!important}
+.twende-role-sheet{width:min(100%,560px)!important;max-height:100dvh!important;height:100dvh!important;overflow-y:auto!important;border-radius:0!important;padding:28px 22px 30px!important;box-shadow:none!important;gap:16px!important;align-content:start!important}
+.twende-role-close{display:none!important}
+.twende-role-sheet>.eyebrow,.twende-role-sheet>h2,.twende-role-sheet>.muted,.twende-role-sheet>.twende-auth-contact-actions,#twendeRolePassenger{display:none!important}
+.twende-role-options{display:grid!important;gap:16px!important}
+.twende-entry-brand{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+.twende-entry-brand img{width:66px;height:66px;object-fit:contain;background:#ffcc00;border-radius:50%;padding:8px}
+.twende-entry-brand div{display:grid;gap:2px}
+.twende-entry-brand strong{font-size:30px;letter-spacing:-1px;color:#111820}
+.twende-entry-brand small{font-size:12px;letter-spacing:.18em;color:#68727b}
+.twende-entry-location{display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px solid #e5d78d;border-radius:999px;background:#fff9dc;color:#242424;font-size:14px}
+.twende-entry-location span{font-size:22px;color:#9b7800}
+.twende-entry-hero{margin:24px 0 4px;padding:28px 22px;border:1px solid #e2e5e7;border-radius:28px;background:linear-gradient(120deg,#fff,#fff9df)}
+.twende-entry-hero h2{display:block!important;margin:0 0 10px!important;font-size:30px!important;line-height:1.15}
+.twende-entry-hero h2 em{font-style:normal;color:#9a7600}
+.twende-entry-hero p{margin:0;color:#626b70;font-size:16px;line-height:1.55}
+.twende-entry-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border:1px solid #dfe2e4;border-radius:999px;background:#fff;margin:18px 0}
+.twende-entry-tabs button{min-height:54px;border:0;border-radius:999px;background:transparent;color:#41484d;font-size:16px;font-weight:800}
+.twende-entry-tabs button.is-active{background:#ffcc00;color:#171717;box-shadow:0 2px 8px #0001}
+.twende-entry-primary{width:100%;min-height:58px;border:0;border-radius:999px;background:#171717;color:#ffcc00;font-size:17px;font-weight:900}
+.twende-entry-create{width:100%;min-height:50px;border:1px solid #d9dde0;border-radius:16px;background:#fff;color:#30383c;font-size:14px;font-weight:750}
+.twende-entry-admin{justify-self:center;border:0;background:transparent;color:#737b80;text-decoration:underline;padding:14px;font-size:12px}
+.twende-role-menu-open{overflow:hidden}
+@media(max-width:520px){.twende-role-sheet{padding:26px 20px 28px!important}.twende-entry-hero{margin-top:20px;padding:26px 20px}.twende-entry-hero h2{font-size:28px!important}}
+/* Kahonda-style login screen presented as a full-height mobile sheet. */
+#authDialog{width:min(100vw,560px);max-width:560px;max-height:100dvh;height:100dvh;margin:0 auto;border:0;border-radius:0;padding:24px 22px 40px;overflow-y:auto;background:#fff;color:#171717}
+#authDialog::backdrop{background:#fff}
+#authDialog .dialog-form{max-width:520px;margin:0 auto}
+#authDialog .dialog-form>h2{font-size:28px;margin:14px 0 8px}
+#authDialog .twende-auth-location{background:#fff9dc;border-color:#e5d78d;border-radius:999px}
+#authDialog .twende-auth-tabs{background:#fff;border-color:#dfe2e4}
+#authDialog .twende-auth-tabs button.is-active{background:#ffcc00;color:#171717}
+#authDialog #twendePassengerAccess,#authDialog #twendeRiderAccess{padding:20px;border:1px solid #e1e4e6;border-radius:24px;background:#fff;box-shadow:0 5px 18px #00000008}
+#authDialog #twendePassengerAccess input,#authDialog #twendeRiderAccess input{min-height:54px;border:1px solid #d8dcdf;border-radius:28px;padding:0 16px;background:#fff}
+#authDialog #twendePassengerAccess .btn,#authDialog #twendeRiderAccess .btn{min-height:58px;border-radius:999px;background:#171717;color:#ffcc00;font-weight:900}
+#authDialog .close{position:sticky;top:0;float:right;z-index:3}
+@media(min-width:700px){#authDialog{height:auto;max-height:92vh;margin:auto;border-radius:24px;box-shadow:0 18px 60px #0004}#authDialog::backdrop{background:#1119}}
