@@ -119,3 +119,25 @@ body.passenger-mode .twende-book-primary[aria-expanded="true"]{
 /* Make the passenger account action obvious and keep it tappable on narrow phones. */
 .twende-passenger-logout{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:132px;min-height:44px}
 .twende-role-sheet #twendeRoleSignOut{position:sticky;top:0;z-index:3;margin:8px 0 14px;background:#ffcc00;color:#171717;border:1px solid #d8b300;font-weight:900}
+
+
+/* Match the Kahonda passenger home hierarchy: greeting, ride stats,
+   primary booking action, then local quick destinations. */
+.twende-passenger-welcome{gap:16px}
+.twende-welcome-card{min-height:126px;padding:20px;border-radius:24px;background:linear-gradient(120deg,#fff,#fffbed);align-items:center}
+.twende-welcome-avatar{width:66px;height:66px;flex-basis:66px;background:#fff;border:3px solid #e7d98d;color:#171717}
+.twende-welcome-copy>span{letter-spacing:.16em;color:#68727b}
+.twende-welcome-copy h2{font-size:clamp(21px,5vw,28px);font-weight:900;line-height:1.1}
+.twende-welcome-copy p{font-size:12px}
+.twende-passenger-stats{order:2}
+.twende-book-primary{order:3;min-height:66px;border-radius:999px;background:#171717;color:#ffcc00}
+.twende-quick-directory{order:4;margin:4px 0 16px}
+.twende-quick-directory .twende-directory-heading h3{font-size:22px}
+.twende-place-shortcut{border-radius:20px;min-height:98px;padding:15px}
+.twende-passenger-logout{background:#ffcc00;border-color:#e0b800}
+@media(max-width:520px){
+ .twende-welcome-card{padding:17px;border-radius:22px}
+ .twende-welcome-avatar{width:56px;height:56px;flex-basis:56px}
+ .twende-passenger-stats article{min-height:116px;border-radius:22px;padding:18px}
+ .twende-book-primary{min-height:64px}
+}
