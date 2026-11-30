@@ -144,6 +144,8 @@
   const showRouteStep=()=>{
     choicePage.hidden=true;
     panel.hidden=false;
+    if(discoveryMapDetails)panel.append(discoveryMapDetails);
+    if(discoveryPinActions)panel.insertBefore(discoveryPinActions,$("#twendeFindRiders"));
     if(quickDirectory)quickDirectory.hidden=false;
     if(bookingTitle)bookingTitle.textContent="Book a Ride";
     if(bookingDescription)bookingDescription.textContent="Set your pickup and destination, then proceed.";
