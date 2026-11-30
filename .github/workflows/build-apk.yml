@@ -376,7 +376,7 @@ jobs:
           if (!app.includes('window.twendePreselectedVehicleId')) throw new Error('Selected nearby vehicle is not passed into the booking form.');
           if (!app.includes('Choose another available rider')) throw new Error('Expired/rejected requests must offer another rider.');
           if (!app.includes('twendeOpenDiscoveryRiders')) throw new Error('Retry action does not return to live rider discovery.');
-          if (!welcome.includes('window.twendeSelectQuickDestination?.(button.dataset.twendePlace)')) throw new Error('Quick destination click is not connected.');
+          if (!welcome.includes('Promise.resolve(window.twendeSelectQuickDestination(placeName))') || !welcome.includes('openBookingSafely')) throw new Error('Quick destination click must invoke the GPS pickup handler and keep a safe booking fallback.');
           if (!fares.includes('routeSummary.insertAdjacentElement("afterend",estimate)')) throw new Error('Fare estimate is not shown beside route summary.');
           if (!app.includes('$("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}))')) throw new Error('Taxi choice does not trigger fare recalculation.');
           if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
