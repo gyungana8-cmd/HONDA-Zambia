@@ -851,26 +851,40 @@ body.passenger-mode .twende-app-header #twendeNotificationsButton .twende-notifi
 
 /* Dedicated Android passenger app: hide all operator account and portal surfaces.
    The hosted web portal and Driver WebView (?portal=driver) remain unchanged. */
+/* Keep one native TWENDE app capable of both passenger and approved partner modes.
+   JavaScript hides the inactive dashboard; do not globally suppress partner access here. */
 .twende-passenger-app #menuBtn,
-.twende-passenger-app #nav,
-.twende-passenger-app #accountStatus,
-.twende-passenger-app #authButton,
-.twende-passenger-app #signOutButton,
 .twende-passenger-app #twendeRoleMenu,
-.twende-passenger-app #driver-panel,
-.twende-passenger-app #adminPanel,
-.twende-passenger-app #dashboard,
 .twende-passenger-app #motorcycles,
 .twende-passenger-app #motorcycle-marketplace,
 .twende-passenger-app #how,
 .twende-passenger-app .twende-footer { display:none !important; }
 .twende-passenger-app .twende-app-header {
-  grid-template-columns: 1fr auto auto !important;
-  justify-content: space-between;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:7px !important;
+  min-height:68px !important;
+  padding:8px 10px !important;
 }
-.twende-passenger-app .twende-app-brand { justify-self:start; }
-.twende-passenger-app #twendeHeaderProfileButton,
-.twende-passenger-app #twendeNotificationsButton { display:inline-flex; }
+.twende-passenger-app .twende-app-brand { flex:1 1 90px; min-width:75px; }
+.twende-passenger-app #accountStatus { font-size:11px; white-space:nowrap; }
+.twende-passenger-app #authButton,
+.twende-passenger-app #signOutButton {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:7px 9px;
+  font-size:11px;
+  white-space:nowrap;
+}
+.twende-passenger-app #twendeNotificationsButton { display:inline-flex !important; flex:0 0 38px; width:38px; height:38px; }
+@media(max-width:420px){
+  .twende-passenger-app .twende-app-header{gap:5px!important;padding:7px 8px!important}
+  .twende-passenger-app #accountStatus{display:none!important}
+  .twende-passenger-app #authButton,.twende-passenger-app #signOutButton{font-size:10px;padding:6px 7px}
+}
 
 
 /* Passenger ride history: show the actual assigned vehicle after acceptance. */
