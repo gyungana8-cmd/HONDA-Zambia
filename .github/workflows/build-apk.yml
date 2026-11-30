@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - kahonda-friendly-passenger-driver
 
 permissions:
   contents: write
