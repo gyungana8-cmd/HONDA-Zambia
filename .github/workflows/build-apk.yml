@@ -285,7 +285,7 @@ jobs:
           if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
           if (!app.includes('setInterval(check,3000)')) throw new Error('Passenger live request status polling is missing.');
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
-          if (!html.includes('app.js?v=20261130-login-required-fields-fix1')) throw new Error('Current TWENDE app.js asset version is not loaded.');
+          if (!html.includes('app.js?v=20261130-kahonda-mode-switch1')) throw new Error('Current TWENDE app.js asset version is not loaded.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
