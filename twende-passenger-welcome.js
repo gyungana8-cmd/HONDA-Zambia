@@ -25,7 +25,7 @@
   <section class="twende-welcome-card" aria-label="Passenger welcome">
    <div class="twende-welcome-avatar" aria-hidden="true">♙</div>
    <div class="twende-welcome-copy"><span>WELCOME TO TWENDE</span><h2 id="twendePassengerGreeting">Hello, Passenger!</h2><p>Your next ride around Mufumbwe is just a tap away.</p></div>
-   <button class="twende-passenger-logout" id="twendePassengerLogout" type="button" hidden>Log out</button>
+   <button class="twende-passenger-logout" id="twendePassengerLogout" type="button">Sign in / Switch account</button>
   </section>
   <section class="twende-quick-directory" aria-label="Quick book destinations">
    <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a popular destination to prefill your taxi request.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
@@ -45,7 +45,9 @@
   try{name=window.currentTwendeUser?.user_metadata?.full_name||window.currentTwendeProfile?.full_name||"Passenger";}catch{}
   const greet=$("#twendePassengerGreeting");if(greet)greet.textContent=name&&name!=="Passenger"?"Welcome back, "+name+"!":"Hello, Passenger!";
   const logout=$("#twendePassengerLogout");
-  if(logout)logout.hidden=!(window.twendeRoleSnapshot?.signedIn||window.currentTwendeUser||window.currentUser);
+  const snapshot=window.twendeRoleSnapshot||{};
+  const realAccount=!!snapshot.signedIn&&!snapshot.guest;
+  if(logout){logout.hidden=false;logout.textContent=realAccount?"Log out":"Sign in / Switch account";logout.dataset.action=realAccount?"logout":"account";}
   let total=0,week=0;
   try{
    if(window.twendeDb&&window.currentTwendeUser){
@@ -65,6 +67,8 @@
  window.twendeDb?.auth?.onAuthStateChange(()=>{setTimeout(refresh,250);});
  $("#twendePassengerLogout")?.addEventListener("click",async()=>{
   const button=$("#twendePassengerLogout");
+  const realAccount=!!window.twendeRoleSnapshot?.signedIn&&!window.twendeRoleSnapshot?.guest;
+  if(!realAccount){window.twendeShowRoleMenu?.();return;}
   if(button){button.disabled=true;button.textContent="Logging out…";}
   try{
    const signOut=$("#signOutButton");
