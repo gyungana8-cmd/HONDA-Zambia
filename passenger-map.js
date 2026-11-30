@@ -75,7 +75,7 @@
   const choicePage=document.createElement("section");
   choicePage.className="twende-choice-page";
   choicePage.hidden=true;
-  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and destination</button><section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-route-summary"><strong id="twendeChoicePickup">Pickup location</strong><span>→</span><strong id="twendeChoiceDestination">Destination</strong></div><div class="twende-discovery-map-controls"><button type="button" id="twendeDiscoveryPickupPin">◎ Set pickup pin</button><button type="button" id="twendeDiscoveryDropoffPin">◎ Set drop-off pin</button></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">♧ <span id="twendeNearestHeading">3 Nearest TWENDE Riders</span></div><div class="twende-discovery-service-tabs"><button type="button" data-discovery-service="motorcycle" aria-pressed="true">Motorcycle Taxi</button><button type="button" data-discovery-service="car" aria-pressed="false">Car Taxi</button></div><div class="twende-discovery-route" id="twendeDiscoveryRoute">Pickup → Destination<small id="twendeDiscoveryFareNote">Distance-based fare • Cash payment</small></div><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Finding the nearest available TWENDE riders…</p></div><section class="twende-fleet-directory"><div class="twende-discovery-heading">All Registered TWENDE Drivers &amp; Taxis</div><p class="twende-fleet-subtitle">Approved car and motorcycle taxis serving Mufumbwe District, including those currently offline.</p><div id="twendeRegisteredFleet" class="twende-registered-fleet"><p class="twende-nearest-empty">Loading registered TWENDE vehicles…</p></div></section></div></section>';
+  choicePage.innerHTML='<section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-route-summary"><div><small>YOUR PICKUP</small><strong id="twendeChoicePickup">Pickup location</strong></div><span aria-hidden="true">→</span><div><small>YOUR DROP-OFF</small><strong id="twendeChoiceDestination">Destination</strong></div></div><div class="twende-discovery-map-controls"><button type="button" id="twendeDiscoveryPickupPin">◎ Set pickup pin</button><button type="button" id="twendeDiscoveryDropoffPin">◎ Set drop-off pin</button></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">Available TWENDE taxis</div><p class="twende-fleet-subtitle">Choose an online car taxi or motorcycle taxi. The same route fare applies to every vehicle of that service.</p><div class="twende-discovery-route" id="twendeDiscoveryRoute">Pickup → Drop-off<small id="twendeDiscoveryFareNote">Calculating standard fares · Cash payment · No surge pricing</small></div><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Finding online TWENDE taxis…</p></div></div></section>';
   if(serviceGrid){
     serviceGrid.classList.remove("twende-ride-choice-collapsed","twende-services-hidden");
     choicePage.append(serviceGrid);
@@ -86,82 +86,48 @@
   const discoveryPinActions=panel.querySelector(".twende-pin-actions");
   if(discoveryMapDetails)discoveryMapWrap.append(discoveryMapDetails);
   if(discoveryPinActions)choicePage.querySelector(".twende-discovery-map-controls").append(discoveryPinActions);
-  let discoveryService="motorcycle",nearbyDriverRows=[],registeredFleetRows=[],discoveryFareEstimate=null,discoveryFareBusy=false,registeredFleetBusy=false;
+  let nearbyDriverRows=[],discoveryFareEstimates={},discoveryFareBusy=false;
   const money=n=>"K"+Number(n||0).toFixed(2);
   const renderNearestRiders=()=>{
     const host=$("#twendeNearestRiders");if(!host)return;
-    const rows=nearbyDriverRows.filter(d=>d.vehicle_type===discoveryService).sort((a,b)=>Number(a.distance_km||999)-Number(b.distance_km||999)).slice(0,3);
-    $("#twendeNearestHeading").textContent=rows.length+" Nearest "+(discoveryService==="car"?"Car Taxis":"Motorcycle Riders");
-    $("#twendeDiscoveryRoute").childNodes[0].textContent=($("#ridePickup").value||"Pickup")+" → "+($("#rideDestination").value||"Destination");
-    $("#twendeDiscoveryFareNote").textContent=discoveryFareEstimate?("Distance-based fare · approx. "+Number(discoveryFareEstimate.km||0).toFixed(1)+" km · same price with any rider below. Cash payment."):"Calculating route fare…";
-    if(!rows.length){host.innerHTML='<p class="twende-nearest-empty">No '+(discoveryService==="car"?"car taxis":"motorcycle taxis")+' are online within 15 km of your pickup. Try the other taxi service or refresh shortly.</p>';return;}
+    const rows=nearbyDriverRows.filter(d=>d.is_online!==false&&["car","motorcycle"].includes(d.vehicle_type)).sort((a,b)=>Number(a.distance_km||999)-Number(b.distance_km||999));
+    $("#twendeDiscoveryRoute").childNodes[0].textContent=($("#ridePickup").value||"Pickup")+" → "+($("#rideDestination").value||"Drop-off");
+    const estimates=Object.values(discoveryFareEstimates).filter(Boolean);
+    $("#twendeDiscoveryFareNote").textContent=estimates.length?("Standard route fare · "+Number(estimates[0].km||0).toFixed(1)+" km · Cash payment · No surge pricing"):"Calculating standard route fares · Cash payment · No surge pricing";
+    if(!rows.length){host.innerHTML='<p class="twende-nearest-empty">No car taxis or motorcycle taxis are online within 15 km of this pickup. Please refresh shortly or try again later.</p>';return;}
     const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     host.innerHTML=rows.map(d=>{
+      const service=d.vehicle_type==="car"?"car":"motorcycle";
+      const type=service==="car"?"Car Taxi":"Motorcycle Taxi";
       const name=d.driver_name||"TWENDE Driver";
-      const vehicle=[d.vehicle_make,d.vehicle_model].filter(Boolean).join(" ")||(discoveryService==="car"?"Car taxi":"Motorcycle taxi");
+      const vehicle=[d.vehicle_make,d.vehicle_model].filter(Boolean).join(" ")||type;
       const photo=d.driver_photo_url||d.profile_photo_url||d.avatar_url||d.vehicle_photo_url||"";
-      const image=photo?'<img class="twende-nearest-photo" src="'+safe(photo)+'" alt="'+safe(name)+'">':'<div class="twende-nearest-photo" aria-hidden="true" style="display:grid;place-items:center;font-size:28px;color:#08783d">♙</div>';
-      const fare=discoveryFareEstimate?money(discoveryFareEstimate.fare):"—";
-      return '<article class="twende-nearest-card">'+image+'<div class="twende-nearest-info"><strong>'+safe(name)+'</strong><small>'+safe(d.vehicle_color||vehicle)+(d.plate_number?' · '+safe(d.plate_number):"")+'</small><span class="twende-nearest-online">● Online <span style="color:#68727b;font-weight:500"> · '+Number(d.distance_km||0).toFixed(1)+' km away</span></span></div><div class="twende-nearest-fare">'+fare+'<small>'+Number(d.distance_km||0).toFixed(1)+' km</small></div><button class="twende-nearest-request" type="button" data-request-vehicle="'+safe(d.vehicle_id)+'" data-request-service="'+discoveryService+'">➤ Request Ride</button></article>';
+      const image=photo?'<img class="twende-nearest-photo" src="'+safe(photo)+'" alt="'+safe(name)+'">':'<div class="twende-nearest-photo" aria-hidden="true" style="display:grid;place-items:center;font-size:28px;color:#08783d">'+(service==="car"?"🚕":"🏍️")+'</div>';
+      const estimate=discoveryFareEstimates[service];
+      const fare=estimate?money(estimate.fare):"Calculating…";
+      return '<article class="twende-nearest-card">'+image+'<div class="twende-nearest-info"><strong>'+safe(name)+'</strong><small>'+safe(type)+' · '+safe(vehicle)+'</small><small>'+safe(d.vehicle_color||"Colour not provided")+(d.plate_number?' · '+safe(d.plate_number):"")+'</small><span class="twende-nearest-online">● ONLINE <span style="color:#68727b;font-weight:500"> · '+Number(d.distance_km||0).toFixed(1)+' km away</span></span></div><div class="twende-nearest-fare">'+fare+'<small>Estimated fare</small></div><button class="twende-nearest-request" type="button" data-request-vehicle="'+safe(d.vehicle_id)+'" data-request-service="'+service+'">Choose '+type+'</button></article>';
     }).join("");
     host.querySelectorAll("[data-request-vehicle]").forEach(button=>button.addEventListener("click",()=>{
       window.twendePreselectedVehicleId=button.dataset.requestVehicle;
       window.openTwendeRideDialog?.(button.dataset.requestService);
     }));
   };
-  const refreshRegisteredFleet=async()=>{
-    const host=$("#twendeRegisteredFleet");
-    if(!host||registeredFleetBusy)return;
-    if(!window.twendeDb||!window.currentTwendeUser){host.innerHTML='<p class="twende-nearest-empty">Sign in to view registered TWENDE vehicles.</p>';return;}
-    registeredFleetBusy=true;
-    try{
-      const args={p_latitude:userPoint?.lat??null,p_longitude:userPoint?.lng??null};
-      const {data,error}=await window.twendeDb.rpc("get_registered_twende_fleet",args);
-      if(error)throw error;
-      registeredFleetRows=Array.isArray(data)?data:[];
-      renderRegisteredFleet();
-    }catch(error){
-      console.warn("TWENDE registered fleet directory:",error);
-      host.innerHTML='<p class="twende-nearest-empty">The registered taxi directory could not be loaded. Apply the passenger registered-fleet SQL migration in Supabase.</p>';
-    }finally{registeredFleetBusy=false;}
-  };
-  const renderRegisteredFleet=()=>{
-    const host=$("#twendeRegisteredFleet");if(!host)return;
-    const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    if(!registeredFleetRows.length){host.innerHTML='<p class="twende-nearest-empty">No approved TWENDE vehicles are registered for Mufumbwe yet.</p>';return;}
-    host.innerHTML=registeredFleetRows.map(d=>{
-      const online=d.is_online===true;
-      const type=d.vehicle_type==="car"?"Car Taxi":"Motorcycle Taxi";
-      const name=d.driver_name||"TWENDE Driver";
-      const vehicle=[d.vehicle_make,d.vehicle_model].filter(Boolean).join(" ")||type;
-      const photo=d.vehicle_photo_url?'<img class="twende-fleet-photo" src="'+safe(d.vehicle_photo_url)+'" alt="'+safe(vehicle)+'">':'<div class="twende-fleet-photo" aria-hidden="true" style="display:grid;place-items:center;font-size:25px">'+(d.vehicle_type==="car"?"🚕":"🏍️")+'</div>';
-      const distance=Number.isFinite(Number(d.distance_km))?Number(d.distance_km).toFixed(1)+" km away":"Location unavailable";
-      const canRequest=online&&Number.isFinite(Number(d.distance_km))&&Number(d.distance_km)<=15;
-      return '<article class="twende-fleet-card">'+photo+'<div class="twende-fleet-info"><strong>'+safe(name)+'</strong><small>'+safe(type)+' · '+safe(vehicle)+'</small><small>'+safe(d.vehicle_color||"Colour not provided")+(d.plate_number?" · "+safe(d.plate_number):"")+'</small><span class="twende-fleet-status '+(online?"is-online":"is-offline")+'">● '+(online?"ONLINE":"NOT ONLINE")+'</span></div><div class="twende-fleet-distance">'+safe(distance)+'</div><button class="twende-fleet-request" type="button" '+(canRequest?'data-fleet-request="'+safe(d.vehicle_id)+'" data-fleet-service="'+safe(d.vehicle_type)+'"':'disabled')+'>'+(canRequest?"Request Ride":online?"Outside 15 km / location unavailable":"Currently unavailable")+'</button></article>';
-    }).join("");
-    host.querySelectorAll("[data-fleet-request]").forEach(button=>button.addEventListener("click",()=>{
-      window.twendePreselectedVehicleId=button.dataset.fleetRequest;
-      window.openTwendeRideDialog?.(button.dataset.fleetService);
-    }));
-  };
   const updateDiscoveryFare=async()=>{
-    if(discoveryFareBusy)return;discoveryFareBusy=true;discoveryFareEstimate=null;renderNearestRiders();
+    if(discoveryFareBusy)return;
+    discoveryFareBusy=true;discoveryFareEstimates={};renderNearestRiders();
     const serviceField=$("#rideServiceType"),mode=$("#twendeRideMode");
-    if(serviceField)serviceField.value=discoveryService;
-    if(mode)mode.value=discoveryService==="car"?"standard_car":"standard_motorcycle";
     try{
-      if(typeof window.calculateTwendePassengerFare==="function"){
-        const result=await window.calculateTwendePassengerFare(true);
-        if(result&&Number.isFinite(Number(result.fare)))discoveryFareEstimate=result;
+      for(const service of ["car","motorcycle"]){
+        if(serviceField)serviceField.value=service;
+        if(mode)mode.value=service==="car"?"standard_car":"standard_motorcycle";
+        if(typeof window.calculateTwendePassengerFare==="function"){
+          const result=await window.calculateTwendePassengerFare(true);
+          if(result&&Number.isFinite(Number(result.fare)))discoveryFareEstimates[service]=result;
+        }
       }
-    }catch(error){console.warn("TWENDE discovery fare:",error);}
+    }catch(error){console.warn("TWENDE discovery fares:",error);}
     finally{discoveryFareBusy=false;renderNearestRiders();}
   };
-  choicePage.querySelectorAll("[data-discovery-service]").forEach(button=>button.addEventListener("click",()=>{
-    discoveryService=button.dataset.discoveryService;
-    choicePage.querySelectorAll("[data-discovery-service]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-    void updateDiscoveryFare();
-  }));
   choicePage.querySelector("#twendeDiscoveryPickupPin").addEventListener("click",()=>activatePin("pickup"));
   choicePage.querySelector("#twendeDiscoveryDropoffPin").addEventListener("click",()=>activatePin("destination"));
   choicePage.querySelector("#twendeDiscoveryMinimize").addEventListener("click",()=>{
@@ -175,7 +141,6 @@
     showChoiceStep();
     if(!bookingDialog.open)bookingDialog.showModal();
     void refreshDrivers();
-    void refreshRegisteredFleet();
     void updateDiscoveryFare();
   };
   const bookingTitle=$("#twendeBookingTitle");
@@ -196,9 +161,8 @@
     const pickupSummary=$("#twendeChoicePickup"),destinationSummary=$("#twendeChoiceDestination");
     if(pickupSummary)pickupSummary.textContent=$("#ridePickup").value.trim()||"Pickup location";
     if(destinationSummary)destinationSummary.textContent=$("#rideDestination").value.trim()||"Destination";
-    if(bookingTitle)bookingTitle.textContent="Choose your taxi";
-    if(bookingDescription)bookingDescription.textContent="Select car taxi or motorcycle taxi to continue.";
-    if(serviceGrid)serviceGrid.classList.remove("twende-services-hidden","twende-ride-choice-collapsed");
+    if(bookingTitle)bookingTitle.textContent="Available TWENDE taxis";
+    if(bookingDescription)bookingDescription.textContent="Choose an online car taxi or motorcycle taxi. Pickup and drop-off are shown above.";
     if(discoveryMapDetails){discoveryMapDetails.hidden=false;discoveryMapWrap.append(discoveryMapDetails);}
     choicePage.scrollTop=0;
     setTimeout(()=>map?.invalidateSize(true),160);
@@ -662,7 +626,7 @@
     if(!destinationPoint){setStatus("Confirm the destination drop-off pin on the map before proceeding.");activePinMode="destination";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView([userPoint.lat,userPoint.lng],14);return;}
     try{await ensureMap();showPickup();showDestination();await drawRoute();}
     catch(e){setStatus(e.message||"The route could not be confirmed. Adjust the pickup or drop-off pin.");return;}
-    setStatus("Route confirmed. Finding the three nearest available TWENDE riders.");
+    setStatus("Route confirmed. Showing online car taxis and motorcycle taxis with their fares.");
     showChoiceStep();
   });
   $("#twendePickupSearch").addEventListener("input",()=>{
