@@ -211,3 +211,48 @@ body.operator-mode.passenger-mode #ride-services>.service-grid,
 body.operator-mode.passenger-mode #ride-services>#passengerRides{
  display:none!important;
 }
+
+
+/* Android WebView passenger scrolling: release any stale login-menu scroll lock
+   and allow the authenticated dashboard to scroll above the fixed tab bar. */
+html,body{
+ height:auto!important;
+ min-height:100%!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+}
+body.operator-mode.passenger-mode,
+body.operator-mode.passenger-mode.twende-role-menu-open{
+ overflow-y:auto!important;
+ position:static!important;
+ touch-action:pan-y!important;
+}
+body.operator-mode.passenger-mode #ride-services{
+ height:auto!important;
+ min-height:calc(100dvh - 66px)!important;
+ max-height:none!important;
+ overflow:visible!important;
+ overflow-y:visible!important;
+ padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+ touch-action:pan-y!important;
+}
+body.operator-mode.passenger-mode .twende-passenger-welcome{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+ touch-action:pan-y!important;
+}
+body.operator-mode.passenger-mode .twende-quick-directory,
+body.operator-mode.passenger-mode .twende-support-strip{
+ position:relative!important;
+}
+body.operator-mode.passenger-mode .twende-bottom-nav{
+ position:fixed!important;
+ bottom:0!important;
+ top:auto!important;
+ z-index:9999!important;
+}
+@supports (-webkit-overflow-scrolling:touch){
+ html,body{ -webkit-overflow-scrolling:touch; }
+}
