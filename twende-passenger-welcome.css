@@ -256,3 +256,10 @@ body.operator-mode.passenger-mode .twende-bottom-nav{
 @supports (-webkit-overflow-scrolling:touch){
  html,body{ -webkit-overflow-scrolling:touch; }
 }
+
+
+/* WhatsApp support actions use the official WhatsApp green brand colour. */
+.twende-ceo-support-actions a[href*="wa.me"],
+.twende-support-actions a[href*="wa.me"],
+a[href*="wa.me"].twende-whatsapp-action{background:#25D366!important;color:#fff!important;border-color:#25D366!important}
+.twende-ceo-support-actions a[href*="wa.me"]:active{background:#1DA851!important}
