@@ -177,7 +177,7 @@ $("#twendePhoneLinkForm")?.addEventListener("submit",async e=>{
   if(!currentUser||isGuestRider())throw new Error("Please sign in to your existing Driver or Vehicle Owner account first.");
   const raw=$("#twendePhoneLinkNumber").value.trim(),digits=raw.replace(/\D/g,"");
   const phone=digits.startsWith("260")?"+"+digits:digits.startsWith("0")?"+260"+digits.slice(1):raw;
-  if(!/^\\+260[0-9]{9}$/.test(phone))throw new Error("Enter a valid Zambian mobile number, for example +260978370448.");
+  if(!/^\+260[0-9]{9}$/.test(phone))throw new Error("Enter a valid Zambian mobile number, for example +260978370448.");
   const {error}=await db.auth.updateUser({phone});
   if(error)throw error;
   $("#twendePhoneLinkForm").classList.add("hidden");
