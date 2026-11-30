@@ -302,6 +302,11 @@ jobs:
           if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
           if (!app.includes('setInterval(check,3000)')) throw new Error('Passenger live request status polling is missing.');
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
+          if (!app.includes('const guest=!currentUser || isGuestRider();')) throw new Error('Native passenger app must not force registered users into guest mode.');
+          if (!app.includes('else activePortal="passenger";')) throw new Error('Signed-in non-partner users must default to the passenger portal.');
+          if (!app.includes('else if(portal==="passenger")await loadPassengerRides();')) throw new Error('Passenger portal switch must reload passenger bookings.');
+          const roleMenu = fs.readFileSync('twende-role-menu.js', 'utf8');
+          if (!roleMenu.includes('snap.signedIn&&!snap.guest')) throw new Error('Signed-in passenger role switch is missing.');
           if (!html.includes('app.js?v=20261130-login-required-fields-fix1')) throw new Error('Current TWENDE app.js asset version is not loaded.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
