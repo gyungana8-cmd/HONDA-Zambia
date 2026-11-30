@@ -1027,3 +1027,10 @@ body.passenger-mode .twende-passenger-hero:before{z-index:1!important;}
 body.passenger-mode .twende-passenger-hero:after{z-index:1!important;}
 body.passenger-mode .twende-passenger-hero-copy{z-index:3!important;}
 body.passenger-mode .twende-passenger-hero-vehicles{z-index:2!important;}
+
+/* App icon-first TWENDE brand lockup */
+.twende-app-brand{min-width:48px;min-height:48px;justify-content:flex-start}
+.twende-logo-mark{display:block;width:54px;height:54px;object-fit:contain;border-radius:13px;flex:0 0 auto}
+.twende-footer-logo-mark{width:64px;height:64px}
+.twende-app-header .account-status{font-weight:800}
+@media(max-width:560px){.topbar{gap:10px;padding-inline:12px}.twende-app-brand{min-width:42px}.twende-logo-mark{width:44px;height:44px}.twende-app-header #authButton{font-size:11px;padding:9px 10px}}
