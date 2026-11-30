@@ -12,6 +12,7 @@ const TWENDE_PASSENGER_NATIVE_APP = window.location.protocol === "file:" && !TWE
 if (TWENDE_PARTNER_APP) document.body.classList.add("partner-entry-mode");
 if (TWENDE_PASSENGER_NATIVE_APP) document.documentElement.classList.add("twende-passenger-app");
 let currentUser = null, currentProfile = null, role = "rider";
+let passengerModeSelected = false;
 let verifiedAdmin = false, hasDriverRegistration = false, hasOwnerAccess = false, currentAdminRole = null, pendingPartnerApproval = false;
 let activePortal = null, activePortalUserId = null;
 Object.defineProperty(window, "currentTwendeUser", { configurable:true, get:()=>currentUser });
@@ -54,7 +55,8 @@ document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click
 
 function isGuestRider(user=currentUser){ return !!user?.is_anonymous; }
 function updateUI() {
-  const guest=TWENDE_PASSENGER_NATIVE_APP || !currentUser || isGuestRider();
+  const signedInUser=!!currentUser && !isGuestRider();
+  const guest=!signedInUser || passengerModeSelected || (!activePortal && !hasDriverRegistration && !hasOwnerAccess && !verifiedAdmin);
   // A user may hold more than one approved role. The selected portal, not the
   // user's highest privilege, determines which dashboard is visible.
   if(!guest && !activePortal){
@@ -77,12 +79,13 @@ function updateUI() {
   document.body.classList.toggle("driver-mode",isDriver);
   document.body.classList.toggle("owner-mode",isOwner);
   document.body.classList.toggle("admin-mode",isAdmin);
-  $("#accountStatus").textContent=guest?"Passenger":(currentProfile?.full_name||currentUser?.email||"TWENDE partner");
-  $("#authButton").classList.add("hidden");
-  $("#signOutButton").classList.toggle("hidden",!currentUser||guest);
+  $("#accountStatus").textContent=(!currentUser||isGuestRider())?"Passenger":(currentProfile?.full_name||currentUser?.email||"TWENDE partner");
+  $("#authButton").classList.toggle("hidden",!TWENDE_PASSENGER_NATIVE_APP);
+  $("#authButton").textContent=guest?"Sign in / Switch mode":"Switch mode";
+  $("#signOutButton").classList.toggle("hidden",!currentUser||isGuestRider());
+  $("#signOutButton").textContent="Log out";
   $("#dashTitle").textContent=isOwner?"Vehicle owner dashboard":isDriver?"Driver dashboard":isAdmin?"Administrator dashboard":"Your dashboard";
   $("#switchRole")?.classList.add("hidden");
-  $("#menuBtn")?.classList.remove("hidden");
   $("#nav")?.classList.toggle("hidden",guest);
   $("#adminNav")?.classList.toggle("hidden",!isAdmin);
   $("#ride-services")?.classList.toggle("hidden",!guest);
@@ -90,24 +93,31 @@ function updateUI() {
   $("#twendePendingApproval")?.classList.toggle("hidden",!pendingPartnerApproval);
   $("#adminPanel")?.classList.toggle("hidden",!isAdmin);
   $("#dashboard")?.classList.toggle("hidden",!isOwner);
-  window.twendeRoleSnapshot={role,activePortal:guest?null:activePortal,admin:verifiedAdmin,adminRole:currentAdminRole||null,hasDriverRegistration,hasOwnerAccess,guest:!currentUser||isGuestRider(),signedIn:!!currentUser};
+  window.twendeRoleSnapshot={role,activePortal:guest?null:activePortal,admin:verifiedAdmin,adminRole:currentAdminRole||null,hasDriverRegistration,hasOwnerAccess,guest:!currentUser||isGuestRider(),passengerMode:guest,signedIn:!!currentUser};
   window.twendeSetActivePortal=async portal=>{
     if(portal==="driver"&&!hasDriverRegistration)return;
     if(portal==="owner"&&!hasOwnerAccess)return;
     if(portal==="admin"&&!verifiedAdmin)return;
-    activePortal=portal;activePortalUserId=currentUser?.id||null;role=portal;updateUI();
+    passengerModeSelected=false;activePortal=portal;activePortalUserId=currentUser?.id||null;role=portal;updateUI();
     if(portal==="driver")await loadDriverDashboard();
     else if(portal==="owner")await loadDashboard();
     else if(portal==="admin")await loadAdminDashboard();
   };
+  window.twendeSetPassengerMode=async()=>{
+    passengerModeSelected=true;activePortal=null;activePortalUserId=currentUser?.id||null;role="rider";updateUI();
+    $("#authDialog")?.close();
+    await Promise.allSettled([loadPassengerRides(),loadTwendeNotifications()]);
+    $("#ride-services")?.scrollIntoView({behavior:"smooth",block:"start"});
+  };
   window.twendeRefreshRoleMenu?.();
 }
 async function loadProfile(user) {
-  if (!user) { currentProfile=null; role="rider"; activePortal=null; activePortalUserId=null; updateUI(); return; }
+  if (!user) { currentProfile=null; role="rider"; activePortal=null; activePortalUserId=null; passengerModeSelected=false; updateUI(); return; }
   // Preserve the portal explicitly selected by this same signed-in user across
   // Supabase token refreshes. A driver who is also a vehicle owner must not be
   // silently switched to the owner dashboard during a background auth refresh.
   const previouslySelectedPortal = activePortalUserId===user.id ? activePortal : null;
+  const previouslySelectedPassengerMode = activePortalUserId===user.id && passengerModeSelected;
   if (isGuestRider(user)) {
     const {data:guestProfile}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
     currentProfile={id:user.id,full_name:guestProfile?.full_name||user.user_metadata?.full_name||null,phone:guestProfile?.phone||user.user_metadata?.phone||null,role:"rider"};
@@ -148,7 +158,8 @@ async function loadProfile(user) {
   const canRestoreDriver=previouslySelectedPortal==="driver" && hasDriverRegistration;
   const canRestoreOwner=previouslySelectedPortal==="owner" && hasOwnerAccess;
   const canRestoreAdmin=previouslySelectedPortal==="admin" && verifiedAdmin;
-  activePortal=canRestoreDriver?"driver":canRestoreOwner?"owner":canRestoreAdmin?"admin":null;
+  passengerModeSelected=previouslySelectedPassengerMode;
+  activePortal=previouslySelectedPassengerMode?null:canRestoreDriver?"driver":canRestoreOwner?"owner":canRestoreAdmin?"admin":null;
   activePortalUserId=user.id;
   if(activePortal) role=activePortal;
   updateUI();
@@ -548,7 +559,8 @@ $("#dashboardContent").onclick=async e=>{
 };
 $("#searchBtn").onclick=renderBikes;$("#location").onkeydown=e=>{if(e.key==="Enter")renderBikes();};
 $("#category").onchange=renderBikes;$("#maxPrice").onchange=renderBikes;
-$("#menuBtn").onclick=()=>window.twendeShowRoleMenu?.();
+// The old hamburger role menu has been removed. Passenger and Rider/Driver access
+// are selected directly on the welcome screen; authenticated users switch modes there.
 
 
 /* TWENDE ride-hailing: cash-only taxi requests and driver onboarding.
@@ -1211,7 +1223,12 @@ async function startApp(){
       && (passengerProfile.full_name||passenger?.user_metadata?.full_name)!=="Passenger"
       && !!(passenger?.phone||passengerProfile.phone||passenger?.user_metadata?.phone)
       && !["driver","owner","admin"].includes(passengerProfile.role);
-    if(passenger && !passengerRegistered) showPassengerRegistration(null);
+    if(passenger && !passengerRegistered){
+      $("#loginForm").classList.remove("hidden");
+      $("#registerForm").classList.add("hidden");
+      $("#passengerPhoneForm").classList.add("hidden");
+      $("#authDialog").showModal();
+    }
   }
   // Nearby vehicles are fetched when a taxi class is selected, not during startup.
   // This keeps the first screen responsive on slower mobile connections.
