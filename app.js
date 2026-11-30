@@ -99,6 +99,7 @@ function updateUI() {
     if(portal==="owner"&&!hasOwnerAccess)return;
     if(portal==="admin"&&!verifiedAdmin)return;
     passengerModeSelected=false;activePortal=portal;activePortalUserId=currentUser?.id||null;role=portal;updateUI();
+    $("#authDialog")?.close();
     if(portal==="driver")await loadDriverDashboard();
     else if(portal==="owner")await loadDashboard();
     else if(portal==="admin")await loadAdminDashboard();
