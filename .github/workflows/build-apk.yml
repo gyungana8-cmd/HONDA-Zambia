@@ -386,7 +386,7 @@ jobs:
           if (!app.includes('else if(portal==="passenger")await loadPassengerRides();')) throw new Error('Passenger portal switch must reload passenger bookings.');
           const roleMenu = fs.readFileSync('twende-role-menu.js', 'utf8');
           if (!roleMenu.includes('snap.signedIn&&!snap.guest')) throw new Error('Signed-in passenger role switch is missing.');
-          if (!html.includes('app.js?v=20261130-kahonda-nearest-rider-flow1')) throw new Error('Current TWENDE app.js asset version is not loaded.');
+          if (!html.includes('app.js?v=20261130-kahonda-60sec-retry1')) throw new Error('Current TWENDE app.js asset version is not loaded.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
