@@ -25,17 +25,18 @@
   <section class="twende-welcome-card" aria-label="Passenger welcome">
    <div class="twende-welcome-avatar" aria-hidden="true">♙</div>
    <div class="twende-welcome-copy"><span>WELCOME TO TWENDE</span><h2 id="twendePassengerGreeting">Hello, Passenger!</h2><p>Your next ride around Mufumbwe is just a tap away.</p></div>
+   <button class="twende-passenger-logout" id="twendePassengerLogout" type="button" hidden>Log out</button>
+  </section>
+  <section class="twende-quick-directory" aria-label="Quick book destinations">
+   <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a popular destination to prefill your taxi request.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
+   <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as destination</small></button>').join("")}</div>
+   <p class="twende-directory-note">Pickup and destination routes must be confirmed by GPS before a fare can be calculated. Some local place coordinates still require field verification.</p>
   </section>
   <div class="twende-passenger-stats">
    <article><span>Trips booked this week</span><strong id="twendeTripsWeek">0</strong></article>
    <article><span>Total lifetime rides</span><strong id="twendeTripsTotal">0</strong></article>
   </div>
   <button class="twende-book-primary" id="twendeWelcomeBook" type="button"><span>➤</span> Book a Ride</button>
-  <section class="twende-quick-directory" aria-label="Quick book destinations">
-   <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Choose a popular destination to prefill your taxi request.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
-   <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as destination</small></button>').join("")}</div>
-   <p class="twende-directory-note">Pickup and destination routes must be confirmed by GPS before a fare can be calculated. Some local place coordinates still require field verification.</p>
-  </section>
   <section class="twende-support-strip twende-ceo-support" aria-label="Contact CEO support"><img src="assets/gerald-yungana-support.jpg" alt="Gerald Yungana, TWENDE CEO" loading="lazy"><div class="twende-ceo-support-copy"><b>Contact CEO — Support</b><p>Reach Gerald Yungana directly for help.</p><strong>+260 978 370 448</strong></div><div class="twende-ceo-support-actions"><a href="tel:+260978370448">☎ Call CEO</a><a href="https://wa.me/260978370448?text=Hello%20Gerald%2C%20I%20need%20help%20with%20TWENDE." target="_blank" rel="noopener">◉ WhatsApp</a></div></section>`;
  const anchor=$("#ride-services .section-heading");
  if(anchor)anchor.insertAdjacentElement("afterend",panel);
@@ -43,6 +44,8 @@
   let name="Passenger";
   try{name=window.currentTwendeUser?.user_metadata?.full_name||window.currentTwendeProfile?.full_name||"Passenger";}catch{}
   const greet=$("#twendePassengerGreeting");if(greet)greet.textContent=name&&name!=="Passenger"?"Welcome back, "+name+"!":"Hello, Passenger!";
+  const logout=$("#twendePassengerLogout");
+  if(logout)logout.hidden=!(window.twendeRoleSnapshot?.signedIn||window.currentTwendeUser||window.currentUser);
   let total=0,week=0;
   try{
    if(window.twendeDb&&window.currentTwendeUser){
@@ -60,6 +63,22 @@
  window.twendeRefreshPassengerWelcome=refresh;
  refresh();
  window.twendeDb?.auth?.onAuthStateChange(()=>{setTimeout(refresh,250);});
+ $("#twendePassengerLogout")?.addEventListener("click",async()=>{
+  const button=$("#twendePassengerLogout");
+  if(button){button.disabled=true;button.textContent="Logging out…";}
+  try{
+   const signOut=$("#signOutButton");
+   if(signOut){signOut.click();return;}
+   const auth=window.twendeDb?.auth||window.db?.auth;
+   if(auth){const {error}=await auth.signOut();if(error)throw error;window.location.reload();return;}
+   throw new Error("Sign-out is temporarily unavailable. Please try again.");
+  }catch(error){
+   console.error("TWENDE passenger logout failed:",error);
+   if(button){button.disabled=false;button.textContent="Log out";}
+   const toast=document.querySelector("#toast");
+   if(toast){toast.textContent=error.message||"Could not log out. Please try again.";toast.classList.add("show");}
+  }
+ });
  const bookButton=$("#twendeWelcomeBook");
  bookButton?.setAttribute("aria-expanded","false");
  bookButton?.addEventListener("click",()=>{
