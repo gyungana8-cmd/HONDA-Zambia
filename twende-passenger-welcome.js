@@ -48,7 +48,7 @@
   const logout=$("#twendePassengerLogout");
   const snapshot=window.twendeRoleSnapshot||{};
   const realAccount=!!snapshot.signedIn&&!snapshot.guest;
-  document.body.classList.toggle("twende-passenger-authenticated",realAccount);
+  document.body.classList.toggle("twende-passenger-authenticated",realAccount&&(!snapshot.activePortal||snapshot.activePortal==="passenger"));
   if(logout){logout.hidden=false;logout.textContent=realAccount?"Log out":"Sign in / Switch account";logout.dataset.action=realAccount?"logout":"account";}
   let total=0,week=0;
   try{
@@ -65,6 +65,9 @@
   if($("#twendeTripsWeek"))$("#twendeTripsWeek").textContent=String(week);
  };
  window.twendeRefreshPassengerWelcome=refresh;
+ const networkPill=panel.querySelector(".twende-network-pill");
+ const updateNetworkStatus=()=>{if(!networkPill)return;networkPill.innerHTML='<i></i> Local Network Status: <b>'+(navigator.onLine?'Online':'Offline')+'</b>';networkPill.classList.toggle('is-offline',!navigator.onLine);};
+ window.addEventListener("online",updateNetworkStatus);window.addEventListener("offline",updateNetworkStatus);updateNetworkStatus();
  refresh();
  window.twendeDb?.auth?.onAuthStateChange(()=>{setTimeout(refresh,250);});
  $("#twendePassengerLogout")?.addEventListener("click",async()=>{
