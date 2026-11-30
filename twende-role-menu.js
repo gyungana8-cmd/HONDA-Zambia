@@ -23,7 +23,8 @@
    add("Rider / Driver login","Sign in and access Go Online","driver","🚗");
    add("Vehicle owner login","Sign in to manage an approved fleet","owner","🔑");
    if(!driverApp&&!adminApp)add("Administrator login","Restricted to authorised administrators","admin","🛡️");
-   $("#twendeRoleSignOut")?.classList.add("hidden");
+   $("#twendeRoleSignOut")?.classList.toggle("hidden",!snap.signedIn);
+   const logout=$("#twendeRoleSignOut");if(logout)logout.textContent="Log out";
   }else{
    if(!driverApp&&snap.admin)add("Administrator portal","Manage the TWENDE system","admin","🛡️");
    if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Rider / Driver portal","View requests and Go Online","driver","🚗");
@@ -31,6 +32,7 @@
    add("Passenger home","Return to passenger booking","passenger","♙");
    if(!options.children.length){const p=document.createElement("p");p.className="muted";p.textContent="No approved driver or vehicle-owner access is linked to this account yet.";options.append(p);}
    $("#twendeRoleSignOut")?.classList.remove("hidden");
+   const logout=$("#twendeRoleSignOut");if(logout)logout.textContent="Log out";
   }
   $("#twendeRolePassenger")?.classList.toggle("hidden",driverApp||adminApp);
 
@@ -94,7 +96,7 @@
   if(e.target.closest("#menuBtn")){e.preventDefault();e.stopPropagation();window.twendeShowRoleMenu();return;}
   if(e.target.closest("#twendeRoleMenuClose")||e.target===overlay){hide();return;}
   if(e.target.closest("#twendeRolePassenger")){hide();window.twendeShowPassengerHub?.("profile");return;}
-  if(e.target.closest("#twendeRoleSignOut")){hide();$("#signOutButton")?.click();}
+  if(e.target.closest("#twendeRoleSignOut")){hide();const out=$("#signOutButton");if(out){out.click();}else if(window.db?.auth){window.db.auth.signOut().then(()=>window.location.reload()).catch(err=>console.error("TWENDE sign out failed:",err));}}
  },true);
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.classList.contains("hidden"))hide();});
  refresh();
