@@ -187,3 +187,27 @@ body.twende-passenger-authenticated .twende-place-shortcut>span{color:#9a7900}
  .twende-home-district strong{font-size:13px}
  .twende-ceo-support-actions{grid-template-columns:1fr 1fr}
 }
+
+
+/* Critical visibility fix: signed-in passenger sessions also carry operator-mode.
+   Restore the passenger section for passenger-mode accounts so the dashboard
+   inserted inside #ride-services remains visible. Partner portals stay hidden. */
+body.operator-mode.passenger-mode #ride-services{
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+body.operator-mode.passenger-mode #ride-services.hidden{display:none!important}
+body.operator-mode.passenger-mode #ride-services>.twende-passenger-welcome{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+body.operator-mode.passenger-mode #ride-services>.twende-passenger-welcome>*{
+ visibility:visible;
+}
+body.operator-mode.passenger-mode #ride-services>.section-heading,
+body.operator-mode.passenger-mode #ride-services>.service-grid,
+body.operator-mode.passenger-mode #ride-services>#passengerRides{
+ display:none!important;
+}
