@@ -115,3 +115,7 @@ body.passenger-mode .twende-book-primary[aria-expanded="true"]{
 
 /* Keep support below the booking controls in the passenger home stack. */
 .twende-support-strip{order:5}
+
+/* Make the passenger account action obvious and keep it tappable on narrow phones. */
+.twende-passenger-logout{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:132px;min-height:44px}
+.twende-role-sheet #twendeRoleSignOut{position:sticky;top:0;z-index:3;margin:8px 0 14px;background:#ffcc00;color:#171717;border:1px solid #d8b300;font-weight:900}
