@@ -24,6 +24,8 @@
 .twende-picker-footer{position:sticky;bottom:-18px;background:#fff;padding:10px 0 0;display:grid;gap:10px}
 .twende-picker-footer .estimate{margin:0}.twende-picker-footer #gpsFareEstimate{margin:0;font-size:13px}
 @media(max-width:480px){.twende-picker-form{padding:22px 16px 14px}.twende-picker-form .fleet-vehicle-card{grid-template-columns:90px minmax(0,1fr);gap:9px;padding:9px}.twende-picker-form .fleet-vehicle-card .twende-fleet-photo{width:90px;height:90px}}
+/* Taxi-only passenger experience: hide the legacy motorcycle-rental marketplace. */
+#motorcycles,#motorcycle-marketplace,#how{display:none!important}
 </style></head>
 <body class="passenger-mode">
 <script>/* Activate the dedicated partner shell before any external script or passenger UI can run. */(function(){var q=new URLSearchParams(window.location.search);if(q.get("portal")==="partner"||q.get("portal")==="driver"){document.body.classList.add("partner-entry-mode");document.documentElement.classList.add("twende-partner-app");}})();</script>
