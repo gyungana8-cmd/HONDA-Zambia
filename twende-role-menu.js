@@ -19,9 +19,12 @@
   const driverApp=entryPortal==="driver"||entryPortal==="partner", adminApp=entryPortal==="admin";
   $("#twendeRoleMenuIntro").textContent=adminApp?"Administrator control centre access.":driverApp?"Choose your approved driver or vehicle-owner workspace.":snap.guest?"Passenger access is ready. Partner portals require an approved account.":"Choose an authorised TWENDE portal.";
   if(snap.guest){
-   add("Passenger login","Sign in or create a passenger account","passenger","♙");
-   add("Rider / Driver login","Sign in and access Go Online","driver","🚗");
-   add("Vehicle owner login","Sign in to manage an approved fleet","owner","🔑");
+   add("Create passenger account","Register with your name, phone number and password","passenger-register","♙");
+   add("Passenger login","Already have a passenger account? Sign in","passenger","↪");
+   add("Apply as Rider / Driver","Create a driver account for approval","driver-register","🚗");
+   add("Rider / Driver login","Sign in to access Go Online","driver","↪");
+   add("Apply as Vehicle Owner","Register your vehicle-owner account","owner-register","🔑");
+   add("Vehicle owner login","Sign in to manage an approved fleet","owner","↪");
    if(!driverApp&&!adminApp)add("Administrator login","Restricted to authorised administrators","admin","🛡️");
    $("#twendeRoleSignOut")?.classList.toggle("hidden",!snap.signedIn);
    const logout=$("#twendeRoleSignOut");if(logout)logout.textContent="Log out";
@@ -42,14 +45,25 @@
   const snap=window.twendeRoleSnapshot||{};
   const allowed=portal==="admin"?snap.admin===true:portal==="driver"?(snap.role==="driver"||snap.hasDriverRegistration):portal==="owner"?(snap.role==="owner"||snap.hasOwnerAccess):false;
   hide();
-  if(portal==="passenger"){
+  if(portal==="passenger"||portal==="passenger-register"||portal==="driver-register"||portal==="owner-register"){
    window.twendeRequestedPortal=null;
-   const dlg=$("#authDialog"),login=$("#loginForm");
+   const dlg=$("#authDialog"),login=$("#loginForm"),register=$("#registerForm"),passengerForm=$("#passengerPhoneForm");
    if(!dlg||!login)return;
-   login.classList.remove("hidden");$("#registerForm")?.classList.add("hidden");
+   login.classList.add("hidden");
    $("#passwordRecoveryForm")?.classList.add("hidden");$("#passwordUpdateForm")?.classList.add("hidden");
-   $("#passengerPhoneForm")?.classList.add("hidden");$("#passengerNameForm")?.classList.add("hidden");
-   $("#twendePassengerTab")?.click();
+   $("#passengerNameForm")?.classList.add("hidden");
+   if(portal==="passenger-register"){
+    register?.classList.add("hidden");passengerForm?.classList.remove("hidden");
+   }else if(portal==="driver-register"||portal==="owner-register"){
+    passengerForm?.classList.add("hidden");register?.classList.remove("hidden");
+    const roleField=$("#registerRole");
+    if(roleField)roleField.value=portal==="owner-register"?"owner":"driver";
+    const heading=register?.querySelector("h2");
+    if(heading)heading.textContent=portal==="owner-register"?"Create a Vehicle Owner Account":"Apply as a TWENDE Rider / Driver";
+   }else{
+    register?.classList.add("hidden");passengerForm?.classList.add("hidden");login.classList.remove("hidden");
+    $("#twendePassengerTab")?.click();
+   }
    requestAnimationFrame(()=>{try{if(!dlg.open)dlg.showModal();}catch(err){dlg.setAttribute("open","");dlg.style.display="block";}});
    return;
   }
