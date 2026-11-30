@@ -1034,3 +1034,6 @@ body.passenger-mode .twende-passenger-hero-vehicles{z-index:2!important;}
 .twende-footer-logo-mark{width:64px;height:64px}
 .twende-app-header .account-status{font-weight:800}
 @media(max-width:560px){.topbar{gap:10px;padding-inline:12px}.twende-app-brand{min-width:42px}.twende-logo-mark{width:44px;height:44px}.twende-app-header #authButton{font-size:11px;padding:9px 10px}}
+
+/* Retire the former motorcycle-hire marketplace; TWENDE is taxi-only. */
+#motorcycles,#motorcycle-marketplace,#how{display:none!important}
