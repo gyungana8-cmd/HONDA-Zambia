@@ -81,7 +81,21 @@
 <section class="section" id="motorcycle-marketplace"><div class="section-heading"><div><span class="eyebrow">AVAILABLE FOR HIRE</span><h2>Explore motorcycles</h2></div><span class="muted" id="resultCount">Loading live listings…</span></div><div class="bike-grid" id="bikeGrid"><p class="muted">Connecting to TWENDE…</p></div></section>
 <section class="owner-banner" id="how"><div><span class="eyebrow">FOR MOTORCYCLE OWNERS</span><h2>Turn your motorcycle into an income opportunity.</h2><p>Register as an owner, list your motorcycle and manage incoming hire requests.</p><button class="btn btn-light" id="ownerCta">Become an owner partner</button></div><div class="owner-stat"><strong>01</strong><span>Create an account</span><strong>02</strong><span>Publish a listing</span><strong>03</strong><span>Manage hire requests</span></div></section>
 <section class="section hidden" id="adminPanel"><div class="section-heading"><div><span class="eyebrow">TWENDE CONTROL CENTRE</span><h2>Administrator dashboard</h2><p class="muted">Approve partner registrations, manage access and monitor TWENDE operations. Taxi bookings are managed in the Driver portal.</p></div><button class="btn btn-outline" id="refreshAdmin">Refresh</button></div><div id="adminContent" class="dashboard-content"><p class="muted">Checking administrator access…</p></div></section>
-<section class="section dashboard" id="dashboard"><div class="section-heading"><div><span class="eyebrow">YOUR SPACE</span><h2 id="dashTitle">Your dashboard</h2></div><button class="btn btn-outline" id="switchRole">Switch to owner</button></div><p id="dashboardIntro" class="muted">Sign in to view your bookings and listings.</p><div id="dashboardContent" class="dashboard-content"></div></section>
+<section class="section dashboard" id="dashboard"><div class="section-heading"><div><span class="eyebrow">YOUR SPACE</span><h2 id="dashTitle">Your dashboard</h2></div><button class="btn btn-outline" id="switchRole">Switch to owner</button></div><p id="dashboardIntro" class="muted">Sign in to view your bookings and listings.</p>
+<section id="twendePhoneLinkPanel" class="dash-card hidden" style="margin:12px 0;padding:16px;border:1px solid #e4d28a;border-radius:16px;background:#fffdf3">
+ <h3 style="margin-top:0">Secure phone-number login</h3>
+ <p class="muted">Link and verify your mobile number on this same TWENDE account. We will send a one-time SMS code; your existing approvals and records stay on this account.</p>
+ <form id="twendePhoneLinkForm">
+  <label>Mobile number<input id="twendePhoneLinkNumber" type="tel" autocomplete="tel" value="+260978370448" required></label>
+  <button class="btn btn-red full" type="submit">Send verification code</button>
+ </form>
+ <form id="twendePhoneVerifyForm" class="hidden" style="margin-top:12px">
+  <label>SMS verification code<input id="twendePhoneVerifyCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+  <button class="btn btn-red full" type="submit">Verify number and finish</button>
+ </form>
+ <p id="twendePhoneLinkStatus" class="muted" role="status" aria-live="polite"></p>
+</section>
+<div id="dashboardContent" class="dashboard-content"></div></section>
 </main>
 <nav class="twende-bottom-nav" aria-label="Passenger navigation">
 <button type="button" id="twendeTabHome" class="active"><span>⌂</span><b>Home</b></button>
