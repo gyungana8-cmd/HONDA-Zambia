@@ -115,7 +115,7 @@
 <dialog id="driverDialog"><form id="driverForm" class="dialog-form"><button class="close" type="button" data-close="driverDialog">×</button><span class="eyebrow">DRIVER PARTNER</span><h2>Register as a TWENDE driver</h2><p class="muted">You can register as a driver even if you do not own a vehicle. TWENDE reviews driver approval separately from vehicle approval.</p><label>Full name<input id="driverName" required></label><label>Phone number<input id="driverPhone" type="tel" placeholder="+260…" required></label><label class="check-row"><input id="driverHasVehicle" type="checkbox"> I own or have access to a vehicle I want to register now</label><section id="driverVehicleDetails" hidden><h3 id="driverVehicleDetailsTitle">Optional vehicle registration</h3><p class="muted" id="driverVehicleDetailsIntro">You can skip this and be assigned to an approved vehicle by an owner later.</p><label>Taxi type<select id="driverVehicleType" disabled><option value="" selected>Choose taxi type</option><option value="motorcycle">Motorcycle taxi</option><option value="car">Car taxi</option></select></label><label id="driverMakeLabel">Vehicle make<input id="driverVehicleMake" placeholder="e.g. Toyota, Honda, Yamaha" disabled></label><label id="driverModelLabel">Vehicle model<input id="driverVehicleModel" placeholder="e.g. Corolla, GTR 1400" disabled></label><label id="driverPlateLabel">Vehicle registration number<input id="driverPlate" disabled></label><label>Operating area<input id="driverArea" placeholder="e.g. Mufumbwe" disabled></label></section><button class="btn btn-red full" type="submit">Submit driver application</button></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>(function(){var started=Date.now();function hideTwendeSplash(){var splash=document.getElementById("twendeSplash");if(!splash)return;var delay=Math.max(0,1250-(Date.now()-started));setTimeout(function(){splash.classList.add("is-hidden");},delay);}if(document.readyState==="complete")hideTwendeSplash();else window.addEventListener("load",hideTwendeSplash,{once:true});setTimeout(hideTwendeSplash,5500);})();</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261130-login-required-fields-fix1"></script><script src="twende-role-menu.js?v=20261130-logout-fix1"></script><script src="twende-admin-control-centre.js?v=20261129-password-reset1"></script><script src="twende-homepage-media.js?v=20261122-hero-background-only1"></script><script src="twende-finance.js?v=20261129-ledger-field-fix1"></script><script src="twende-partner-portal.js?v=20261121-owner-application1"></script><script src="twende-owner-fleet.js?v=20261121-owner-driver-display2"></script><script src="twende-owner-driver-agreements.js?v=20261121-agreements1"></script><script src="twende-driver-wallet.js?v=20261121-wallet1"></script><script src="gps-fares.js?v=20261129-surge-pricing1"></script><script src="data/twende-mufumbwe-destinations.js?v=20261129-android-bundle1"></script><script src="data/twende-mufumbwe-location-names.js?v=20261129-mufumbwe-picker1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261130-login-required-fields-fix1"></script><script src="twende-admin-control-centre.js?v=20261129-password-reset1"></script><script src="twende-homepage-media.js?v=20261122-hero-background-only1"></script><script src="twende-finance.js?v=20261129-ledger-field-fix1"></script><script src="twende-partner-portal.js?v=20261121-owner-application1"></script><script src="twende-owner-fleet.js?v=20261121-owner-driver-display2"></script><script src="twende-owner-driver-agreements.js?v=20261121-agreements1"></script><script src="twende-driver-wallet.js?v=20261121-wallet1"></script><script src="gps-fares.js?v=20261129-surge-pricing1"></script><script src="data/twende-mufumbwe-destinations.js?v=20261129-android-bundle1"></script><script src="data/twende-mufumbwe-location-names.js?v=20261129-mufumbwe-picker1"></script>
 <script src="passenger-map.js?v=20261129-direct-taxi-choice2"></script><script src="twende-account-ui.js?v=20261130-profile-signin1"></script><script src="twende-mobile-shell.js?v=20261119-farefix1"></script><script src="twende-passenger-welcome.js?v=20261129-local-shortcuts-clickfix2"></script><script>
 /* Dedicated partner welcome actions: never route partner users into passenger registration. */
 (()=> {
@@ -149,8 +149,39 @@
 })();
 </script>
 <script>
-/* Kahonda-style passenger/rider choice on the TWENDE welcome sign-in screen. */
-(()=>{const passenger=document.getElementById("twendePassengerTab"),rider=document.getElementById("twendeRiderTab"),p=document.getElementById("twendePassengerAccess"),r=document.getElementById("twendeRiderAccess");if(!passenger||!rider)return;const select=which=>{const isPassenger=which==="passenger";window.twendeRequestedPortal=isPassenger?null:"driver";passenger.classList.toggle("is-active",isPassenger);rider.classList.toggle("is-active",!isPassenger);p.classList.toggle("hidden",!isPassenger);r.classList.toggle("hidden",isPassenger);document.getElementById("passengerLoginPhone").required=isPassenger;document.getElementById("passengerLoginPassword").required=isPassenger;document.getElementById("loginPhone").required=!isPassenger;document.getElementById("loginPassword").required=!isPassenger;};passenger.addEventListener("click",()=>select("passenger"));rider.addEventListener("click",()=>select("rider"));document.getElementById("twendePassengerContinue")?.addEventListener("click",()=>{document.getElementById("loginForm").classList.add("hidden");document.getElementById("passengerPhoneForm").classList.remove("hidden");document.getElementById("authDialog").showModal();});document.getElementById("showRegister")?.addEventListener("click",()=>{document.getElementById("loginForm").classList.add("hidden");document.getElementById("registerForm").classList.remove("hidden");document.getElementById("registerForm").querySelector("h2").textContent="Apply to join TWENDE";});})();
+/* Kahonda-style passenger/rider choice with direct in-app portal switching. */
+(()=>{
+ const passenger=document.getElementById("twendePassengerTab"),rider=document.getElementById("twendeRiderTab");
+ const p=document.getElementById("twendePassengerAccess"),r=document.getElementById("twendeRiderAccess");
+ if(!passenger||!rider||!p||!r)return;
+ const select=which=>{
+  const isPassenger=which==="passenger";
+  window.twendeRequestedPortal=isPassenger?null:"driver";
+  passenger.classList.toggle("is-active",isPassenger);
+  rider.classList.toggle("is-active",!isPassenger);
+  p.classList.toggle("hidden",!isPassenger);
+  r.classList.toggle("hidden",isPassenger);
+  document.getElementById("loginPhone").required=!isPassenger;
+  document.getElementById("loginPassword").required=!isPassenger;
+  const user=window.currentTwendeUser;
+  if(user&&!user.is_anonymous){
+   if(isPassenger)void window.twendeSetPassengerMode?.();
+   else if(window.twendeRoleSnapshot?.hasDriverRegistration)void window.twendeSetActivePortal?.("driver");
+  }
+ };
+ passenger.addEventListener("click",()=>select("passenger"));
+ rider.addEventListener("click",()=>select("rider"));
+ document.getElementById("twendePassengerContinue")?.addEventListener("click",()=>{
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("passengerPhoneForm").classList.remove("hidden");
+  document.getElementById("authDialog").showModal();
+ });
+ document.getElementById("showRegister")?.addEventListener("click",()=>{
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.remove("hidden");
+  document.getElementById("registerForm").querySelector("h2").textContent="Apply to join TWENDE";
+ });
+})();
 </script>
 <script>
 /* Final sign-in guard: preserve the portal selected before authentication. */
