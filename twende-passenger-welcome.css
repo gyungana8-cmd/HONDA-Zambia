@@ -112,3 +112,6 @@ body.passenger-mode .twende-book-primary[aria-expanded="true"]{
 .twende-passenger-stats{order:3}
 .twende-book-primary{order:4}
 @media(max-width:390px){.twende-welcome-card{align-items:flex-start}.twende-welcome-avatar{width:48px;height:48px;flex-basis:48px}.twende-passenger-logout{margin-left:auto}}
+
+/* Keep support below the booking controls in the passenger home stack. */
+.twende-support-strip{order:5}
