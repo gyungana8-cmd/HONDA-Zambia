@@ -358,7 +358,6 @@
         if($("#twendePickupSearch"))$("#twendePickupSearch").value=label;
         showPickup();setStatus("Pickup pin saved. Now set your drop-off location.");syncProceedState();
         refreshDrivers().catch(error=>console.warn("TWENDE nearby drivers:",error));
-    refreshRegisteredFleet().catch(error=>console.warn("TWENDE registered fleet:",error));
       }
       activePinMode=null;map.setView([point.lat,point.lng],16);
     });
