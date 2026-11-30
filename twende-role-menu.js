@@ -26,16 +26,16 @@
    add("Apply as Vehicle Owner","Register your vehicle-owner account","owner-register","🔑");
    add("Vehicle owner login","Sign in to manage an approved fleet","owner","↪");
    if(!driverApp&&!adminApp)add("Administrator login","Restricted to authorised administrators","admin","🛡️");
-   $("#twendeRoleSignOut")?.classList.toggle("hidden",!snap.signedIn);
-   const logout=$("#twendeRoleSignOut");if(logout)logout.textContent="Log out";
+   const logout=$("#twendeRoleSignOut");
+   if(logout){logout.classList.toggle("hidden",!(snap.signedIn&&!snap.guest));logout.textContent="Log out";overlay.querySelector(".twende-role-sheet")?.insertBefore(logout,options);}
   }else{
    if(!driverApp&&snap.admin)add("Administrator portal","Manage the TWENDE system","admin","🛡️");
    if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Rider / Driver portal","View requests and Go Online","driver","🚗");
    if(!adminApp&&(snap.role==="owner"||snap.hasOwnerAccess))add("Vehicle owner portal","Manage fleet, drivers and income","owner","🔑");
    add("Passenger home","Return to passenger booking","passenger","♙");
    if(!options.children.length){const p=document.createElement("p");p.className="muted";p.textContent="No approved driver or vehicle-owner access is linked to this account yet.";options.append(p);}
-   $("#twendeRoleSignOut")?.classList.remove("hidden");
-   const logout=$("#twendeRoleSignOut");if(logout)logout.textContent="Log out";
+   const logout=$("#twendeRoleSignOut");
+   if(logout){logout.classList.remove("hidden");logout.textContent="Log out";overlay.querySelector(".twende-role-sheet")?.insertBefore(logout,options);}
   }
   $("#twendeRolePassenger")?.classList.toggle("hidden",driverApp||adminApp);
 
