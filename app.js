@@ -93,6 +93,7 @@ function updateUI() {
   $("#adminPanel")?.classList.toggle("hidden",!isAdmin);
   $("#dashboard")?.classList.toggle("hidden",!isOwner);
   window.twendeRoleSnapshot={role,activePortal:guest?null:activePortal,admin:verifiedAdmin,adminRole:currentAdminRole||null,hasDriverRegistration,hasOwnerAccess,guest:!currentUser||isGuestRider(),signedIn:!!currentUser};
+  window.dispatchEvent(new CustomEvent("twende:portal-updated",{detail:window.twendeRoleSnapshot}));
   window.twendeSetActivePortal=async portal=>{
     if(portal==="driver"&&!hasDriverRegistration)return;
     if(portal==="owner"&&!hasOwnerAccess)return;
