@@ -18,7 +18,14 @@
   const entryPortal=new URLSearchParams(window.location.search).get("portal");
   const driverApp=entryPortal==="driver"||entryPortal==="partner", adminApp=entryPortal==="admin";
   $("#twendeRoleMenuIntro").textContent=adminApp?"Administrator control centre access.":driverApp?"Choose your approved driver or vehicle-owner workspace.":snap.guest?"Passenger access is ready. Partner portals require an approved account.":"Choose an authorised TWENDE portal.";
-  if(snap.guest){
+  if(snap.guest&&adminApp){
+   const logout=$("#twendeRoleSignOut");
+   if(logout)logout.classList.add("hidden");
+   options.innerHTML=`
+    <div class="twende-entry-brand"><img src="twende-logo.svg" alt="TWENDE"><div><strong>TWENDE</strong><small>ADMINISTRATION</small></div></div>
+    <section class="twende-entry-hero"><h2>Administrator <em>Control Centre</em></h2><p>Authorised administrators only. Sign in with your registered administrator email and password.</p></section>
+    <button type="button" class="twende-entry-primary" data-entry-action="admin">Administrator sign in</button>`;
+  }else if(snap.guest){
    const logout=$("#twendeRoleSignOut");
    if(logout)logout.classList.add("hidden");
    const passengerSelected=overlay.dataset.entryRole!=="driver";
