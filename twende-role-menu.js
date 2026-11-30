@@ -45,6 +45,13 @@
   const snap=window.twendeRoleSnapshot||{};
   const allowed=portal==="admin"?snap.admin===true:portal==="driver"?(snap.role==="driver"||snap.hasDriverRegistration):portal==="owner"?(snap.role==="owner"||snap.hasOwnerAccess):false;
   hide();
+  if(portal==="passenger"&&snap.signedIn&&!snap.guest){
+   window.twendeRequestedPortal=null;
+   Promise.resolve(window.twendeSetActivePortal?.("passenger")).then(()=>{
+    document.querySelector("#ride-services")?.scrollIntoView({behavior:"smooth",block:"start"});
+   });
+   return;
+  }
   if(portal==="passenger"||portal==="passenger-register"||portal==="driver-register"||portal==="owner-register"){
    window.twendeRequestedPortal=null;
    const dlg=$("#authDialog"),login=$("#loginForm"),register=$("#registerForm"),passengerForm=$("#passengerPhoneForm");
