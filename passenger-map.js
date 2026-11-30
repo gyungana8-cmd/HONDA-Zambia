@@ -320,6 +320,57 @@
   function pin(color,emoji){
     return window.L.divIcon({className:"",html:'<div style="width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:'+color+';border:2px solid white;box-shadow:0 2px 7px #0005;display:grid;place-items:center"><span style="transform:rotate(45deg);font-size:16px">'+emoji+'</span></div>',iconSize:[32,32],iconAnchor:[16,30]});
   }
+  // Official Zambia NSDI district polygon (Surveyor General / GRZ partners).
+  // Fail closed if the authoritative boundary cannot be loaded: no GPS, typed
+  // place or map pin outside the polygon may be used for a TWENDE booking.
+  let mufumbweBoundaryPromise=null,mufumbweBoundaryGeometry=null;
+  async function ensureMufumbweBoundary(){
+    if(mufumbweBoundaryGeometry)return mufumbweBoundaryGeometry;
+    if(!mufumbweBoundaryPromise){
+      const endpoint="https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/Zambia_Administrative_Boundaries_Districts_2020/FeatureServer/0/query";
+      const params=new URLSearchParams({where:"DISTRICT='Mufumbwe'",outFields:"DISTRICT,PROVINCE",returnGeometry:"true",outSR:"4326",f:"geojson"});
+      mufumbweBoundaryPromise=fetch(endpoint+"?"+params.toString(),{headers:{Accept:"application/geo+json,application/json"},cache:"force-cache"})
+        .then(r=>{if(!r.ok)throw new Error("Official Mufumbwe district boundary service is unavailable.");return r.json();})
+        .then(data=>{
+          const feature=(data.features||[]).find(f=>String(f.properties?.DISTRICT||"").toLowerCase()==="mufumbwe"&&f.geometry?.coordinates);
+          if(!feature)throw new Error("The official Mufumbwe district boundary could not be verified.");
+          mufumbweBoundaryGeometry=feature.geometry;
+          return mufumbweBoundaryGeometry;
+        }).catch(error=>{mufumbweBoundaryPromise=null;throw error;});
+    }
+    return mufumbweBoundaryPromise;
+  }
+  function pointInRing(point,ring){
+    let inside=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const [xi,yi]=ring[i],[xj,yj]=ring[j];
+      const crosses=((yi>point.lat)!==(yj>point.lat))&&
+        (point.lng<(xj-xi)*(point.lat-yi)/((yj-yi)||Number.EPSILON)+xi);
+      if(crosses)inside=!inside;
+    }
+    return inside;
+  }
+  function pointInPolygon(point,polygon){
+    if(!polygon?.length||!pointInRing([point.lng,point.lat],polygon[0]))return false;
+    for(let i=1;i<polygon.length;i++)if(pointInRing([point.lng,point.lat],polygon[i]))return false;
+    return true;
+  }
+  function geometryContainsPoint(point,geometry){
+    if(!geometry||!point||!Number.isFinite(Number(point.lat))||!Number.isFinite(Number(point.lng)))return false;
+    if(geometry.type==="Polygon")return pointInPolygon(point,geometry.coordinates);
+    if(geometry.type==="MultiPolygon")return geometry.coordinates.some(poly=>pointInPolygon(point,poly));
+    return false;
+  }
+  window.twendeIsMufumbwePoint=async point=>{
+    const geometry=await ensureMufumbweBoundary();
+    return geometryContainsPoint(point,geometry);
+  };
+  async function requireMufumbwePoint(point,label){
+    if(!await window.twendeIsMufumbwePoint(point)){
+      throw new Error((label||"This location")+" is outside Mufumbwe District. TWENDE only accepts pickup and drop-off points inside Mufumbwe District.");
+    }
+    return true;
+  }
   async function ensureMap(){
     await loadLeaflet();
     if(map)return;
@@ -328,6 +379,8 @@
     // A map tap can fine-tune the pickup after GPS has located the passenger.
     map.on("click",async event=>{
       const point={lat:event.latlng.lat,lng:event.latlng.lng};
+      try{await requireMufumbwePoint(point,activePinMode==="destination"?"Drop-off pin":"Pickup pin");}
+      catch(error){setStatus(error.message);return;}
       const label=await reverse(point.lat,point.lng);
       if(activePinMode==="destination"){
         destinationPoint={...point,label};window.twendeDestinationCoords=destinationPoint;
@@ -430,7 +483,9 @@
   async function locate(){
     setStatus("Requesting your phone's GPS location…");
     const pos=await getDevicePosition();
-    userPoint={lat:pos.coords.latitude,lng:pos.coords.longitude,label:"Current GPS location ("+pos.coords.latitude.toFixed(5)+", "+pos.coords.longitude.toFixed(5)+")"};
+    const gpsPoint={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    await requireMufumbwePoint(gpsPoint,"Your phone GPS location");
+    userPoint={...gpsPoint,label:"Current GPS location ("+pos.coords.latitude.toFixed(5)+", "+pos.coords.longitude.toFixed(5)+")"};
     window.twendePickupCoords=userPoint;
     $("#ridePickup").value=userPoint.label;
     syncProceedState();
@@ -469,129 +524,28 @@
     return userPoint;
   }
   async function searchPlaces(q){
-    const query=q.trim();
-    if(query.length<3)return [];
-    const normalizedInput=query.toLowerCase();
-    // Known Mufumbwe destinations take priority over broad geocoder hits.
-    // This keeps the district hospital selectable even if Photon returns a
-    // generic "hospital" or a less relevant place first.
-    const localQuery=query.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-    const isNearMufumbwe=!userPoint || (Math.abs(userPoint.lat+13.14)<0.35 && Math.abs(userPoint.lng-25.02)<0.45);
-    if(/^mufumbwe(?: district)?(?:,.*)?$/i.test(query)){
-      return [{lat:-13.13683,lng:25.00296,label:"Mufumbwe Town Centre, Mufumbwe, North-Western Province, Zambia"}];
-    }
-    if((localQuery.includes("mufumbwe") && (localQuery.includes("hospital") || localQuery.includes("district"))) ||
-       (isNearMufumbwe && (localQuery==="hospital" || localQuery==="district hospital" || localQuery==="mufumbwe hospital"))){
-      return [{lat:-13.144667,lng:25.034417,label:"Mufumbwe District Hospital, Mufumbwe, North-Western Province, Zambia"}];
-    }
-    const directoryMatches=await searchMufumbweDirectory(query);
-    if(directoryMatches.length)return directoryMatches;
-    const normalized=normalizedInput.replace(/\s+/g," ");
-    if(cache.has(normalized))return cache.get(normalized);
-    const center=userPoint||{lat:fallbackCenter[0],lng:fallbackCenter[1]};
-    const found=[],seen=new Set();
-    const add=(lat,lng,label)=>{
-      lat=Number(lat);lng=Number(lng);
-      if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -18.5||lat > -8||lng < 21||lng > 34)return;
-      const key=lat.toFixed(4)+","+lng.toFixed(4);
-      if(seen.has(key))return;
-      seen.add(key);found.push({lat,lng,label});
-    };
-    // Search globally across Zambia: never force results to Mufumbwe.
-    
-    // Photon provides towns, streets, landmarks, businesses and many public places.
-    try{
-      const url="https://photon.komoot.io/api/?q="+encodeURIComponent(query+", Zambia")+"&lat="+center.lat+"&lon="+center.lng+"&limit=15&lang=en";
-      const r=await fetch(url);if(r.ok){
-        const j=await r.json();
-        for(const f of (j.features||[])){
-          const p=f.properties||{};
-          const label=[p.name,p.street,p.city,p.district,p.county,p.state,"Zambia"].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(", ");
-          add(f.geometry?.coordinates?.[1],f.geometry?.coordinates?.[0],label||query);
-        }
-      }
-    }catch(e){console.warn("Photon search:",e);}
-    // Search named OpenStreetMap features across Mufumbwe and North-Western Province.
-    // Coverage depends on what local contributors have mapped.
-    try{
-      const qLower=query.toLowerCase();
-      const categoryWords=/\b(schools?|primary|secondary|colleges?|universities|academies|hospitals?|clinics?|health|medical|dispensaries|pharmacies|markets?|trading|shops?|roads?|streets?|avenues?|highways?|compounds?|townships?|residential|neighbourhoods?|neighborhoods?)\b/gi;
-      const term=query.replace(categoryWords," ").replace(/[^a-zA-Z0-9 ]/g," ").replace(/\s+/g," ").trim().slice(0,70);
-      const nameFilter=term.length>=3&&!/mufumbwe|north western|zambia/i.test(term)?'["name"~"'+term+'",i]':"";
-      const bbox="(-14.8,21.5,-8.0,26.8)"; // south,west,north,east
-      const namedDistrict=/\b(solwezi|mufumbwe|kasempa|kabompo|manyinga|mwinilunga|zambezi|chavuma|ikelenge|kalumbila)\b/i.test(query);
-      const userInNorthWest=userPoint&&userPoint.lat<=-8&&userPoint.lat>=-14.8&&userPoint.lng>=21.5&&userPoint.lng<=26.8;
-      const localCenter=/mufumbwe/i.test(query)?{lat:-13.13683,lng:25.00296}:userPoint;
-      const searchArea=!namedDistrict&&userInNorthWest?"(around:60000,"+localCenter.lat+","+localCenter.lng+")":bbox;
-      const selectors=[];
-      if(/school|primary|secondary|college|university|academy/.test(qLower)) selectors.push('nwr["amenity"~"school|college|university|kindergarten",i]'+nameFilter+searchArea+';');
-      if(/hospital|clinic|health|medical|dispensary|pharmacy/.test(qLower)) selectors.push('nwr["amenity"~"hospital|clinic|doctors|health_post|pharmacy",i]'+nameFilter+searchArea+';');
-      if(/market|trading|shop/.test(qLower)){selectors.push('nwr["amenity"="marketplace"]'+nameFilter+searchArea+';');selectors.push('nwr["shop"="market"]'+nameFilter+searchArea+';');}
-      if(/road|street|avenue|highway/.test(qLower)) selectors.push('way["highway"]'+nameFilter+searchArea+';');
-      if(/compound|township|residential|neighbourhood|neighborhood/.test(qLower)){selectors.push('nwr["place"~"suburb|neighbourhood|quarter|residential",i]'+nameFilter+searchArea+';');selectors.push('nwr["landuse"="residential"]'+nameFilter+searchArea+';');}
-      if(!selectors.length) selectors.push('nwr["name"~"'+term+'",i]'+bbox+';');
-      const overpassQuery='[out:json][timeout:18];('+selectors.join('')+');out center 50;';
-      const body=new URLSearchParams({data:overpassQuery});
-      const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body});
-      if(response.ok){
-        const data=await response.json();
-        for(const element of (data.elements||[])){
-          const tags=element.tags||{};
-          const lat=element.lat??element.center?.lat,lng=element.lon??element.center?.lon;
-          const name=tags.name||tags["name:en"]||query;
-          const category=tags.amenity||tags.shop||tags.highway||tags.place||tags.landuse||"landmark";
-          const label=[name,category,tags["addr:suburb"]||tags["addr:district"]||"","North-Western Province","Zambia"].filter(Boolean).join(", ");
-          add(lat,lng,label);
-        }
-      }
-    }catch(e){console.warn("North-Western OpenStreetMap place search:",e);}
-    if(found.length){const result=found.slice(0,15);cache.set(normalized,result);return result;}
-    // Zambia GRID3/NSDI operational school point register. This is a
-    // province-wide school dataset compiled from ZamStats and Ministry of
-    // General Education sources; query North-Western Province by school name.
-    try{
-      const term=query.replace(/'/g,"''").toUpperCase();
-      const where="Province = 'North-Western' AND (UPPER(Name) LIKE '%"+term+"%' OR UPPER(Orig_Name) LIKE '%"+term+"%')";
-      const params=new URLSearchParams({where,outFields:"Name,Orig_Name,Type,SubType,Province,District,LAT,LONG",returnGeometry:"false",resultRecordCount:"100",f:"json"});
-      const url="https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/GRID3_ZMB_School_v01beta/FeatureServer/0/query?"+params.toString();
-      const r=await fetch(url);if(r.ok){
-        const j=await r.json();
-        for(const feature of (j.features||[])){
-          const a=feature.attributes||{};
-          const name=a.Name||a.Orig_Name||query;
-          add(a.LAT,a.LONG,[name,a.District,a.Province,"Zambia"].filter(Boolean).join(", "));
-        }
-      }
-    }catch(e){console.warn("North-Western school register search:",e);}
-    // Explicitly support the Mufumbwe school names supplied for TWENDE.
-    // The official school register and geocoder provide the coordinates;
-    // these aliases improve matching when names differ slightly.
-    const mufumbweSchools=[
-      "Shukwe West","Shukwe East","Katumba Primary","Chizela Primary","Mufumbwe Secondary",
-      "Kakikasa Primary","Kalende Secondary","Kalende Bible College","Mufumbwe Boarding",
-      "Kafwebu","Kakilufya Primary","Kyamwina Primary","Kabambo Primary","Kamabuta Primary",
-      "Kamabuta Secondary","Kifuwe Primary","Kamahembe Primary","Matushi Primary",
-      "Wishimanga Secondary","Kamazovu Primary","Kashima East Primary","Kashima West Secondary",
-      "Chilemba Secondary","Lumwe Primary","Lumwe East Primary","Munyambala Primary","Kalengwa Primary"
+    const query=String(q||"").trim();
+    if(query.length<2)return [];
+    await ensureMufumbweBoundary();
+    const normalized=query.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const fixed=[
+      {lat:-13.13683,lng:25.00296,label:"Boma / Town Centre, Mufumbwe, North-Western Province, Zambia"},
+      {lat:-13.144667,lng:25.034417,label:"Mufumbwe District Hospital, Mufumbwe, North-Western Province, Zambia"}
     ];
-    const normalizedSchoolQuery=query.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-    const matchingMufumbweSchools=mufumbweSchools.filter(name=>{
-      const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      return n.includes(normalizedSchoolQuery)||normalizedSchoolQuery.includes(n);
-    });
-    // School matches are sourced from the GRID3 point register, Photon and regional OSM results.\n    // Verified official facility entry: Mufumbwe District Hospital.
-    // Keep this local record so the exact hospital remains searchable even when
-    // third-party geocoders omit or mislabel the facility.
-    const normalizedQuery=query.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-    if(normalizedQuery.includes("mufumbwe") && (normalizedQuery.includes("hospital") || normalizedQuery.includes("district"))){
-      add(-13.144667,25.034417,"Mufumbwe District Hospital, Mufumbwe, North-Western Province, Zambia");
+    const directory=await searchMufumbweDirectory(query);
+    const all=[...fixed,...directory];
+    const unique=new Map();
+    for(const place of all){
+      if(!geometryContainsPoint(place,mufumbweBoundaryGeometry))continue;
+      const name=place.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const exact=name===normalized,starts=name.startsWith(normalized)||normalized.startsWith(name);
+      const contains=name.includes(normalized)||normalized.includes(name);
+      const words=normalized.split(/\s+/).filter(Boolean);
+      const score=exact?4:starts?3:contains?2:(words.length>1&&words.every(w=>name.includes(w))?1:0);
+      if(score&&!unique.has(place.label.toLowerCase()))unique.set(place.label.toLowerCase(),{...place,_score:score});
     }
-    // Verified directory fallback for Mufumbwe District Hospital.
-    // Coordinates cross-checked against Zambia's consolidated health-facility register.
-    if (/mufumbwe.*district.*hospital|district.*hospital.*mufumbwe|mufumbwe hospital/i.test(query)) {
-      add(-13.144667,25.034417,"Mufumbwe District Hospital, Mufumbwe, North-Western Province, Zambia");
-    }
-    const result=found.slice(0,15);cache.set(normalized,result);return result;
+    return [...unique.values()].sort((a,b)=>b._score-a._score||a.label.localeCompare(b.label))
+      .slice(0,12).map(({_score,...place})=>place);
   }
   function addSearch(inputId,resultsId,onSelect){
     const input=$("#"+inputId),results=$("#"+resultsId);let timer=null,searchVersion=0;
@@ -699,6 +653,8 @@
       return;
     }
     const pickup=$("#ridePickup").value.trim(),destination=$("#rideDestination").value.trim();
+    if(!userPoint){setStatus("Select a GPS-backed Mufumbwe pickup or use GPS. Locations outside Mufumbwe are not accepted.");return;}
+    try{await requireMufumbwePoint(userPoint,"Pickup");if(destinationPoint)await requireMufumbwePoint(destinationPoint,"Drop-off");}catch(error){setStatus(error.message);return;}
     if(!pickup){setStatus("Select your pickup point from the Mufumbwe list or use GPS.");$("#twendePickupSearch").focus();return;}
     if(!userPoint){setStatus("Confirm your pickup point on the map pin, or use GPS, before proceeding.");activePinMode="pickup";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,14);return;}
     if(!destination){setStatus("Please select a drop-off location from the Mufumbwe list.");$("#twendeDestinationSearch").focus();return;}
@@ -752,52 +708,42 @@
     }
   });
   // Quick destination cards select a coordinate-backed place and reveal taxi choices.
+  // A quick-book shortcut is a GPS-backed PICKUP point. The next action
+  // is always to choose a Mufumbwe drop-off point; never infer a pickup from
+  // the phone's last/global geocoder result.
   window.twendeSelectQuickDestination=async name=>{
     window.twendeOpenBookingDialog?.();
-    setStatus("Preparing "+name+"…");
+    setStatus("Checking the approved Mufumbwe GPS directory for "+name+"…");
     try{
-      userPoint=null;window.twendePickupCoords=null;
-      $("#ridePickup").value="";delete $("#ridePickup").dataset.twendePinRequired;
-      $("#twendePickupSearch").value="";
-      $("#twendeMapDetails").hidden=true;
       const matches=await searchPlaces(name);
       const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
       const target=normalized(name);
       const place=matches.find(item=>{
         const label=normalized(item.label);
         return label.startsWith(target)||target.startsWith(label)||target.split(" ").every(word=>label.includes(word));
-      })||matches[0]||null;
-      const destinationLabel=place?.label||name+", Mufumbwe, North-Western Province, Zambia";
-      $("#rideDestination").value=destinationLabel;
-      if(place)delete $("#rideDestination").dataset.twendePinRequired;else $("#rideDestination").dataset.twendePinRequired="true";
-      $("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
-      $("#twendeDestinationSearch").value=destinationLabel;
-      syncProceedState();
-      $("#twendeDestinationResults").replaceChildren();
-      $("#twendeDestinationResults").hidden=true;
-      $("#twendeMapDetails").hidden=false;
-      if(place){
-        destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label:destinationLabel};
-        window.twendeDestinationCoords=destinationPoint;
-        showDestination();
-        if(userPoint){await ensureMap();showPickup();showDestination();map.fitBounds([[userPoint.lat,userPoint.lng],[destinationPoint.lat,destinationPoint.lng]],{padding:[34,34]});}
-        try{
-          await drawRoute();
-          setStatus("Destination selected: "+destinationLabel+". Choose a car taxi or motorcycle taxi to see your fare.");
-        }catch(routeError){
-          setStatus("Destination selected, but the road route could not be calculated. Set or adjust the drop-off pin on the map.");
-        }
-      }else{
-        destinationPoint=null;window.twendeDestinationCoords=null;
-        activePinMode="destination";
-        setStatus("Destination added: "+name+". Its exact map point still needs confirmation. Tap the map to set the drop-off pin; the fare will calculate once the route is confirmed.");
+      })||null;
+      if(!place){
+        setStatus("No verified GPS pin is available for "+name+" yet. Choose a GPS-backed Mufumbwe pickup or use a map pin inside the district.");
+        return null;
       }
-      setStatus("Destination selected: "+destinationLabel+". Now select your pickup location from the Mufumbwe list or use GPS, then tap Proceed.");
-      $("#twendePickupSearch").focus();
-      if(serviceGrid)serviceGrid.classList.add("twende-ride-choice-collapsed");
-      return destinationPoint||{label:destinationLabel,pendingPin:true};
+      await requireMufumbwePoint(place,"Selected pickup");
+      userPoint={lat:Number(place.lat),lng:Number(place.lng),label:place.label};
+      window.twendePickupCoords=userPoint;
+      destinationPoint=null;window.twendeDestinationCoords=null;
+      $("#ridePickup").value=place.label;delete $("#ridePickup").dataset.twendePinRequired;
+      $("#twendePickupSearch").value=place.label;
+      $("#rideDestination").value="";delete $("#rideDestination").dataset.twendePinRequired;
+      $("#twendeDestinationSearch").value="";
+      $("#twendeDestinationResults").replaceChildren();$("#twendeDestinationResults").hidden=true;
+      $("#twendeMapDetails").hidden=false;
+      await ensureMap();showPickup();map.setView([userPoint.lat,userPoint.lng],15);
+      setStatus("Pickup set to "+place.label+". Now select your Mufumbwe drop-off location, or set its pin inside the district.");
+      syncProceedState();
+      $("#twendeDestinationSearch").focus();
+      if(serviceGrid)serviceGrid.classList.remove("twende-ride-choice-collapsed");
+      return userPoint;
     }catch(error){
-      setStatus(error.message||"Could not prepare this destination. Please try searching for it.");
+      setStatus(error.message||"Could not prepare this Mufumbwe pickup. Please try again.");
       return null;
     }
   };
