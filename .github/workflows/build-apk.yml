@@ -398,7 +398,7 @@ jobs:
           if (!map.includes('YOUR PICKUP') || !map.includes('YOUR DROP-OFF')) throw new Error('Pickup and drop-off route labels are missing.');
           if (!map.includes('discoveryFareEstimates[service]')) throw new Error('Car and motorcycle fares are not calculated separately.');
           if (!map.includes('d.is_online!==false')) throw new Error('Passenger discovery must show online vehicles only.');
-          if (!map.includes('Choose '+type)) throw new Error('Vehicle-specific selection action is missing.');
+          if (!map.includes("Choose '+type+'")) throw new Error('Vehicle-specific selection action is missing.');
           if (map.includes('data-discovery-service')) throw new Error('Separate taxi category tabs must be removed.');
           if (map.includes('All Registered TWENDE Drivers')) throw new Error('Offline fleet directory must not appear in ride selection.');
           if (!css.includes('background:#25D366!important;color:#fff!important')) throw new Error('WhatsApp support button must use official WhatsApp green.');
