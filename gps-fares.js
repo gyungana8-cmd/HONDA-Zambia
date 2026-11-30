@@ -194,9 +194,9 @@
       throw new Error("The "+service+" fare settings contain an invalid amount. Please contact TWENDE support.");
     }
     const calculated=Math.max(minimum,base+Number(km)*rate);
-    let multiplier=1;
-    try{const {data,error}=await db.rpc("get_twende_surge_multiplier",{p_service_type:service});if(!error&&Number.isFinite(Number(data)))multiplier=Math.max(1,Math.min(1.5,Number(data)));}catch(error){console.warn("TWENDE surge lookup unavailable; using base fare:",error);}
-    return {fare:Math.round(calculated*multiplier*100)/100,multiplier};
+    // TWENDE uses fixed standard route fares only. Never query or apply surge pricing.
+    const multiplier=1;
+    return {fare:Math.round(calculated*100)/100,multiplier};
   }
   async function publishDriverLocation(coords){
     if(!coords||!window.twendeDb||locationPublishBusy)return;
@@ -311,7 +311,7 @@
          type!==($("#rideServiceType")?.value||"") ||
          startingCoordinates!==coordinateSignature()) return null;
       passengerFareEstimate={pickupLabel,destinationLabel,type,pickup,destination,km,fare,surgeMultiplier:selectedFare.multiplier};
-      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare.fare)+" • Motorcycle: "+money(motorcycleFare.fare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+(selectedFare.multiplier>1?" • Demand pricing ×"+selectedFare.multiplier.toFixed(2):" • Standard demand rate")+" (cash to driver)";
+      estimate.textContent="Estimated road distance: "+km.toFixed(1)+" km • Car: "+money(carFare.fare)+" • Motorcycle: "+money(motorcycleFare.fare)+" • Selected "+(type==="car"?"car":"motorcycle")+" fare: "+money(fare)+" • Standard fare (no surge) • cash to driver";
       estimate.classList.add("fare-ready");
       return passengerFareEstimate;
     }
