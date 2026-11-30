@@ -83,6 +83,7 @@ function updateUI() {
   $("#authButton").classList.add("hidden");
   $("#signOutButton").classList.toggle("hidden",!currentUser||guest);
   $("#dashTitle").textContent=isOwner?"Vehicle owner dashboard":isDriver?"Driver dashboard":isAdmin?"Administrator dashboard":"Your dashboard";
+  $("#twendePhoneLinkPanel")?.classList.toggle("hidden",!(currentUser&&!isGuestRider()&&(isDriver||isOwner)&&!currentUser.phone));
   $("#switchRole")?.classList.add("hidden");
   $("#menuBtn")?.classList.remove("hidden");
   $("#nav")?.classList.toggle("hidden",isPassenger);
@@ -166,6 +167,47 @@ async function loadProfile(user) {
     loadAdminDashboard()
   ]);
 }
+// Securely attach a phone number to the existing signed-in partner account.
+// Supabase sends a phone-change OTP; the Auth phone is not considered linked until verified.
+$("#twendePhoneLinkForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=e.submitter||e.currentTarget.querySelector('button[type="submit"]');
+ const status=$("#twendePhoneLinkStatus");button.disabled=true;status.textContent="";
+ try{
+  if(!currentUser||isGuestRider())throw new Error("Please sign in to your existing Driver or Vehicle Owner account first.");
+  const raw=$("#twendePhoneLinkNumber").value.trim(),digits=raw.replace(/\\D/g,"");
+  const phone=digits.startsWith("260")?"+"+digits:digits.startsWith("0")?"+260"+digits.slice(1):raw;
+  if(!/^\\+260[0-9]{9}$/.test(phone))throw new Error("Enter a valid Zambian mobile number, for example +260978370448.");
+  const {error}=await db.auth.updateUser({phone});
+  if(error)throw error;
+  $("#twendePhoneLinkForm").classList.add("hidden");
+  $("#twendePhoneVerifyForm").classList.remove("hidden");
+  status.textContent="A verification code has been requested. Check the SMS sent to "+phone+".";
+ }catch(error){status.textContent="Could not send verification code: "+(error?.message||"Please try again.");}
+ finally{button.disabled=false;}
+});
+$("#twendePhoneVerifyForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=e.submitter||e.currentTarget.querySelector('button[type="submit"]');
+ const status=$("#twendePhoneLinkStatus");button.disabled=true;
+ try{
+  if(!currentUser||isGuestRider())throw new Error("Your signed-in account is no longer available. Sign in again.");
+  const raw=$("#twendePhoneLinkNumber").value.trim(),digits=raw.replace(/\\D/g,"");
+  const phone=digits.startsWith("260")?"+"+digits:digits.startsWith("0")?"+260"+digits.slice(1):raw;
+  const token=$("#twendePhoneVerifyCode").value.trim();
+  if(!token)throw new Error("Enter the SMS verification code.");
+  const {data,error}=await db.auth.verifyOtp({phone,token,type:"phone_change"});
+  if(error)throw error;
+  if(!data?.user?.phone)throw new Error("Supabase did not confirm the phone number. Please try again.");
+  currentUser=data.user;
+  const {error:profileError}=await db.from("profiles").update({phone:data.user.phone}).eq("id",data.user.id);
+  if(profileError)console.warn("Phone verified in Auth, but profile phone sync needs attention:",profileError.message);
+  if(currentProfile)currentProfile.phone=data.user.phone;
+  $("#twendePhoneLinkPanel").classList.add("hidden");
+  toast("Phone number verified. You can now sign in with "+data.user.phone+" and your existing password.");
+ }catch(error){status.textContent="Verification failed: "+(error?.message||"Check the code and try again.");}
+ finally{button.disabled=false;}
+});
 window.twendeReceivePushToken = async function(token) {
   if (!currentUser || !token) return;
   // Use an authenticated RPC so a device token can safely move to the
