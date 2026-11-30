@@ -91,9 +91,28 @@
  });
  const bookButton=$("#twendeWelcomeBook");
  bookButton?.setAttribute("aria-expanded","false");
- bookButton?.addEventListener("click",()=>{
-  if(typeof window.twendeOpenBookingDialog==="function")window.twendeOpenBookingDialog();
-  else if(typeof toast==="function")toast("TWENDE booking is still loading. Please try again.");
+ const openBookingSafely=()=>{
+  try{
+   if(typeof window.twendeOpenBookingDialog==="function"){window.twendeOpenBookingDialog();return true;}
+   const dialog=document.querySelector("#twendeBookingDialog");
+   const panel=dialog?.querySelector(".twende-live-panel");
+   const choice=dialog?.querySelector(".twende-choice-page");
+   if(!dialog||!panel)return false;
+   if(choice)choice.hidden=true;
+   panel.hidden=false;
+   const title=dialog.querySelector("#twendeBookingTitle");if(title)title.textContent="Book a Ride";
+   const description=dialog.querySelector(".twende-booking-dialog-head p");if(description)description.textContent="Set your pickup and destination, then proceed.";
+   if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
+   return true;
+  }catch(error){console.error("TWENDE open booking failed:",error);return false;}
+ };
+ bookButton?.addEventListener("click",event=>{
+  event.preventDefault();
+  if(!openBookingSafely()){
+   const message="TWENDE booking is not ready yet. Please close and reopen the app, then try again.";
+   const toastNode=document.querySelector("#toast");if(toastNode){toastNode.textContent=message;toastNode.classList.add("show");}
+   else alert(message);
+  }
  });
  window.twendePassengerChooseService=service=>{
   window.twendeCloseBookingDialog?.();
@@ -107,11 +126,20 @@
   const button=event.target.closest("[data-twende-place]");
   if(!button)return;
   event.preventDefault();
+  const placeName=button.dataset.twendePlace;
   if(typeof window.twendeSelectQuickDestination==="function"){
-    window.twendeSelectQuickDestination?.(button.dataset.twendePlace);
+    Promise.resolve(window.twendeSelectQuickDestination(placeName)).catch(error=>{
+      console.error("TWENDE quick-book failed:",error);
+      const toast=document.querySelector("#toast");if(toast){toast.textContent=error.message||"Could not open this pickup point. Please try again.";toast.classList.add("show");}
+    });
   }else{
+    const opened=openBookingSafely();
+    const pickup=document.querySelector("#twendePickupSearch");
+    if(pickup){pickup.value=placeName;pickup.dispatchEvent(new Event("input",{bubbles:true}));}
+    const status=document.querySelector("#twendeMapStatus");
+    if(status)status.textContent="Pickup selected: "+placeName+". Confirm its GPS pin and choose your drop-off location.";
     const toast=document.querySelector("#toast");
-    if(toast){toast.textContent="TWENDE booking is still loading. Please try again.";toast.classList.add("show");}
+    if(!opened&&toast){toast.textContent="TWENDE booking is still loading. Please try again.";toast.classList.add("show");}
   }
  });
  $("#twendeWelcomeSupport")?.addEventListener("click",()=>{
