@@ -19,14 +19,16 @@
   const driverApp=entryPortal==="driver"||entryPortal==="partner", adminApp=entryPortal==="admin";
   $("#twendeRoleMenuIntro").textContent=adminApp?"Administrator control centre access.":driverApp?"Choose your approved driver or vehicle-owner workspace.":snap.guest?"Passenger access is ready. Partner portals require an approved account.":"Choose an authorised TWENDE portal.";
   if(snap.guest){
-   add("Driver portal","Sign in with an approved driver account","driver","🚗");
-   add("Vehicle owner portal","Sign in with an approved owner account","owner","🔑");
-   if(!driverApp&&!adminApp)add("Administrator portal","Restricted to authorised administrators","admin","🛡️");
+   add("Passenger login","Sign in or create a passenger account","passenger","♙");
+   add("Rider / Driver login","Sign in and access Go Online","driver","🚗");
+   add("Vehicle owner login","Sign in to manage an approved fleet","owner","🔑");
+   if(!driverApp&&!adminApp)add("Administrator login","Restricted to authorised administrators","admin","🛡️");
    $("#twendeRoleSignOut")?.classList.add("hidden");
   }else{
    if(!driverApp&&snap.admin)add("Administrator portal","Manage the TWENDE system","admin","🛡️");
-   if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Driver portal","View and accept assigned ride requests","driver","🚗");
+   if(!adminApp&&(snap.role==="driver"||snap.hasDriverRegistration))add("Rider / Driver portal","View requests and Go Online","driver","🚗");
    if(!adminApp&&(snap.role==="owner"||snap.hasOwnerAccess))add("Vehicle owner portal","Manage fleet, drivers and income","owner","🔑");
+   add("Passenger home","Return to passenger booking","passenger","♙");
    if(!options.children.length){const p=document.createElement("p");p.className="muted";p.textContent="No approved driver or vehicle-owner access is linked to this account yet.";options.append(p);}
    $("#twendeRoleSignOut")?.classList.remove("hidden");
   }
@@ -38,6 +40,17 @@
   const snap=window.twendeRoleSnapshot||{};
   const allowed=portal==="admin"?snap.admin===true:portal==="driver"?(snap.role==="driver"||snap.hasDriverRegistration):portal==="owner"?(snap.role==="owner"||snap.hasOwnerAccess):false;
   hide();
+  if(portal==="passenger"){
+   window.twendeRequestedPortal=null;
+   const dlg=$("#authDialog"),login=$("#loginForm");
+   if(!dlg||!login)return;
+   login.classList.remove("hidden");$("#registerForm")?.classList.add("hidden");
+   $("#passwordRecoveryForm")?.classList.add("hidden");$("#passwordUpdateForm")?.classList.add("hidden");
+   $("#passengerPhoneForm")?.classList.add("hidden");$("#passengerNameForm")?.classList.add("hidden");
+   $("#twendePassengerTab")?.click();
+   requestAnimationFrame(()=>{try{if(!dlg.open)dlg.showModal();}catch(err){dlg.setAttribute("open","");dlg.style.display="block";}});
+   return;
+  }
   if(allowed){
    if(portal==="driver"||portal==="owner"||portal==="admin"){
     Promise.resolve(window.twendeSetActivePortal?.(portal)).then(()=>{
@@ -50,6 +63,9 @@
   const dlg=$("#authDialog"),login=$("#loginForm"),register=$("#registerForm");
   if(!dlg||!login){console.error("TWENDE sign-in dialog is missing");return;}
   login.classList.remove("hidden");register?.classList.add("hidden");
+  $("#passwordRecoveryForm")?.classList.add("hidden");$("#passwordUpdateForm")?.classList.add("hidden");
+  $("#passengerPhoneForm")?.classList.add("hidden");$("#passengerNameForm")?.classList.add("hidden");
+  if(portal==="driver"||portal==="owner"||portal==="admin")$("#twendeRiderTab")?.click();
   const title=login.querySelector("h2");
   if(title)title.textContent=portal==="admin"?"Administrator sign in":portal==="owner"?"Vehicle owner sign in":"Driver sign in";
   const roleField=$("#registerRole");
@@ -68,8 +84,11 @@
  },true);
  window.twendeShowRoleMenu=()=>{refresh();show();};
  window.twendeRefreshRoleMenu=refresh;
+ const openRoleMenu=e=>{e?.preventDefault?.();e?.stopPropagation?.();refresh();show();};
+ $("#menuBtn")?.addEventListener("click",openRoleMenu,true);
+ $("#twendeHeaderProfileButton")?.addEventListener("click",openRoleMenu,true);
  document.addEventListener("click",e=>{
-  if(e.target.closest("#menuBtn")){e.preventDefault();e.stopPropagation();window.twendeShowRoleMenu();return;}
+  if(e.target.closest("#menuBtn")||e.target.closest("#twendeHeaderProfileButton")){e.preventDefault();e.stopPropagation();window.twendeShowRoleMenu();return;}
   if(e.target.closest("#twendeRoleMenuClose")||e.target===overlay){hide();return;}
   if(e.target.closest("#twendeRolePassenger")){hide();window.twendeShowPassengerHub?.("profile");return;}
   if(e.target.closest("#twendeRoleSignOut")){hide();$("#signOutButton")?.click();}
