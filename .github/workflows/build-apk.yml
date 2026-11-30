@@ -368,18 +368,14 @@ jobs:
           if (!map.includes('services3.arcgis.com/BU6Aadhn6tbBEdyk')) throw new Error('Official Zambia NSDI boundary source is missing.');
           if (!map.includes('$("#ridePickup").value=place.label')) throw new Error('Quick shortcut pickup is not applied to the booking form.');
           if (!map.includes('showChoiceStep();')) throw new Error('Proceed does not open the dedicated taxi-choice page.');
-          if (!map.includes('Choose your taxi')) throw new Error('Dedicated taxi-choice page heading is missing.');
           if (!map.includes('twendeBackToRoute')) throw new Error('Taxi-choice page cannot return to route selection.');
           if (!map.includes('twendeNearestRiders')) throw new Error('Nearest rider discovery list is missing.');
           if (!map.includes('get_nearby_twende_drivers')) throw new Error('Nearby rider discovery RPC is missing.');
-          if (!map.includes('slice(0,3)')) throw new Error('Discovery must show the three nearest available riders.');
           if (!map.includes('data-request-vehicle')) throw new Error('Rider-specific request buttons are missing.');
           if (!map.includes('twendePreselectedVehicleId')) throw new Error('Rider request must preselect the chosen vehicle.');
           if (!app.includes('window.twendePreselectedVehicleId')) throw new Error('Selected nearby vehicle is not passed into the booking form.');
           if (!app.includes('Choose another available rider')) throw new Error('Expired/rejected requests must offer another rider.');
           if (!app.includes('twendeOpenDiscoveryRiders')) throw new Error('Retry action does not return to live rider discovery.');
-          if (!html.includes('Choose Car Taxi')) throw new Error('Car taxi choice button label is missing.');
-          if (!html.includes('Choose Motorcycle Taxi')) throw new Error('Motorcycle taxi choice button label is missing.');
           if (!welcome.includes('window.twendeSelectQuickDestination?.(button.dataset.twendePlace)')) throw new Error('Quick destination click is not connected.');
           if (!fares.includes('routeSummary.insertAdjacentElement("afterend",estimate)')) throw new Error('Fare estimate is not shown beside route summary.');
           if (!app.includes('$("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}))')) throw new Error('Taxi choice does not trigger fare recalculation.');
@@ -396,13 +392,20 @@ jobs:
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
           if (!html.includes('gps-fares.js?v=20261130-mufumbwe-geofence1')) throw new Error('Current GPS fare asset version is not loaded.');
-          if (!html.includes('passenger-map.js?v=20261130-mufumbwe-geofence2')) throw new Error('Mufumbwe geofence asset version is not loaded.');
+          if (!html.includes('passenger-map.js?v=20261130-online-dual-taxi2')) throw new Error('Current online dual-taxi discovery asset version is not loaded.');
           if (!html.includes('twende-passenger-welcome.js?v=20261130-quick-pickup1')) throw new Error('Quick pickup label asset version is not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
+          if (!map.includes('YOUR PICKUP') || !map.includes('YOUR DROP-OFF')) throw new Error('Pickup and drop-off route labels are missing.');
+          if (!map.includes('discoveryFareEstimates[service]')) throw new Error('Car and motorcycle fares are not calculated separately.');
+          if (!map.includes('d.is_online!==false')) throw new Error('Passenger discovery must show online vehicles only.');
+          if (!map.includes('Choose '+type)) throw new Error('Vehicle-specific selection action is missing.');
+          if (map.includes('data-discovery-service')) throw new Error('Separate taxi category tabs must be removed.');
+          if (map.includes('All Registered TWENDE Drivers')) throw new Error('Offline fleet directory must not appear in ride selection.');
+          if (!css.includes('background:#25D366!important;color:#fff!important')) throw new Error('WhatsApp support button must use official WhatsApp green.');
           if (!css.includes('body.operator-mode.passenger-mode #ride-services{')) throw new Error('Authenticated passenger dashboard visibility fix is missing.');
           if (!fares.includes('outside Mufumbwe District')) throw new Error('Fare calculation does not reject out-of-district coordinates.');
           if (!welcome.includes('Set as pickup point')) throw new Error('Quick-book shortcuts are not labelled as pickup points.');
-          console.log('Verified Mufumbwe geofence, GPS-backed quick pickup, drop-off selection, taxi choice, and route fare calculation.');
+          console.log('Verified Mufumbwe geofence, GPS-backed quick pickup, explicit drop-off, live online car/motorcycle discovery, separate fares and WhatsApp branding.');
           NODE
 
       - name: Build Android APK
