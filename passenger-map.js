@@ -78,7 +78,7 @@
   panel.innerHTML=`
     <div class="twende-booking-fields">
       <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
-      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="text" readonly autocomplete="off" placeholder="Choose your drop-off location" aria-label="Tap to choose your drop-off location"></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" autocapitalize="words" placeholder="Type or tap to choose a Chizela destination" aria-label="Search Chizela and Mufumbwe drop-off locations"><button type="button" id="twendeDestinationToggle" aria-label="Show all drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
     <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Proceed</button>
@@ -711,13 +711,13 @@
     showChoiceStep();
   });
   $("#twendeDestinationToggle")?.addEventListener("click",event=>{
-    event.preventDefault();
+    event.preventDefault();event.stopPropagation();
     const input=$("#twendeDestinationSearch"),results=$("#twendeDestinationResults");
     if(!results.hidden){results.hidden=true;return;}
-    input.value="";$("#rideDestination").value="";destinationPoint=null;window.twendeDestinationCoords=null;syncProceedState();
-    const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)?window.TWENDE_MUFUMBWE_LOCATION_NAMES:[];
+    input.focus();
+    const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)&&window.TWENDE_MUFUMBWE_LOCATION_NAMES.length
+      ?window.TWENDE_MUFUMBWE_LOCATION_NAMES:TWENDE_DESTINATION_DIRECTORY;
     results.replaceChildren(...names.map(name=>makeLocationOption(name)));
-    if(!names.length){const note=document.createElement("p");note.textContent="Location list is loading. Please tap again in a moment.";results.replaceChildren(note);}
     results.hidden=false;
   });
   $("#twendePickupSearch").addEventListener("input",()=>{
