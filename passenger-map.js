@@ -78,7 +78,7 @@
   panel.innerHTML=`
     <div class="twende-booking-fields">
       <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
-      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Choose your drop-off location" aria-label="Choose a drop-off location from the Mufumbwe directory"><button type="button" id="twendeDestinationToggle" class="twende-destination-toggle" aria-label="Show all Mufumbwe drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><select class="twende-destination-input" id="twendeDestinationSearch" aria-label="Choose your drop-off location"><option value="">Choose your drop-off location</option></select></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
     <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Proceed</button>
@@ -743,43 +743,29 @@
       setStatus("Pickup selected. Its exact point needs confirmation on the map before a fare can be calculated.");
     }
   });
-  $("#twendeDestinationSearch").addEventListener("input",()=>{
-    const typed=$("#twendeDestinationSearch").value.trim();
-    $("#rideDestination").value=typed;
-    destinationPoint=null;window.twendeDestinationCoords=null;
-    if(typed)$("#rideDestination").dataset.twendePinRequired="true";else delete $("#rideDestination").dataset.twendePinRequired;
-    syncProceedState();
-  });
-  addSearch("twendeDestinationSearch","twendeDestinationResults",selectDestination);
 
-  // Android WebView does not reliably focus the search input when its adjacent
-  // chevron is tapped. Bind the chevron directly and render the full directory.
-  $("#twendeDestinationToggle").addEventListener("click",async event=>{
-    event.preventDefault();event.stopPropagation();
-    const input=$("#twendeDestinationSearch"),results=$("#twendeDestinationResults");
-    const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)?window.TWENDE_MUFUMBWE_LOCATION_NAMES:[];
-    if(!results.hidden){results.hidden=true;return;}
-    input.value="";
-    $("#rideDestination").value="";
-    destinationPoint=null;window.twendeDestinationCoords=null;
-    delete $("#rideDestination").dataset.twendePinRequired;
-    results.replaceChildren(...names.map(name=>makeLocationOption(name)));
-    results.hidden=false;
-    results.scrollTop=0;
+  // Use a native select control: Android WebView reliably opens it on tap,
+  // so passengers only tap a named Chizela/Mufumbwe destination.
+  const destinationSelect=$("#twendeDestinationSearch");
+  const destinationNames=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)?window.TWENDE_MUFUMBWE_LOCATION_NAMES:[];
+  destinationSelect.replaceChildren(new Option("Choose your drop-off location",""),...destinationNames.map(name=>new Option(name,name)));
+  destinationSelect.addEventListener("focus",()=>{
     $("#twendeMapDetails").hidden=false;
-    try{
-      await ensureMap();
-      setTimeout(()=>{map.invalidateSize(true);map.setView(fallbackCenter,14);if(userPoint)showPickup();},120);
-      setStatus("Choose your drop-off from the Chizela and Mufumbwe location list.");
-    }catch(error){
-      setStatus("Location list is open. The Chizela map could not load; check your internet connection.");
-    }
+    ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120)).catch(error=>setStatus("The location list is available, but the Chizela map could not load. Check your internet connection."));
   });
-  $("#twendeDestinationSearch").addEventListener("click",()=>{
-    const results=$("#twendeDestinationResults");
-    if(results.hidden)$("#twendeDestinationSearch").dispatchEvent(new Event("focus"));
+  destinationSelect.addEventListener("change",async()=>{
+    const name=destinationSelect.value;
+    $("#rideDestination").value=name;
+    destinationPoint=null;window.twendeDestinationCoords=null;
+    if(!name){delete $("#rideDestination").dataset.twendePinRequired;syncProceedState();return;}
+    const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const known=await searchPlaces(name).catch(()=>[]);
+    const target=normalized(name);
+    const place=known.find(item=>normalized(item.label.split(",")[0])===target)
+      ||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};
+    try{await selectDestination(place);}
+    catch(error){setStatus(error.message||"Could not select this drop-off location.");}
   });
-
   // Quick destination cards select a coordinate-backed place and reveal taxi choices.
   // A quick-book shortcut is a GPS-backed PICKUP point. The next action
   // is always to choose a Mufumbwe drop-off point; never infer a pickup from
