@@ -3,19 +3,30 @@
  const $=s=>document.querySelector(s);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const places=[
-   "Boma / Town Centre",
-   "Mufumbwe District Hospital",
-   "Mufumbwe Main Market",
-   "Mufumbwe Secondary School",
-   "Mufumbwe Day Secondary School",
-   "Council Compound",
-   "Mufumbwe Town Council Civic Centre",
-   "ZESCO",
-   "Mufumbwe Police Station",
-   "Mufumbwe District Administration Office",
-   "Mufumbwe District Health Office",
-   "Mufumbwe Youth and Skills Development Centre",
-   "Boma Rural Health Centre"
+   "Boma Rural Health Centre",
+   "Kalende Rural Health Post",
+   "Kalongelo Health Post",
+   "Kamazovu Health Post",
+   "Kashima Health Centre",
+   "Kawama Health Post",
+   "Lubilo Health Post",
+   "Lumwe Health Post",
+   "Mufumbwe Health Centre (HAHC)",
+   "Nyansonso Health Post",
+   "Shukwe Health Post",
+   "Shungulu Health Post",
+   "Jivundu Health Post",
+   "Kabanda RHC",
+   "Kabipupu RHC",
+   "Kalengwa Health Centre",
+   "Kaminzekenzeke Health Centre",
+   "Kikonge Health Post",
+   "Lalafuta Health Post",
+   "Matushi Health Centre",
+   "Miluji Health Post",
+   "Munyambala RHC",
+   "Mushima Health Centre",
+   "Musonweji Health Post"
  ];
  window.TWENDE_MUFUMBWE_LOCATION_NAMES=places;
  const panel=document.createElement("section");
