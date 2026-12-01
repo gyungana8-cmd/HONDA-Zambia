@@ -94,6 +94,9 @@
   document.body.append(bookingDialog);
   bookingDialog.querySelector(".twende-booking-close").addEventListener("click",()=>bookingDialog.close());
   bookingDialog.append(panel);
+  $("#ridePickup").value=CHIZELA_DEFAULT_PICKUP.label;
+  $("#twendePickupSearch").value=CHIZELA_DEFAULT_PICKUP.label;
+  window.twendePickupCoords=userPoint;
   const quickDirectory=document.querySelector("#twendePassengerWelcome .twende-quick-directory");
   if(quickDirectory)bookingDialog.append(quickDirectory);
   const choicePage=document.createElement("section");
