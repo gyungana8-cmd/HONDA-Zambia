@@ -609,7 +609,7 @@
         }catch(e){if(version===searchVersion)setStatus(e.message);}
       },300);
     });
-    input.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==input)results.hidden=true;},180));
+    // Keep results open when focus moves to the dropdown arrow or a result; close only via explicit toggle or selection.
   }
   async function drawRoute(){
     if(!userPoint||!destinationPoint)return;
@@ -713,12 +713,12 @@
   $("#twendeDestinationToggle")?.addEventListener("click",event=>{
     event.preventDefault();event.stopPropagation();
     const input=$("#twendeDestinationSearch"),results=$("#twendeDestinationResults");
-    if(!results.hidden){results.hidden=true;return;}
-    input.focus();
     const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)&&window.TWENDE_MUFUMBWE_LOCATION_NAMES.length
       ?window.TWENDE_MUFUMBWE_LOCATION_NAMES:TWENDE_DESTINATION_DIRECTORY;
+    if(!results.hidden){results.hidden=true;return;}
     results.replaceChildren(...names.map(name=>makeLocationOption(name)));
     results.hidden=false;
+    input.focus({preventScroll:true});
   });
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
