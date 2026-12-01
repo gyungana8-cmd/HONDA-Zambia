@@ -726,7 +726,21 @@
         return label.startsWith(target)||target.startsWith(label)||target.split(" ").every(word=>label.includes(word));
       })||null;
       if(!place){
-        setStatus("No verified GPS pin is available for "+name+" yet. Choose a GPS-backed Mufumbwe pickup or use a map pin inside the district.");
+        // Keep the user's requested shortcut usable even when its named venue
+        // has no directory pin yet. Require the passenger to place the pin
+        // manually inside the Mufumbwe boundary; never invent coordinates.
+        userPoint=null;window.twendePickupCoords=null;
+        destinationPoint=null;window.twendeDestinationCoords=null;
+        $("#ridePickup").value=name;
+        $("#twendePickupSearch").value=name;
+        $("#ridePickup").dataset.twendePinRequired="true";
+        $("#rideDestination").value="";$("#twendeDestinationSearch").value="";
+        $("#twendeMapDetails").hidden=false;
+        activePinMode="pickup";
+        await ensureMap();
+        map.setView(fallbackCenter,14);
+        syncProceedState();
+        setStatus("No saved GPS pin for "+name+". Tap the exact venue location on the map to confirm this pickup inside Mufumbwe District.");
         return null;
       }
       await requireMufumbwePoint(place,"Selected pickup");
