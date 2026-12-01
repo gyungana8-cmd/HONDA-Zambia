@@ -830,6 +830,72 @@
       return null;
     }
   };
+  // Reliable native-WebView dropdown: render the complete local directory immediately,
+  // before any geocoding or map request. This keeps the list usable offline and on Android.
+  const locationListNames=()=>{
+    const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)&&window.TWENDE_MUFUMBWE_LOCATION_NAMES.length
+      ?window.TWENDE_MUFUMBWE_LOCATION_NAMES:TWENDE_DESTINATION_DIRECTORY;
+    return [...new Set(names.map(name=>String(name||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  };
+  const renderNativeWebViewLocationList=(kind,query="")=>{
+    const pickup=kind==="pickup";
+    const input=$(pickup?"#twendePickupSearch":"#twendeDestinationSearch");
+    const results=$(pickup?"#twendePickupResults":"#twendeDestinationResults");
+    if(!input||!results)return;
+    const q=String(query||"").trim().toLocaleLowerCase();
+    const names=locationListNames().filter(name=>!q||name.toLocaleLowerCase().includes(q));
+    results.replaceChildren();
+    if(!names.length){
+      const empty=document.createElement("div");empty.textContent="No matching Mufumbwe or Chizela locations.";empty.style.cssText="padding:14px;color:#58636b;font-size:14px";
+      results.append(empty);
+    }else{
+      const fragment=document.createDocumentFragment();
+      for(const name of names){
+        const option=document.createElement("button");option.type="button";option.textContent=name;
+        option.setAttribute("role","option");option.style.cssText="display:block;width:100%;min-height:48px;padding:12px 14px;text-align:left;border:0;border-bottom:1px solid #edf0ee;border-radius:0;background:#fff;color:#17212b;font-size:15px;font-weight:650";
+        option.addEventListener("click",async event=>{
+          event.preventDefault();event.stopPropagation();
+          input.value=name;results.hidden=true;results.style.display="none";
+          try{
+            const place=await resolveDirectoryPlace(name);
+            if(pickup)await selectPickupLocation(place);else await selectDestination(place);
+          }catch(error){setStatus(error.message||"Could not select "+name+".");}
+        });
+        fragment.append(option);
+      }
+      results.append(fragment);
+    }
+    results.hidden=false;results.style.display="grid";results.style.position="relative";
+    results.style.zIndex="10050";results.style.maxHeight="min(45vh,360px)";
+    results.style.overflowY="auto";results.style.background="#fff";results.style.border="1px solid #cfd8d3";
+    results.style.borderRadius="12px";results.style.boxShadow="0 12px 28px #0002";
+    input.setAttribute("aria-expanded","true");
+  };
+  // Capture the arrow taps before any legacy listeners. Avoids WebView native
+  // select popups and guarantees the full list is displayed on every tap.
+  panel.addEventListener("click",event=>{
+    const toggle=event.target.closest("#twendeDestinationToggle,#twendePickupToggle");
+    if(!toggle)return;
+    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+    const pickup=toggle.id==="twendePickupToggle";
+    const results=$(pickup?"#twendePickupResults":"#twendeDestinationResults");
+    if(results&&!results.hidden){results.hidden=true;results.style.display="none";return;}
+    renderNativeWebViewLocationList(pickup?"pickup":"destination",
+      $(pickup?"#twendePickupSearch":"#twendeDestinationSearch").value);
+  },true);
+  ["twendeDestinationSearch","twendePickupSearch"].forEach(id=>{
+    const input=$("#"+id);if(!input)return;
+    const kind=id==="twendePickupSearch"?"pickup":"destination";
+    input.addEventListener("focus",()=>renderNativeWebViewLocationList(kind,input.value));
+    input.addEventListener("input",()=>renderNativeWebViewLocationList(kind,input.value));
+  });
+  document.addEventListener("click",event=>{
+    if(panel.contains(event.target))return;
+    ["#twendePickupResults","#twendeDestinationResults"].forEach(selector=>{
+      const results=$(selector);if(results){results.hidden=true;results.style.display="none";}
+    });
+  });
+
   // Taxi cards open the booking dialog directly from their own click action.
   window.addEventListener("twende-session-ready",()=>{if(map&&userPoint)refreshDrivers();});
   const originalRefresh=window.refreshTwendeRideViews;
