@@ -403,8 +403,8 @@
       activePinMode=null;map.setView([point.lat,point.lng],16);
     });
     const tileProviders=[
-      {url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",options:{maxZoom:19,attribution:"© OpenStreetMap"}},
-      {url:"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",options:{maxZoom:20,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}}
+      {url:"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",options:{maxZoom:20,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}},
+      {url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",options:{maxZoom:19,attribution:"© OpenStreetMap"}}
     ];
     let tileProviderIndex=0,tileFallbackStarted=false;
     let tiles=L.tileLayer(tileProviders[0].url,tileProviders[0].options).addTo(map);
@@ -538,7 +538,25 @@
       {lat:-13.144667,lng:25.034417,label:"Mufumbwe District Hospital, Mufumbwe, North-Western Province, Zambia"}
     ];
     const directory=await searchMufumbweDirectory(query);
-    const all=[...fixed,...directory];
+    // Forward geocoding supplements the local directory when a named venue has
+    // no stored pin. Every returned point is still checked against the official
+    // Mufumbwe polygon; the geocoder is never allowed to move a booking outside it.
+    let geocoded=[];
+    try{
+      const params=new URLSearchParams({q:query+" Mufumbwe Zambia",lat:String(CHIZELA_DEFAULT_PICKUP.lat),lon:String(CHIZELA_DEFAULT_PICKUP.lng),limit:"15",lang:"en"});
+      const response=await fetch("https://photon.komoot.io/api/?"+params.toString(),{headers:{Accept:"application/json"}});
+      if(response.ok){
+        const payload=await response.json();
+        geocoded=(payload.features||[]).map(feature=>{
+          const coordinates=feature.geometry?.coordinates||[];
+          const properties=feature.properties||{};
+          const lng=Number(coordinates[0]),lat=Number(coordinates[1]);
+          const label=[properties.name,properties.street,properties.district||properties.city||properties.county,properties.state,"Zambia"].filter(Boolean).join(", ");
+          return {lat,lng,label:label||query+", Mufumbwe, Zambia",geocoder:"Photon"};
+        }).filter(place=>Number.isFinite(place.lat)&&Number.isFinite(place.lng));
+      }
+    }catch(error){console.warn("TWENDE forward geocoder unavailable:",error);}
+    const all=[...fixed,...directory,...geocoded];
     const unique=new Map();
     for(const place of all){
       if(!geometryContainsPoint(place,mufumbweBoundaryGeometry))continue;
