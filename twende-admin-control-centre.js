@@ -174,8 +174,30 @@
         mapBounds.extend(position);
       });
       if(mapBounds.isValid())map.fitBounds(mapBounds,{padding:[28,28],maxZoom:15});
+      const allNames=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)?window.TWENDE_MUFUMBWE_LOCATION_NAMES:[];
+      const normaliseName=name=>String(name||"").toLocaleLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const mappedNames=new Set(mappedLocations.map(place=>normaliseName(place.name)));
+      const directoryPanel=document.createElement("div");
+      directoryPanel.id="twendeAdminAllLocationDirectory";
+      directoryPanel.style.cssText="margin-top:14px;padding:14px;border:1px solid #e1e5e8;border-radius:12px;background:#fff";
+      directoryPanel.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong>All Mufumbwe locations</strong><span class="muted" id="twendeAdminLocationCounts"></span></div><label for="twendeAdminLocationSearch" class="muted" style="display:block;margin:10px 0 5px">Search the full location directory</label><input id="twendeAdminLocationSearch" type="search" placeholder="Type a location name…" style="width:100%;min-height:44px;padding:10px 12px;border:1px solid #ccd3d8;border-radius:10px"><div id="twendeAdminLocationList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;margin-top:10px;max-height:360px;overflow:auto"></div><p class="muted" style="font-size:12px;margin:10px 0 0">Locations marked “GPS needed” are in the directory but are not placed on the map yet. Their exact positions must be supplied or verified before a pin is added.</p>';
+      section.querySelector("#twendeAdminChizelaMap").insertAdjacentElement("afterend",directoryPanel);
+      const listNode=directoryPanel.querySelector("#twendeAdminLocationList");
+      const countsNode=directoryPanel.querySelector("#twendeAdminLocationCounts");
+      const searchNode=directoryPanel.querySelector("#twendeAdminLocationSearch");
+      const renderDirectory=()=>{
+        const query=normaliseName(searchNode.value);
+        const filtered=allNames.filter(name=>normaliseName(name).includes(query));
+        listNode.innerHTML=filtered.map(name=>{
+          const hasPin=mappedNames.has(normaliseName(name));
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid #e4e8eb;border-radius:9px"><span style="font-weight:650;font-size:13px">'+esc(name)+'</span><span style="white-space:nowrap;font-size:11px;font-weight:750;color:'+(hasPin?'#08783d':'#946200')+'">'+(hasPin?'● On map':'○ GPS needed')+'</span></div>';
+        }).join("")||'<p class="muted">No matching locations.</p>';
+        countsNode.textContent=allNames.length+" listed · "+mappedLocations.length+" mapped · "+Math.max(0,allNames.length-mappedLocations.length)+" awaiting GPS";
+      };
+      searchNode.addEventListener("input",renderDirectory);
+      renderDirectory();
       setTimeout(()=>map.invalidateSize(),150);
-      status.textContent="Map loaded. All "+mappedLocations.length+" directory locations with valid coordinates are displayed. The Chizela reference pin is also shown.";
+      status.textContent="Map loaded. "+mappedLocations.length+" coordinate-backed locations are pinned; the searchable directory lists all "+allNames.length+" locations.";
     }catch(error){
       console.warn("TWENDE Chizela admin map:",error);
       status.textContent="The Chizela map could not load. Check the internet connection and refresh the Administrator Control Centre.";
