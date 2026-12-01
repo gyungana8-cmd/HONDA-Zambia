@@ -81,7 +81,7 @@
       <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Choose your drop-off location" aria-label="Choose a drop-off location from the Mufumbwe directory"><button type="button" id="twendeDestinationToggle" class="twende-destination-toggle" aria-label="Show all Mufumbwe drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
-    <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Find Available Riders</button>
+    <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Proceed</button>
     <p id="twendeMapStatus" class="twende-map-status" role="status">Enter your pickup and destination, or set either pin on the map.</p>
     <div id="twendeMapDetails" hidden><div id="twendePassengerMap" aria-label="Map to select pickup and drop-off points and view available TWENDE taxis"></div><div class="twende-map-legend"><span><i class="twende-map-dot"></i>Pickup</span><span><i class="twende-map-dot car"></i>Car taxi</span><span><i class="twende-map-dot bike"></i>Motorcycle taxi</span></div></div>
   `;
@@ -665,9 +665,18 @@
     if(!userPoint){setStatus("Confirm your pickup point on the map pin, or use GPS, before proceeding.");activePinMode="pickup";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,14);return;}
     if(!destination){setStatus("Please select a drop-off location from the Mufumbwe list.");$("#twendeDestinationSearch").focus();return;}
     if(!destinationPoint){setStatus("Confirm the destination drop-off pin on the map before proceeding.");activePinMode="destination";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView([userPoint.lat,userPoint.lng],14);return;}
-    try{await ensureMap();showPickup();showDestination();await drawRoute();}
-    catch(e){setStatus(e.message||"The route could not be confirmed. Adjust the pickup or drop-off pin.");return;}
-    setStatus("Route confirmed. Showing online car taxis and motorcycle taxis with their fares.");
+    try{
+      await ensureMap();showPickup();showDestination();
+      try{await drawRoute();}
+      catch(routeError){
+        console.warn("TWENDE road route service unavailable; retaining map discovery:",routeError);
+        if(routeLayer)map.removeLayer(routeLayer);
+        routeLayer=window.L.polyline([[userPoint.lat,userPoint.lng],[destinationPoint.lat,destinationPoint.lng]],{color:"#0a9b63",weight:5,dashArray:"10 10",opacity:.9}).addTo(map);
+        map.fitBounds(routeLayer.getBounds().pad(.18));
+        setStatus("Pickup and drop-off are mapped. Road distance service is temporarily unavailable; showing nearby taxis while it retries.");
+      }
+    }catch(e){setStatus(e.message||"The map could not be opened. Check your connection and retry.");return;}
+    if(!status?.textContent.includes("Road distance service"))setStatus("Route confirmed. Showing online car taxis and motorcycle taxis with their fares.");
     showChoiceStep();
   });
   $("#twendeDestinationToggle")?.addEventListener("click",()=>{const input=$("#twendeDestinationSearch");input.focus();const results=$("#twendeDestinationResults");if(results.hidden){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}});
