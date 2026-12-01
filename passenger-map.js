@@ -75,10 +75,10 @@
   const panel=document.createElement("section");
   $("#ridePickup").value=CHIZELA_DEFAULT_PICKUP.label;
   panel.className="twende-live-panel";
-  panel.innerHTML=panel.innerHTML.replace('placeholder="Select your pickup point"','value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"');
+  
   panel.innerHTML=`
     <div class="twende-booking-fields">
-      <label class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></label>
+      <label class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></label>
       <label class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Where are you going?" aria-label="Search a destination or local landmark"><span aria-hidden="true">⌄</span></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></label>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
@@ -377,6 +377,7 @@
     if(map)return;
     const mapElement=$("#twendePassengerMap");
     map=L.map(mapElement,{zoomControl:true}).setView(userPoint?[userPoint.lat,userPoint.lng]:fallbackCenter,userPoint?15:12);
+    if(userPoint)showPickup();
     // A map tap can fine-tune the pickup after GPS has located the passenger.
     map.on("click",async event=>{
       const point={lat:event.latlng.lat,lng:event.latlng.lng};
