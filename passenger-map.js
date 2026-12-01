@@ -744,14 +744,26 @@
     }
   });
 
-  // Use a native select control: Android WebView reliably opens it on tap,
-  // so passengers only tap a named Chizela/Mufumbwe destination.
+  // Self-contained Mufumbwe directory fallback: do not depend on script load timing.
+  const TWENDE_DESTINATION_DIRECTORY=["Boma / Town Centre","Boma Rural Health Centre","Chief Chizela's Palace","Chizela","Chizela Primary School","Council Compound","Dongwe","FTC","Jairos Fumpa","Jairos Fumpa Secondary School","Jivundu","Jivundu Health Post","Jolly Bees School","Kabanda","Kabanda RHC","Kabanga Health Post","Kabipupu","Kabipupu RHC","Kajeje Community School","Kakilufya Primary School","Kalambo","Kalambu","Kalende","Kalende Bible College","Kalende Rural Health Post","Kalengwa","Kalengwa Health Centre","Kalengwa Mine","Kalongelo Health Post","Kamabuta","Kamayembe School Site","Kamazovu Health Post","Kaminzekenzeke","Kaminzekenzeke Day Secondary School","Kaminzekenzeke Health Centre","Kamipingo Community School","Kasange Community School","Kashima East","Kashima Health Centre","Kashima West","Kawama Health Post","Kikonge","Kikonge Gold Mining Area","Kikonge Health Post","Kilale","Lalafuta","Lalafuta Health Post","Lubilo Health Post","Lumwe Health Post","Lumwe West Community School","Matushi","Matushi Health Centre","Matushi Police Post","Miluji","Miluji Health Post","Mpasela Malangulusha School","Mufumbwe Boarding School","Mufumbwe Day Secondary School","Mufumbwe District Administration Office","Mufumbwe District Health Office","Mufumbwe District Hospital","Mufumbwe Health Centre (HAHC)","Mufumbwe Main Market","Mufumbwe Police Station","Mufumbwe Secondary School","Mufumbwe Town Council Civic Centre","Mufumbwe Youth and Skills Development Centre","Munyambala","Munyambala RHC","Mushima","Mushima Health Centre","Mushima Police Post","Musonweji","Musonweji Health Post","Ndunga Primary School","Nyansonso Health Post","Shimpandanga","Shongwa","Shukwe","Shukwe Day Secondary School","Shukwe Health Post","Shungulu Health Post","Wishimanga Health Post","ZAWA","ZESCO","Zone A","Zone C"];
   const destinationSelect=$("#twendeDestinationSearch");
-  const destinationNames=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)?window.TWENDE_MUFUMBWE_LOCATION_NAMES:[];
-  destinationSelect.replaceChildren(new Option("Choose your drop-off location",""),...destinationNames.map(name=>new Option(name,name)));
+  function populateDestinationOptions(){
+    const source=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)&&window.TWENDE_MUFUMBWE_LOCATION_NAMES.length
+      ?window.TWENDE_MUFUMBWE_LOCATION_NAMES:TWENDE_DESTINATION_DIRECTORY;
+    const current=destinationSelect.value;
+    destinationSelect.replaceChildren(new Option("Choose your drop-off location",""));
+    source.forEach(name=>destinationSelect.add(new Option(name,name)));
+    if(current&&source.includes(current))destinationSelect.value=current;
+    destinationSelect.dataset.optionCount=String(source.length);
+  }
+  populateDestinationOptions();
+  destinationSelect.addEventListener("pointerdown",populateDestinationOptions);
+  destinationSelect.addEventListener("click",populateDestinationOptions);
   destinationSelect.addEventListener("focus",()=>{
+    populateDestinationOptions();
     $("#twendeMapDetails").hidden=false;
-    ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120)).catch(error=>setStatus("The location list is available, but the Chizela map could not load. Check your internet connection."));
+    ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120))
+      .catch(error=>setStatus("The location list is available. Map tiles need an internet connection."));
   });
   destinationSelect.addEventListener("change",async()=>{
     const name=destinationSelect.value;
