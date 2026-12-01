@@ -78,7 +78,7 @@
   panel.innerHTML=`
     <div class="twende-booking-fields">
       <label class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></label>
-      <label class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Where are you going?" aria-label="Search a destination or local landmark"><span aria-hidden="true">⌄</span></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></label>
+      <label class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Choose your drop-off location" aria-label="Choose a drop-off location from the Mufumbwe directory"><button type="button" id="twendeDestinationToggle" class="twende-destination-toggle" aria-label="Show all Mufumbwe drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></label>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
     <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Find Available Riders</button>
@@ -86,6 +86,7 @@
     <div id="twendeMapDetails" hidden><div id="twendePassengerMap" aria-label="Map to select pickup and drop-off points and view available TWENDE taxis"></div><div class="twende-map-legend"><span><i class="twende-map-dot"></i>Pickup</span><span><i class="twende-map-dot car"></i>Car taxi</span><span><i class="twende-map-dot bike"></i>Motorcycle taxi</span></div></div>
   `;
   const serviceGrid=home.querySelector(".service-grid");
+  if(serviceGrid)serviceGrid.classList.add("twende-ride-choice-collapsed");
   const bookingDialog=document.createElement("dialog");
   bookingDialog.id="twendeBookingDialog";
   bookingDialog.className="twende-booking-dialog";
@@ -552,13 +553,15 @@
   }
   function addSearch(inputId,resultsId,onSelect){
     const input=$("#"+inputId),results=$("#"+resultsId);let timer=null,searchVersion=0;
-    input.addEventListener("focus",()=>{if(input.value.trim().length<1){results.replaceChildren(...(window.TWENDE_MUFUMBWE_LOCATION_NAMES||[]).map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().startsWith(n))||matches[0]||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};onSelect(p);});return b;}));results.hidden=false;}});
+    const showAll=()=>{const names=window.TWENDE_MUFUMBWE_LOCATION_NAMES||[];results.replaceChildren(...names.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===n)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};await onSelect(p);}catch(e){setStatus(e.message||"Could not select this location.");}});return b;}));results.hidden=!names.length;};
+    input.addEventListener("focus",()=>{if(inputId==="twendeDestinationSearch"||input.value.trim().length<1)showAll();});
+    input.addEventListener("click",()=>{if(inputId==="twendeDestinationSearch"&&results.hidden)showAll();});
     input.addEventListener("input",()=>{
       clearTimeout(timer);
       const q=input.value.trim(),version=++searchVersion;
       if(q.length<1){results.replaceChildren();results.hidden=true;return;}
       const local=(window.TWENDE_MUFUMBWE_LOCATION_NAMES||[]).filter(name=>name.toLowerCase().includes(q.toLowerCase())).slice(0,12);
-      results.replaceChildren(...local.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().startsWith(n))||matches[0]||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};onSelect(p);}catch(e){setStatus(e.message);}});return b;}));
+      results.replaceChildren(...local.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===n)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};onSelect(p);}catch(e){setStatus(e.message);}});return b;}));
       results.hidden=!local.length;
       timer=setTimeout(async()=>{
         try{
@@ -667,6 +670,7 @@
     setStatus("Route confirmed. Showing online car taxis and motorcycle taxis with their fares.");
     showChoiceStep();
   });
+  $("#twendeDestinationToggle")?.addEventListener("click",()=>{const input=$("#twendeDestinationSearch");input.focus();const results=$("#twendeDestinationResults");if(results.hidden){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}});
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
     $("#ridePickup").value=value;
@@ -683,7 +687,7 @@
       userPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendePickupCoords=userPoint;
       delete $("#ridePickup").dataset.twendePinRequired;
       $("#twendeMapDetails").hidden=false;await ensureMap();showPickup();if(destinationPoint)await drawRoute().catch(()=>{});
-      setStatus("Pickup selected. Choose your destination, then proceed.");
+      setStatus("Pickup selected. Choose your drop-off location from the Mufumbwe list, then proceed.");
     }else{
       userPoint=null;window.twendePickupCoords=null;$("#ridePickup").dataset.twendePinRequired="true";
       $("#twendeMapDetails").hidden=false;await ensureMap();activePinMode="pickup";map.setView(fallbackCenter,14);
