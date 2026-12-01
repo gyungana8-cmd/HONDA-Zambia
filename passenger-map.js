@@ -78,7 +78,7 @@
   panel.innerHTML=`
     <div class="twende-booking-fields">
       <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
-      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><select class="twende-destination-input" id="twendeDestinationSearch" aria-label="Choose your drop-off location"><option value="">Choose your drop-off location</option></select></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="text" readonly autocomplete="off" placeholder="Choose your drop-off location" aria-label="Tap to choose your drop-off location"></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
     <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Proceed</button>
@@ -744,39 +744,24 @@
     }
   });
 
-  // Self-contained Mufumbwe directory fallback: do not depend on script load timing.
+
+  // Tap-to-open custom list. Avoid native Android select popups, which in
+  // this WebView displayed only the placeholder despite dynamic options.
   const TWENDE_DESTINATION_DIRECTORY=["Boma / Town Centre","Boma Rural Health Centre","Chief Chizela's Palace","Chizela","Chizela Primary School","Council Compound","Dongwe","FTC","Jairos Fumpa","Jairos Fumpa Secondary School","Jivundu","Jivundu Health Post","Jolly Bees School","Kabanda","Kabanda RHC","Kabanga Health Post","Kabipupu","Kabipupu RHC","Kajeje Community School","Kakilufya Primary School","Kalambo","Kalambu","Kalende","Kalende Bible College","Kalende Rural Health Post","Kalengwa","Kalengwa Health Centre","Kalengwa Mine","Kalongelo Health Post","Kamabuta","Kamayembe School Site","Kamazovu Health Post","Kaminzekenzeke","Kaminzekenzeke Day Secondary School","Kaminzekenzeke Health Centre","Kamipingo Community School","Kasange Community School","Kashima East","Kashima Health Centre","Kashima West","Kawama Health Post","Kikonge","Kikonge Gold Mining Area","Kikonge Health Post","Kilale","Lalafuta","Lalafuta Health Post","Lubilo Health Post","Lumwe Health Post","Lumwe West Community School","Matushi","Matushi Health Centre","Matushi Police Post","Miluji","Miluji Health Post","Mpasela Malangulusha School","Mufumbwe Boarding School","Mufumbwe Day Secondary School","Mufumbwe District Administration Office","Mufumbwe District Health Office","Mufumbwe District Hospital","Mufumbwe Health Centre (HAHC)","Mufumbwe Main Market","Mufumbwe Police Station","Mufumbwe Secondary School","Mufumbwe Town Council Civic Centre","Mufumbwe Youth and Skills Development Centre","Munyambala","Munyambala RHC","Mushima","Mushima Health Centre","Mushima Police Post","Musonweji","Musonweji Health Post","Ndunga Primary School","Nyansonso Health Post","Shimpandanga","Shongwa","Shukwe","Shukwe Day Secondary School","Shukwe Health Post","Shungulu Health Post","Wishimanga Health Post","ZAWA","ZESCO","Zone A","Zone C"];
-  const destinationSelect=$("#twendeDestinationSearch");
-  function populateDestinationOptions(){
-    const source=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)&&window.TWENDE_MUFUMBWE_LOCATION_NAMES.length
-      ?window.TWENDE_MUFUMBWE_LOCATION_NAMES:TWENDE_DESTINATION_DIRECTORY;
-    const current=destinationSelect.value;
-    destinationSelect.replaceChildren(new Option("Choose your drop-off location",""));
-    source.forEach(name=>destinationSelect.add(new Option(name,name)));
-    if(current&&source.includes(current))destinationSelect.value=current;
-    destinationSelect.dataset.optionCount=String(source.length);
+  if(!Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)||!window.TWENDE_MUFUMBWE_LOCATION_NAMES.length){
+    window.TWENDE_MUFUMBWE_LOCATION_NAMES=TWENDE_DESTINATION_DIRECTORY.slice();
   }
-  populateDestinationOptions();
-  destinationSelect.addEventListener("pointerdown",populateDestinationOptions);
-  destinationSelect.addEventListener("click",populateDestinationOptions);
-  destinationSelect.addEventListener("focus",()=>{
-    populateDestinationOptions();
-    $("#twendeMapDetails").hidden=false;
-    ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120))
-      .catch(error=>setStatus("The location list is available. Map tiles need an internet connection."));
-  });
-  destinationSelect.addEventListener("change",async()=>{
-    const name=destinationSelect.value;
-    $("#rideDestination").value=name;
-    destinationPoint=null;window.twendeDestinationCoords=null;
-    if(!name){delete $("#rideDestination").dataset.twendePinRequired;syncProceedState();return;}
-    const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-    const known=await searchPlaces(name).catch(()=>[]);
-    const target=normalized(name);
-    const place=known.find(item=>normalized(item.label.split(",")[0])===target)
-      ||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};
+  const destinationInput=$("#twendeDestinationSearch");
+  destinationInput.readOnly=true;
+  addSearch("twendeDestinationSearch","twendeDestinationResults",async place=>{
     try{await selectDestination(place);}
     catch(error){setStatus(error.message||"Could not select this drop-off location.");}
+  });
+  destinationInput.addEventListener("click",()=>{
+    $("#twendeDestinationResults").hidden=false;
+    $("#twendeMapDetails").hidden=false;
+    ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120))
+      .catch(()=>setStatus("The Chizela location list is open. Check your internet connection for map tiles."));
   });
   // Quick destination cards select a coordinate-backed place and reveal taxi choices.
   // A quick-book shortcut is a GPS-backed PICKUP point. The next action
