@@ -268,3 +268,10 @@ a[href*="wa.me"].twende-whatsapp-action{background:#25D366!important;color:#fff!
 .twende-destination-results{max-height:42vh;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;background:#fff;box-shadow:0 8px 24px #00000012;padding:4px;z-index:5}.twende-destination-results button{display:flex;align-items:center;gap:10px;min-height:48px;padding:12px 14px;border:0;border-bottom:1px solid #edf0ee;border-radius:8px;background:#fff;font-size:14px}.twende-destination-results button:before{content:"⌖";color:#08783d;font-size:18px}.twende-destination-toggle{border:0;background:transparent;color:#52605a;font-size:22px;padding:0 12px;min-width:42px;min-height:48px}
 /* TWENDE passenger home now uses one Book a Ride flow; remove duplicate Choose a Ride cards. */
 body.passenger-mode #ride-services .service-grid.twende-ride-choice-collapsed{display:none!important}
+
+/* Android WebView: visible tap-to-select drop-off directory */
+body.passenger-mode #twendeDestinationResults{position:relative!important;display:block;max-height:38vh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #dce5df;border-radius:14px;box-shadow:0 8px 24px #0002;padding:5px;z-index:99999}
+body.passenger-mode #twendeDestinationResults[hidden]{display:none!important}
+body.passenger-mode #twendeDestinationResults button{display:flex;width:100%;min-height:50px;align-items:center;text-align:left;padding:12px 14px;background:#fff;border:0;border-bottom:1px solid #edf0ee;color:#20272b;font-size:15px;cursor:pointer;pointer-events:auto}
+body.passenger-mode #twendeDestinationResults button:before{content:"⌖";color:#08783d;margin-right:10px}
+body.passenger-mode #twendeDestinationSearch{cursor:pointer!important}
