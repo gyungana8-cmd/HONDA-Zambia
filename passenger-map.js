@@ -77,8 +77,8 @@
   
   panel.innerHTML=`
     <div class="twende-booking-fields">
-      <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
-      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" autocapitalize="words" placeholder="Type or tap to choose a Chizela destination" aria-label="Search Chizela and Mufumbwe drop-off locations"><button type="button" id="twendeDestinationToggle" aria-label="Show all drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Type or choose your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" autocapitalize="words" placeholder="Type or choose your drop-off location" aria-label="Search Chizela and Mufumbwe drop-off locations"><button type="button" id="twendeDestinationToggle" aria-label="Show all drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
     <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Proceed</button>
@@ -757,6 +757,29 @@
     try{await selectDestination(place);}
     catch(error){setStatus(error.message||"Could not select this drop-off location.");}
   });
+  // Passenger can choose pickup from the same searchable Mufumbwe directory.
+  addSearch("twendePickupSearch","twendePickupResults",async place=>{
+    try{
+      const label=place.label;
+      if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
+        await requireMufumbwePoint(place,"Pickup");
+        userPoint={lat:Number(place.lat),lng:Number(place.lng),label};
+        window.twendePickupCoords=userPoint;
+        delete $("#ridePickup").dataset.twendePinRequired;
+      }else{
+        userPoint=null;window.twendePickupCoords=null;
+        $("#ridePickup").dataset.twendePinRequired="true";
+        activePinMode="pickup";
+      }
+      $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
+      $("#twendePickupSearch").value=label;
+      $("#twendeMapDetails").hidden=false;await ensureMap();
+      if(userPoint){showPickup();map.setView([userPoint.lat,userPoint.lng],15);}
+      else{map.setView(fallbackCenter,14);setStatus("Pickup selected. Tap its exact position on the map inside Mufumbwe District to confirm the GPS pin.");}
+      syncProceedState();
+      if(userPoint)setStatus("Pickup selected. Now choose your destination.");
+    }catch(error){setStatus(error.message||"Could not select this pickup location.");}
+  });
   destinationInput.addEventListener("focus",()=>{
     $("#twendeMapDetails").hidden=false;
     ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120))
@@ -766,53 +789,24 @@
   // A quick-book shortcut is a GPS-backed PICKUP point. The next action
   // is always to choose a Mufumbwe drop-off point; never infer a pickup from
   // the phone's last/global geocoder result.
+  // Quick Book cards are destinations; passenger selects pickup separately.
   window.twendeSelectQuickDestination=async name=>{
     window.twendeOpenBookingDialog?.();
-    setStatus("Checking the approved Mufumbwe GPS directory for "+name+"…");
     try{
       const matches=await searchPlaces(name);
       const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
       const target=normalized(name);
       const place=matches.find(item=>{
-        const label=normalized(item.label);
-        return label.startsWith(target)||target.startsWith(label)||target.split(" ").every(word=>label.includes(word));
-      })||null;
-      if(!place){
-        // Keep the user's requested shortcut usable even when its named venue
-        // has no directory pin yet. Require the passenger to place the pin
-        // manually inside the Mufumbwe boundary; never invent coordinates.
-        userPoint=null;window.twendePickupCoords=null;
-        destinationPoint=null;window.twendeDestinationCoords=null;
-        $("#ridePickup").value=name;
-        $("#twendePickupSearch").value=name;
-        $("#ridePickup").dataset.twendePinRequired="true";
-        $("#rideDestination").value="";$("#twendeDestinationSearch").value="";
-        $("#twendeMapDetails").hidden=false;
-        activePinMode="pickup";
-        await ensureMap();
-        map.setView(fallbackCenter,14);
-        syncProceedState();
-        setStatus("No saved GPS pin for "+name+". Tap the exact venue location on the map to confirm this pickup inside Mufumbwe District.");
-        return null;
-      }
-      await requireMufumbwePoint(place,"Selected pickup");
-      userPoint={lat:Number(place.lat),lng:Number(place.lng),label:place.label};
-      window.twendePickupCoords=userPoint;
-      destinationPoint=null;window.twendeDestinationCoords=null;
-      $("#ridePickup").value=place.label;delete $("#ridePickup").dataset.twendePinRequired;
-      $("#twendePickupSearch").value=place.label;
-      $("#rideDestination").value="";delete $("#rideDestination").dataset.twendePinRequired;
-      $("#twendeDestinationSearch").value="";
-      $("#twendeDestinationResults").replaceChildren();$("#twendeDestinationResults").hidden=true;
+        const label=normalized(item.label.split(",")[0]);
+        return label===target||label.startsWith(target)||target.startsWith(label);
+      })||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};
+      await selectDestination(place);
       $("#twendeMapDetails").hidden=false;
-      await ensureMap();showPickup();map.setView([userPoint.lat,userPoint.lng],15);
-      setStatus("Pickup set to "+place.label+". Now select your Mufumbwe drop-off location, or set its pin inside the district.");
-      syncProceedState();
-      $("#twendeDestinationSearch").focus();
-      if(serviceGrid)serviceGrid.classList.remove("twende-ride-choice-collapsed");
-      return userPoint;
+      $("#twendePickupSearch").focus();
+      setStatus("Destination selected: "+name+". Now choose your pickup point from the Mufumbwe list.");
+      return place;
     }catch(error){
-      setStatus(error.message||"Could not prepare this Mufumbwe pickup. Please try again.");
+      setStatus(error.message||"Could not select this destination. Please choose it from the searchable list.");
       return null;
     }
   };
