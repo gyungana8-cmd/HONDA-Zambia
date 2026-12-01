@@ -77,8 +77,8 @@
   
   panel.innerHTML=`
     <div class="twende-booking-fields">
-      <label class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></label>
-      <label class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Choose your drop-off location" aria-label="Choose a drop-off location from the Mufumbwe directory"><button type="button" id="twendeDestinationToggle" class="twende-destination-toggle" aria-label="Show all Mufumbwe drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></label>
+      <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Select your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" placeholder="Choose your drop-off location" aria-label="Choose a drop-off location from the Mufumbwe directory"><button type="button" id="twendeDestinationToggle" class="twende-destination-toggle" aria-label="Show all Mufumbwe drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
     <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Find Available Riders</button>
@@ -211,7 +211,8 @@
   window.twendeOpenBookingDialog=()=>{
     showRouteStep();
     if(!bookingDialog.open)bookingDialog.showModal();
-    setTimeout(()=>{if(map)map.invalidateSize(true);},180);
+    $("#twendeMapDetails").hidden=false;
+    setTimeout(async()=>{try{await ensureMap();map.invalidateSize(true);if(userPoint){showPickup();map.setView([userPoint.lat,userPoint.lng],14);}}catch(error){setStatus(error.message||"Map could not load. Check your internet connection.");}},220);
   };
   window.twendeCloseBookingDialog=()=>{if(bookingDialog.open)bookingDialog.close();};
 
@@ -219,8 +220,8 @@
   const setStatus=s=>{if(status)status.textContent=s;};
   const proceedButton=$("#twendeFindRiders");
   const syncProceedState=()=>{
-    const pickup=($("#ridePickup")?.value||$("#twendePickupSearch")?.value||"").trim();
-    const destination=($("#rideDestination")?.value||$("#twendeDestinationSearch")?.value||"").trim();
+    const pickup=($("#twendePickupSearch")?.value||"").trim();
+    const destination=($("#twendeDestinationSearch")?.value||"").trim();
     const ready=Boolean(pickup&&destination);
     if(proceedButton){
       proceedButton.disabled=!ready;
@@ -553,7 +554,8 @@
   }
   function addSearch(inputId,resultsId,onSelect){
     const input=$("#"+inputId),results=$("#"+resultsId);let timer=null,searchVersion=0;
-    const showAll=()=>{const names=window.TWENDE_MUFUMBWE_LOCATION_NAMES||[];results.replaceChildren(...names.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===n)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};await onSelect(p);}catch(e){setStatus(e.message||"Could not select this location.");}});return b;}));results.hidden=!names.length;};
+    const makeOption=(name,place)=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("pointerdown",event=>event.preventDefault());b.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();searchVersion++;input.value=place?.label||name;results.replaceChildren();results.hidden=true;try{await onSelect(place||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true});}catch(e){setStatus(e.message||"Could not select this location.");}});return b;};
+    const showAll=()=>{const names=window.TWENDE_MUFUMBWE_LOCATION_NAMES||[];results.replaceChildren(...names.map(name=>makeOption(name,null)));results.hidden=!names.length;};
     input.addEventListener("focus",()=>showAll());
     input.addEventListener("click",()=>showAll());
     input.addEventListener("input",()=>{
@@ -561,7 +563,7 @@
       const q=input.value.trim(),version=++searchVersion;
       if(q.length<1){showAll();return;}
       const local=(window.TWENDE_MUFUMBWE_LOCATION_NAMES||[]).filter(name=>name.toLowerCase().includes(q.toLowerCase()));
-      results.replaceChildren(...local.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===n)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};onSelect(p);}catch(e){setStatus(e.message);}});return b;}));
+      results.replaceChildren(...local.map(name=>makeOption(name,null)));
       results.hidden=!local.length;
       timer=setTimeout(async()=>{
         try{
@@ -570,9 +572,7 @@
           const merged=new Map();for(const p of places)merged.set(p.label.toLowerCase(),p);
           for(const name of local){const key=name.toLowerCase();if(![...merged.keys()].some(k=>k.startsWith(key)))merged.set(key,{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true});}
           results.replaceChildren(...[...merged.values()].slice(0,60).map(p=>{
-            const b=document.createElement("button");b.type="button";b.textContent=p.label;b.setAttribute("role","option");
-            b.addEventListener("click",()=>{searchVersion++;input.value=p.label;results.replaceChildren();results.hidden=true;onSelect(p);});
-            return b;
+            return makeOption(p.label.split(",")[0],p);
           }));
           if(!merged.size){const p=document.createElement("p");p.className="muted";p.textContent="No matching places in the Mufumbwe directory.";results.replaceChildren(p);results.hidden=false;}
         }catch(e){if(version===searchVersion)setStatus(e.message);}
@@ -696,8 +696,10 @@
   });
   $("#twendeDestinationSearch").addEventListener("input",()=>{
     const typed=$("#twendeDestinationSearch").value.trim();
-    if(typed){$("#rideDestination").value=typed;}
-    else{$("#rideDestination").value="";destinationPoint=null;window.twendeDestinationCoords=null;}
+    $("#rideDestination").value=typed;
+    destinationPoint=null;window.twendeDestinationCoords=null;
+    if(typed)$("#rideDestination").dataset.twendePinRequired="true";else delete $("#rideDestination").dataset.twendePinRequired;
+    syncProceedState();
   });
   addSearch("twendeDestinationSearch","twendeDestinationResults",async place=>{
     const label=place.label;
