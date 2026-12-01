@@ -129,7 +129,7 @@
  // Delegate clicks from the actual homepage directory. The directory is
  // created after passenger-map.js, so listening on the booking dialog misses
  // these homepage taps and made the shortcut cards appear unresponsive.
- panel.querySelector(".twende-directory-grid")?.addEventListener("click",event=>{
+ document.querySelector("#twendePassengerWelcome .twende-directory-grid")?.addEventListener("click",event=>{
   const button=event.target.closest("[data-twende-place]");
   if(!button)return;
   event.preventDefault();
