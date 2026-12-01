@@ -751,6 +751,35 @@
     syncProceedState();
   });
   addSearch("twendeDestinationSearch","twendeDestinationResults",selectDestination);
+
+  // Android WebView does not reliably focus the search input when its adjacent
+  // chevron is tapped. Bind the chevron directly and render the full directory.
+  $("#twendeDestinationToggle").addEventListener("click",async event=>{
+    event.preventDefault();event.stopPropagation();
+    const input=$("#twendeDestinationSearch"),results=$("#twendeDestinationResults");
+    const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)?window.TWENDE_MUFUMBWE_LOCATION_NAMES:[];
+    if(!results.hidden){results.hidden=true;return;}
+    input.value="";
+    $("#rideDestination").value="";
+    destinationPoint=null;window.twendeDestinationCoords=null;
+    delete $("#rideDestination").dataset.twendePinRequired;
+    results.replaceChildren(...names.map(name=>makeLocationOption(name)));
+    results.hidden=false;
+    results.scrollTop=0;
+    $("#twendeMapDetails").hidden=false;
+    try{
+      await ensureMap();
+      setTimeout(()=>{map.invalidateSize(true);map.setView(fallbackCenter,14);if(userPoint)showPickup();},120);
+      setStatus("Choose your drop-off from the Chizela and Mufumbwe location list.");
+    }catch(error){
+      setStatus("Location list is open. The Chizela map could not load; check your internet connection.");
+    }
+  });
+  $("#twendeDestinationSearch").addEventListener("click",()=>{
+    const results=$("#twendeDestinationResults");
+    if(results.hidden)$("#twendeDestinationSearch").dispatchEvent(new Event("focus"));
+  });
+
   // Quick destination cards select a coordinate-backed place and reveal taxi choices.
   // A quick-book shortcut is a GPS-backed PICKUP point. The next action
   // is always to choose a Mufumbwe drop-off point; never infer a pickup from
