@@ -591,9 +591,9 @@
       if(destinationPoint)await drawRoute().catch(()=>{});
       setStatus("Pickup selected. Your destination is set; proceed to see nearby TWENDE taxis.");
     }else{
-      userPoint=null;window.twendePickupCoords=null;$("#ridePickup").dataset.twendePinRequired="true";activePinMode="pickup";
-      $("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,14);
-      setStatus("Pickup name selected. Tap its exact position on the Chizela map to confirm the GPS pin.");
+      userPoint=null;window.twendePickupCoords=null;$("#ridePickup").dataset.twendePinRequired="true";
+      if(quickBookMode)setStatus("Pickup selected. This location needs a verified GPS pin before a route can be calculated.");
+      else{activePinMode="pickup";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,14);setStatus("Pickup name selected. Tap its exact position on the Chizela map to confirm the GPS pin.");}
     }
     syncProceedState();
   }
@@ -778,7 +778,7 @@
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
     $("#ridePickup").value=value;
-    userPoint=null;window.twendePickupCoords=null;
+    if(!value){userPoint=null;window.twendePickupCoords=null;}
     if(value)$("#ridePickup").dataset.twendePinRequired="true";
     else delete $("#ridePickup").dataset.twendePinRequired;
     syncProceedState();
@@ -810,25 +810,52 @@
   // is always to choose a Mufumbwe drop-off point; never infer a pickup from
   // the phone's last/global geocoder result.
   // Quick Book cards are destinations; passenger selects pickup separately.
-  window.twendeSelectQuickDestination=async name=>{
-    window.twendeOpenBookingDialog?.();
-    try{
-      const matches=await searchPlaces(name);
-      const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      const target=normalized(name);
-      const place=matches.find(item=>{
-        const label=normalized(item.label.split(",")[0]);
-        return label===target||label.startsWith(target)||target.startsWith(label);
-      })||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};
-      await selectDestination(place);
-      $("#twendeMapDetails").hidden=false;
-      $("#twendePickupSearch").focus();
-      setStatus("Destination selected: "+name+". Now choose your pickup point from the Mufumbwe list.");
-      return place;
-    }catch(error){
-      setStatus(error.message||"Could not select this destination. Please choose it from the searchable list.");
-      return null;
+  // Kahonda-style destination-first Quick Book.
+  let quickBookMode=false;
+  const quickPickupBanner=()=>{
+    let banner=$("#twendeQuickPickupDestination");
+    if(!banner){
+      banner=document.createElement("div");banner.id="twendeQuickPickupDestination";
+      banner.style.cssText="margin:0 0 14px;padding:13px 15px;border:1px solid #b8dfce;border-radius:16px;background:#e8f5ee;color:#145b40;font-weight:650";
+      const field=$("#twendePickupSearch")?.closest(".twende-booking-field");
+      if(field)field.parentElement.insertBefore(banner,field);
     }
+    return banner;
+  };
+  const resetQuickBookForm=()=>{
+    quickBookMode=false;
+    const dest=$("#twendeDestinationSearch")?.closest(".twende-booking-field");if(dest)dest.hidden=false;
+    const pins=panel.querySelector(".twende-pin-actions");if(pins)pins.hidden=false;
+    const heading=$("#twendeBookingTitle");if(heading)heading.textContent="Book a Ride";
+    const description=bookingDialog.querySelector(".twende-booking-dialog-head p");if(description)description.textContent="Set your pickup and destination, then proceed.";
+    const label=$("#twendePickupSearch")?.closest(".twende-booking-field")?.querySelector("span");if(label)label.textContent="🟢 Pickup location";
+    const pickup=$("#twendePickupSearch");if(pickup)pickup.placeholder="Choose your pickup point from Chizela locations";
+    const banner=$("#twendeQuickPickupDestination");if(banner)banner.remove();
+  };
+  window.twendeSelectQuickDestination=async name=>{
+    resetQuickBookForm();quickBookMode=true;window.twendeOpenBookingDialog?.();
+    const dest=$("#twendeDestinationSearch")?.closest(".twende-booking-field");if(dest)dest.hidden=true;
+    const pins=panel.querySelector(".twende-pin-actions");if(pins)pins.hidden=true;
+    const mapDetails=$("#twendeMapDetails");if(mapDetails)mapDetails.hidden=true;
+    const heading=$("#twendeBookingTitle");if(heading)heading.textContent="Enter your pickup point";
+    const description=bookingDialog.querySelector(".twende-booking-dialog-head p");if(description)description.textContent="Your destination is selected. Choose your current pickup location from the list.";
+    const label=$("#twendePickupSearch")?.closest(".twende-booking-field")?.querySelector("span");if(label)label.textContent="🟢 Current pickup location";
+    const pickup=$("#twendePickupSearch");pickup.value="";pickup.placeholder="Select your pickup point";
+    const results=$("#twendePickupResults");results.hidden=true;results.replaceChildren();
+    quickPickupBanner().textContent="📍 Destination: "+name;
+    $("#rideDestination").value=name;$("#twendeDestinationSearch").value=name;
+    destinationPoint=null;window.twendeDestinationCoords=null;delete $("#rideDestination").dataset.twendePinRequired;
+    try{
+      const place=await resolveDirectoryPlace(name);
+      if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
+        await requireMufumbwePoint(place,"Drop-off");
+        destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label:place.label};window.twendeDestinationCoords=destinationPoint;
+        $("#rideDestination").value=place.label;$("#twendeDestinationSearch").value=place.label;
+      }else $("#rideDestination").dataset.twendePinRequired="true";
+    }catch(error){console.warn("TWENDE quick destination geocoding:",error);}
+    userPoint=null;window.twendePickupCoords=null;$("#ridePickup").value="";
+    syncProceedState();setStatus("Destination selected: "+name+". Choose your current pickup location from the list.");
+    pickup.focus({preventScroll:true});renderNativeWebViewLocationList("pickup","");
   };
   // Reliable native-WebView dropdown: render the complete local directory immediately,
   // before any geocoding or map request. This keeps the list usable offline and on Android.
