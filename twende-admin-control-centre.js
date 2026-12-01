@@ -162,19 +162,20 @@
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
       L.marker(center).addTo(map).bindPopup("<strong>Chizela</strong><br>User-supplied Google Maps reference point<br>-13.1388305, 24.9991116").openPopup();
       const directory=Array.isArray(window.TWENDE_MUFUMBWE_DESTINATIONS)?window.TWENDE_MUFUMBWE_DESTINATIONS:[];
-      const nearby=directory.filter(place=>{
+      const mappedLocations=directory.filter(place=>{
         const lat=Number(place.latitude),lng=Number(place.longitude);
-        if(!Number.isFinite(lat)||!Number.isFinite(lng)||!place.name)return false;
-        const rad=x=>x*Math.PI/180, dLat=rad(lat-center[0]),dLng=rad(lng-center[1]);
-        const h=Math.sin(dLat/2)**2+Math.cos(rad(center[0]))*Math.cos(rad(lat))*Math.sin(dLng/2)**2;
-        return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))<=5;
+        return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&place.name;
       });
-      nearby.forEach(place=>{
-        const marker=L.circleMarker([Number(place.latitude),Number(place.longitude)],{radius:7,color:"#8a6500",weight:2,fillColor:"#ffcc00",fillOpacity:.9}).addTo(map);
-        marker.bindPopup("<strong>"+esc(place.name)+"</strong><br>Directory location · field verification required");
+      const mapBounds=L.latLngBounds([center]);
+      mappedLocations.forEach(place=>{
+        const position=[Number(place.latitude),Number(place.longitude)];
+        const marker=L.circleMarker(position,{radius:7,color:"#8a6500",weight:2,fillColor:"#ffcc00",fillOpacity:.9}).addTo(map);
+        marker.bindPopup("<strong>"+esc(place.name)+"</strong><br>Directory location · "+esc(place.category||"Location")+"<br>Coordinates require on-the-ground verification");
+        mapBounds.extend(position);
       });
+      if(mapBounds.isValid())map.fitBounds(mapBounds,{padding:[28,28],maxZoom:15});
       setTimeout(()=>map.invalidateSize(),150);
-      status.textContent="Chizela map loaded. "+nearby.length+" nearby directory location(s) shown where coordinates are available.";
+      status.textContent="Map loaded. All "+mappedLocations.length+" directory locations with valid coordinates are displayed. The Chizela reference pin is also shown.";
     }catch(error){
       console.warn("TWENDE Chizela admin map:",error);
       status.textContent="The Chizela map could not load. Check the internet connection and refresh the Administrator Control Centre.";
