@@ -752,16 +752,15 @@
     window.TWENDE_MUFUMBWE_LOCATION_NAMES=TWENDE_DESTINATION_DIRECTORY.slice();
   }
   const destinationInput=$("#twendeDestinationSearch");
-  destinationInput.readOnly=true;
+  destinationInput.readOnly=false;
   addSearch("twendeDestinationSearch","twendeDestinationResults",async place=>{
     try{await selectDestination(place);}
     catch(error){setStatus(error.message||"Could not select this drop-off location.");}
   });
-  destinationInput.addEventListener("click",()=>{
-    $("#twendeDestinationResults").hidden=false;
+  destinationInput.addEventListener("focus",()=>{
     $("#twendeMapDetails").hidden=false;
     ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120))
-      .catch(()=>setStatus("The Chizela location list is open. Check your internet connection for map tiles."));
+      .catch(()=>setStatus("The Chizela location list is available; map tiles need an internet connection."));
   });
   // Quick destination cards select a coordinate-backed place and reveal taxi choices.
   // A quick-book shortcut is a GPS-backed PICKUP point. The next action
