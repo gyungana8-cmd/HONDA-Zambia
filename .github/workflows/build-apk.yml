@@ -406,8 +406,8 @@ jobs:
           if (!css.includes('background:#25D366!important;color:#fff!important')) throw new Error('WhatsApp support button must use official WhatsApp green.');
           if (!css.includes('body.operator-mode.passenger-mode #ride-services{')) throw new Error('Authenticated passenger dashboard visibility fix is missing.');
           if (!fares.includes('outside Mufumbwe District')) throw new Error('Fare calculation does not reject out-of-district coordinates.');
-          if (!welcome.includes('Set as pickup point')) throw new Error('Quick-book shortcuts are not labelled as pickup points.');
-          console.log('Verified Mufumbwe geofence, GPS-backed quick pickup, explicit drop-off, live online car/motorcycle discovery, separate fares and WhatsApp branding.');
+          if (!welcome.includes('Set as destination')) throw new Error('Quick-book shortcuts are not labelled as destinations.');
+          console.log('Verified Mufumbwe geofence, destination quick-book cards, searchable pickup and explicit route selection, live online car/motorcycle discovery, separate fares and WhatsApp branding.');
           NODE
 
       - name: Build Android APK
