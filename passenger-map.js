@@ -552,6 +552,37 @@
     return [...unique.values()].sort((a,b)=>b._score-a._score||a.label.localeCompare(b.label))
       .slice(0,12).map(({_score,...place})=>place);
   }
+  function makeLocationOption(name){
+    const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");
+    b.addEventListener("pointerdown",event=>event.preventDefault());
+    b.addEventListener("click",async event=>{
+      event.preventDefault();event.stopPropagation();
+      const input=$("#twendeDestinationSearch"),results=$("#twendeDestinationResults");
+      input.value=name;results.hidden=true;results.replaceChildren();
+      try{
+        const matches=await searchPlaces(name),normalized=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+        const place=matches.find(item=>item.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===normalized)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};
+        await selectDestination(place);
+      }catch(error){setStatus(error.message||"Could not select this drop-off location.");}
+    });return b;
+  }
+  async function selectDestination(place){
+    const label=place.label;
+    $("#rideDestination").value=label;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
+    $("#twendeDestinationSearch").value=label;syncProceedState();
+    if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
+      await requireMufumbwePoint(place,"Drop-off");destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendeDestinationCoords=destinationPoint;
+      delete $("#rideDestination").dataset.twendePinRequired;
+      $("#twendeMapDetails").hidden=false;await ensureMap();showPickup();showDestination();
+      if(userPoint)map.fitBounds([[userPoint.lat,userPoint.lng],[destinationPoint.lat,destinationPoint.lng]],{padding:[30,30]});
+      setStatus("Drop-off selected. Confirm the route and proceed.");
+    }else{
+      destinationPoint=null;window.twendeDestinationCoords=null;$("#rideDestination").dataset.twendePinRequired="true";
+      $("#twendeMapDetails").hidden=false;await ensureMap();activePinMode="destination";
+      map.setView(userPoint?[userPoint.lat,userPoint.lng]:fallbackCenter,14);
+      setStatus("Drop-off selected. Tap the exact destination on the map to confirm its GPS pin.");
+    }
+  }
   function addSearch(inputId,resultsId,onSelect){
     const input=$("#"+inputId),results=$("#"+resultsId);let timer=null,searchVersion=0;
     const makeOption=(name,place)=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("pointerdown",event=>event.preventDefault());b.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();searchVersion++;input.value=place?.label||name;results.replaceChildren();results.hidden=true;try{await onSelect(place||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true});}catch(e){setStatus(e.message||"Could not select this location.");}});return b;};
@@ -679,7 +710,16 @@
     if(!status?.textContent.includes("Road distance service"))setStatus("Route confirmed. Showing online car taxis and motorcycle taxis with their fares.");
     showChoiceStep();
   });
-  $("#twendeDestinationToggle")?.addEventListener("click",()=>{const input=$("#twendeDestinationSearch");input.focus();const results=$("#twendeDestinationResults");if(results.hidden){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}});
+  $("#twendeDestinationToggle")?.addEventListener("click",event=>{
+    event.preventDefault();
+    const input=$("#twendeDestinationSearch"),results=$("#twendeDestinationResults");
+    if(!results.hidden){results.hidden=true;return;}
+    input.value="";$("#rideDestination").value="";destinationPoint=null;window.twendeDestinationCoords=null;syncProceedState();
+    const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)?window.TWENDE_MUFUMBWE_LOCATION_NAMES:[];
+    results.replaceChildren(...names.map(name=>makeLocationOption(name)));
+    if(!names.length){const note=document.createElement("p");note.textContent="Location list is loading. Please tap again in a moment.";results.replaceChildren(note);}
+    results.hidden=false;
+  });
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
     $("#ridePickup").value=value;
@@ -710,21 +750,7 @@
     if(typed)$("#rideDestination").dataset.twendePinRequired="true";else delete $("#rideDestination").dataset.twendePinRequired;
     syncProceedState();
   });
-  addSearch("twendeDestinationSearch","twendeDestinationResults",async place=>{
-    const label=place.label;
-    $("#rideDestination").value=label;$("#rideDestination").dispatchEvent(new Event("change",{bubbles:true}));
-    syncProceedState();
-    if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
-      destinationPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendeDestinationCoords=destinationPoint;
-      delete $("#rideDestination").dataset.twendePinRequired;
-      if(userPoint){try{await ensureMap();showPickup();showDestination();map.fitBounds([[userPoint.lat,userPoint.lng],[destinationPoint.lat,destinationPoint.lng]],{padding:[30,30]});await drawRoute();}catch(error){setStatus("Destination selected. Please confirm its drop-off pin on the map.");}}
-      else setStatus("Destination selected. Now set your pickup location.");
-    }else{
-      destinationPoint=null;window.twendeDestinationCoords=null;$("#rideDestination").dataset.twendePinRequired="true";
-      $("#twendeMapDetails").hidden=false;await ensureMap();activePinMode="destination";map.setView(userPoint?[userPoint.lat,userPoint.lng]:fallbackCenter,14);
-      setStatus("Destination selected. Its exact point needs confirmation on the map before a fare can be calculated.");
-    }
-  });
+  addSearch("twendeDestinationSearch","twendeDestinationResults",selectDestination);
   // Quick destination cards select a coordinate-backed place and reveal taxi choices.
   // A quick-book shortcut is a GPS-backed PICKUP point. The next action
   // is always to choose a Mufumbwe drop-off point; never infer a pickup from
