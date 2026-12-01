@@ -77,8 +77,8 @@
   
   panel.innerHTML=`
     <div class="twende-booking-fields">
-      <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="V273+2VQ, Chizela, Zambia" placeholder="Type or choose your pickup point"><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
-      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" autocapitalize="words" placeholder="Type or choose your drop-off location" aria-label="Search Chizela and Mufumbwe drop-off locations"><button type="button" id="twendeDestinationToggle" aria-label="Show all drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Drop-off location</span><div class="twende-field-control"><input class="twende-destination-input" id="twendeDestinationSearch" type="search" autocomplete="off" autocapitalize="words" placeholder="Choose your destination first" aria-label="Search Chizela and Mufumbwe drop-off locations"><button type="button" id="twendeDestinationToggle" aria-label="Show all drop-off locations">⌄</button></div><div class="twende-destination-results" id="twendeDestinationResults" role="listbox" hidden></div></div>
+      <div class="twende-booking-field"><span>🟢 Pickup location</span><div class="twende-field-control"><input id="twendePickupSearch" type="text" autocomplete="off" value="" placeholder="Choose your pickup point from Chizela locations" aria-label="Search pickup locations in Chizela and Mufumbwe"><button type="button" id="twendePickupToggle" aria-label="Show all pickup locations">⌄</button><button id="twendeLocateMe" type="button" aria-label="Use current GPS location">⌖</button></div><div class="twende-destination-results" id="twendePickupResults" role="listbox" hidden></div></div>
     </div>
     <div class="twende-pin-actions"><button type="button" id="twendeSetPickupPin">◎ Set pickup pin</button><button type="button" id="twendeSetDropoffPin">◎ Set drop-off pin</button></div>
     <button type="button" id="twendeFindRiders" class="twende-find-riders">➜ &nbsp; Proceed</button>
@@ -552,18 +552,45 @@
     return [...unique.values()].sort((a,b)=>b._score-a._score||a.label.localeCompare(b.label))
       .slice(0,12).map(({_score,...place})=>place);
   }
-  function makeLocationOption(name){
-    const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");
+  async function resolveDirectoryPlace(name){
+    const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const matches=await searchPlaces(name);
+    const target=normalize(name);
+    return matches.find(item=>normalize(item.label.split(",")[0])===target)
+      ||matches.find(item=>normalize(item.label.split(",")[0]).includes(target)||target.includes(normalize(item.label.split(",")[0])))
+      ||{label:name+", Chizela, Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};
+  }
+  async function selectPickupLocation(place){
+    const label=place.label;
+    $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
+    $("#twendePickupSearch").value=label;
+    if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
+      await requireMufumbwePoint(place,"Pickup");
+      userPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendePickupCoords=userPoint;
+      delete $("#ridePickup").dataset.twendePinRequired;
+      $("#twendeMapDetails").hidden=false;await ensureMap();showPickup();
+      map.setView([userPoint.lat,userPoint.lng],15);
+      if(destinationPoint)await drawRoute().catch(()=>{});
+      setStatus("Pickup selected. Your destination is set; proceed to see nearby TWENDE taxis.");
+    }else{
+      userPoint=null;window.twendePickupCoords=null;$("#ridePickup").dataset.twendePinRequired="true";activePinMode="pickup";
+      $("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,14);
+      setStatus("Pickup name selected. Tap its exact position on the Chizela map to confirm the GPS pin.");
+    }
+    syncProceedState();
+  }
+  function makeLocationOption(name,kind="destination"){
+    const b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("role","option");
     b.addEventListener("pointerdown",event=>event.preventDefault());
     b.addEventListener("click",async event=>{
       event.preventDefault();event.stopPropagation();
-      const input=$("#twendeDestinationSearch"),results=$("#twendeDestinationResults");
+      const input=$("#"+(kind==="pickup"?"twendePickupSearch":"twendeDestinationSearch"));
+      const results=$("#"+(kind==="pickup"?"twendePickupResults":"twendeDestinationResults"));
       input.value=name;results.hidden=true;results.replaceChildren();
       try{
-        const matches=await searchPlaces(name),normalized=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-        const place=matches.find(item=>item.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===normalized)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};
-        await selectDestination(place);
-      }catch(error){setStatus(error.message||"Could not select this drop-off location.");}
+        const place=await resolveDirectoryPlace(name);
+        if(kind==="pickup")await selectPickupLocation(place);else await selectDestination(place);
+      }catch(error){setStatus(error.message||"Could not select this "+kind+" location.");}
     });return b;
   }
   async function selectDestination(place){
@@ -720,6 +747,16 @@
     results.hidden=false;
     input.focus({preventScroll:true});
   });
+  $("#twendePickupToggle")?.addEventListener("click",event=>{
+    event.preventDefault();event.stopPropagation();
+    const input=$("#twendePickupSearch"),results=$("#twendePickupResults");
+    const names=Array.isArray(window.TWENDE_MUFUMBWE_LOCATION_NAMES)&&window.TWENDE_MUFUMBWE_LOCATION_NAMES.length
+      ?window.TWENDE_MUFUMBWE_LOCATION_NAMES:TWENDE_DESTINATION_DIRECTORY;
+    if(!results.hidden){results.hidden=true;return;}
+    results.replaceChildren(...names.map(name=>makeLocationOption(name,"pickup")));
+    results.hidden=false;
+    input.focus({preventScroll:true});
+  });
   $("#twendePickupSearch").addEventListener("input",()=>{
     const value=$("#twendePickupSearch").value.trim();
     $("#ridePickup").value=value;
@@ -728,21 +765,7 @@
     else delete $("#ridePickup").dataset.twendePinRequired;
     syncProceedState();
   });
-  addSearch("twendePickupSearch","twendePickupResults",async place=>{
-    const label=place.label;
-    $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
-    syncProceedState();
-    if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
-      userPoint={lat:Number(place.lat),lng:Number(place.lng),label};window.twendePickupCoords=userPoint;
-      delete $("#ridePickup").dataset.twendePinRequired;
-      $("#twendeMapDetails").hidden=false;await ensureMap();showPickup();if(destinationPoint)await drawRoute().catch(()=>{});
-      setStatus("Pickup selected. Choose your drop-off location from the Mufumbwe list, then proceed.");
-    }else{
-      userPoint=null;window.twendePickupCoords=null;$("#ridePickup").dataset.twendePinRequired="true";
-      $("#twendeMapDetails").hidden=false;await ensureMap();activePinMode="pickup";map.setView(fallbackCenter,14);
-      setStatus("Pickup selected. Its exact point needs confirmation on the map before a fare can be calculated.");
-    }
-  });
+
 
 
   // Tap-to-open custom list. Avoid native Android select popups, which in
@@ -758,28 +781,7 @@
     catch(error){setStatus(error.message||"Could not select this drop-off location.");}
   });
   // Passenger can choose pickup from the same searchable Mufumbwe directory.
-  addSearch("twendePickupSearch","twendePickupResults",async place=>{
-    try{
-      const label=place.label;
-      if(Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&!place.pendingCoordinates){
-        await requireMufumbwePoint(place,"Pickup");
-        userPoint={lat:Number(place.lat),lng:Number(place.lng),label};
-        window.twendePickupCoords=userPoint;
-        delete $("#ridePickup").dataset.twendePinRequired;
-      }else{
-        userPoint=null;window.twendePickupCoords=null;
-        $("#ridePickup").dataset.twendePinRequired="true";
-        activePinMode="pickup";
-      }
-      $("#ridePickup").value=label;$("#ridePickup").dispatchEvent(new Event("change",{bubbles:true}));
-      $("#twendePickupSearch").value=label;
-      $("#twendeMapDetails").hidden=false;await ensureMap();
-      if(userPoint){showPickup();map.setView([userPoint.lat,userPoint.lng],15);}
-      else{map.setView(fallbackCenter,14);setStatus("Pickup selected. Tap its exact position on the map inside Mufumbwe District to confirm the GPS pin.");}
-      syncProceedState();
-      if(userPoint)setStatus("Pickup selected. Now choose your destination.");
-    }catch(error){setStatus(error.message||"Could not select this pickup location.");}
-  });
+  addSearch("twendePickupSearch","twendePickupResults",selectPickupLocation);
   destinationInput.addEventListener("focus",()=>{
     $("#twendeMapDetails").hidden=false;
     ensureMap().then(()=>setTimeout(()=>map.invalidateSize(true),120))
