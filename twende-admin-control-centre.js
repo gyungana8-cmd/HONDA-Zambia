@@ -132,7 +132,7 @@
     section.id="twendeAdminChizelaMapSection";
     section.className="dash-card";
     section.style.cssText="margin:18px 0;padding:16px;border:1px solid var(--line,#ddd);border-radius:16px;background:#fff";
-    section.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div><span class="eyebrow">GEOGRAPHIC OPERATIONS</span><h3 style="margin:5px 0">Chizela Map</h3><p class="muted" style="margin:0">Interactive map centred on the Chizela pickup reference point. Zoom and pan to inspect the surrounding area.</p></div><a class="btn btn-outline" href="https://www.openstreetmap.org/?mlat=-13.1373875&mlon=25.004703125#map=14/-13.1373875/25.004703125" target="_blank" rel="noopener">Open larger map ↗</a></div><div id="twendeAdminChizelaMap" role="region" aria-label="Interactive map centred on Chizela, Mufumbwe District, Zambia" style="height:440px;min-height:320px;margin-top:14px;border-radius:12px;overflow:hidden;background:#eef1f3"></div><p id="twendeAdminChizelaMapStatus" class="muted" role="status" style="margin:10px 0 0">Loading Chizela map…</p><p class="muted" style="font-size:12px;margin:6px 0 0">The Chizela pin uses the app’s configured pickup reference coordinate. Nearby directory pins are indicative and require on-the-ground verification. This view does not represent an official ward or district boundary.</p>';
+    section.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div><span class="eyebrow">GEOGRAPHIC OPERATIONS</span><h3 style="margin:5px 0">Chizela Map</h3><p class="muted" style="margin:0">Interactive map centred on the Chizela pickup reference point. Zoom and pan to inspect the surrounding area.</p></div><a class="btn btn-outline" href="https://www.openstreetmap.org/?mlat=-13.1388305&mlon=24.9991116#map=15/-13.1388305/24.9991116" target="_blank" rel="noopener">Open larger map ↗</a></div><div id="twendeAdminChizelaMap" role="region" aria-label="Interactive map centred on Chizela, Mufumbwe District, Zambia" style="height:440px;min-height:320px;margin-top:14px;border-radius:12px;overflow:hidden;background:#eef1f3"></div><p id="twendeAdminChizelaMapStatus" class="muted" role="status" style="margin:10px 0 0">Loading Chizela map…</p><p class="muted" style="font-size:12px;margin:6px 0 0">The Chizela pin uses the app’s configured pickup reference coordinate. Nearby directory pins are indicative and require on-the-ground verification. This view does not represent an official ward or district boundary.</p>';
     host.prepend(section);
     const status=section.querySelector("#twendeAdminChizelaMapStatus");
     const loadLeaflet=async()=>{
@@ -156,11 +156,11 @@
     try{
       if(!await loadLeaflet())throw new Error("Map library did not initialise.");
       const node=section.querySelector("#twendeAdminChizelaMap");
-      const center=[-13.1373875,25.004703125];
-      const map=L.map(node,{scrollWheelZoom:true}).setView(center,14);
+      const center=[-13.1388305,24.9991116];
+      const map=L.map(node,{scrollWheelZoom:true}).setView(center,15);
       node._twendeLeafletMap=map;
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
-      L.marker(center).addTo(map).bindPopup("<strong>Chizela</strong><br>Configured TWENDE pickup reference<br>V273+2VQ, Mufumbwe District, Zambia").openPopup();
+      L.marker(center).addTo(map).bindPopup("<strong>Chizela</strong><br>User-supplied Google Maps reference point<br>-13.1388305, 24.9991116").openPopup();
       const directory=Array.isArray(window.TWENDE_MUFUMBWE_DESTINATIONS)?window.TWENDE_MUFUMBWE_DESTINATIONS:[];
       const nearby=directory.filter(place=>{
         const lat=Number(place.latitude),lng=Number(place.longitude);
