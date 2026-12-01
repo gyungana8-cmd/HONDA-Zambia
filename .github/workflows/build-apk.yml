@@ -395,7 +395,7 @@ jobs:
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
           if (!html.includes('gps-fares.js?v=20261130-mufumbwe-geofence1')) throw new Error('Current GPS fare asset version is not loaded.');
-          if (!html.includes('passenger-map.js?v=20261201-photon-geocoder-cartolight1')) throw new Error('Current online dual-taxi discovery asset version is not loaded.');
+          if (!html.includes('passenger-map.js?v=20261201-android-dropdown-render-fix1')) throw new Error('Current online dual-taxi discovery asset version is not loaded.');
           if (!html.includes('twende-passenger-welcome.js?v=20261201-kahonda-directory1')) throw new Error('Quick pickup label asset version is not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           if (!map.includes('YOUR PICKUP') || !map.includes('YOUR DROP-OFF')) throw new Error('Pickup and drop-off route labels are missing.');
