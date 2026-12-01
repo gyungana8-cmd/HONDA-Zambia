@@ -362,6 +362,9 @@ jobs:
           if (!fares.includes('dataset.twendePinRequired==="true"')) throw new Error('Fare calculation must block unverified destinations until pinned.');
           if (!map.includes('addSearch("twendePickupSearch","twendePickupResults"')) throw new Error('Searchable pickup directory is missing.');
           if (!map.includes('Quick Book cards are destinations; passenger selects pickup separately.')) throw new Error('Quick Book cards must select destinations and let passengers choose pickup.');
+          if (!map.includes('id="twendePickupToggle"') || !map.includes('names.map(name=>makeLocationOption(name,"pickup"))')) throw new Error('Pickup dropdown must list all Mufumbwe and Chizela locations.');
+          if (map.indexOf('Drop-off location</span>') > map.indexOf('Pickup location</span>')) throw new Error('Destination must appear before pickup in the booking form.');
+          if ((map.match(/addSearch\("twendePickupSearch"/g)||[]).length !== 1) throw new Error('Pickup search must have exactly one active handler.');
           if (!map.includes('ensureMufumbweBoundary')) throw new Error('Official Mufumbwe district boundary is not loaded.');
           if (!map.includes('requireMufumbwePoint(gpsPoint,"Your phone GPS location")')) throw new Error('Phone GPS is not geofenced to Mufumbwe.');
           if (!map.includes('geometryContainsPoint')) throw new Error('Point-in-polygon district validation is missing.');
@@ -392,7 +395,7 @@ jobs:
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
           if (!html.includes('gps-fares.js?v=20261130-mufumbwe-geofence1')) throw new Error('Current GPS fare asset version is not loaded.');
-          if (!html.includes('passenger-map.js?v=20261201-kahonda-destination-shortcuts1')) throw new Error('Current online dual-taxi discovery asset version is not loaded.');
+          if (!html.includes('passenger-map.js?v=20261201-destination-first-pickup-list2')) throw new Error('Current online dual-taxi discovery asset version is not loaded.');
           if (!html.includes('twende-passenger-welcome.js?v=20261201-kahonda-directory1')) throw new Error('Quick pickup label asset version is not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           if (!map.includes('YOUR PICKUP') || !map.includes('YOUR DROP-OFF')) throw new Error('Pickup and drop-off route labels are missing.');
