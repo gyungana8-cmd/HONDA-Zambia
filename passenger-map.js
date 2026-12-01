@@ -18,7 +18,7 @@
     .twende-destination-wrap{margin:12px 0 14px}
     .twende-destination-wrap label{display:block;font-size:19px;font-weight:850;margin-bottom:8px;color:var(--ink)}
     .twende-destination-input{width:100%;min-height:58px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-size:16px;box-shadow:0 5px 18px #1018200a}
-    .twende-destination-results{display:grid;gap:6px;margin-top:5px}
+    .twende-destination-results{display:grid;gap:6px;margin-top:5px;max-height:260px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff}
      .twende-destination-results[hidden]{display:none!important}
     .twende-destination-results button{width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
     .twende-map-status{font-size:13px;color:var(--muted);margin:8px 2px}
@@ -554,13 +554,13 @@
   function addSearch(inputId,resultsId,onSelect){
     const input=$("#"+inputId),results=$("#"+resultsId);let timer=null,searchVersion=0;
     const showAll=()=>{const names=window.TWENDE_MUFUMBWE_LOCATION_NAMES||[];results.replaceChildren(...names.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===n)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};await onSelect(p);}catch(e){setStatus(e.message||"Could not select this location.");}});return b;}));results.hidden=!names.length;};
-    input.addEventListener("focus",()=>{if(inputId==="twendeDestinationSearch"||input.value.trim().length<1)showAll();});
-    input.addEventListener("click",()=>{if(inputId==="twendeDestinationSearch"&&results.hidden)showAll();});
+    input.addEventListener("focus",()=>showAll());
+    input.addEventListener("click",()=>showAll());
     input.addEventListener("input",()=>{
       clearTimeout(timer);
       const q=input.value.trim(),version=++searchVersion;
-      if(q.length<1){results.replaceChildren();results.hidden=true;return;}
-      const local=(window.TWENDE_MUFUMBWE_LOCATION_NAMES||[]).filter(name=>name.toLowerCase().includes(q.toLowerCase())).slice(0,12);
+      if(q.length<1){showAll();return;}
+      const local=(window.TWENDE_MUFUMBWE_LOCATION_NAMES||[]).filter(name=>name.toLowerCase().includes(q.toLowerCase()));
       results.replaceChildren(...local.map(name=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("click",async()=>{searchVersion++;input.value=name;results.replaceChildren();results.hidden=true;try{const matches=await searchPlaces(name);const n=name.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();const p=matches.find(x=>x.label.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g," ").trim()===n)||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true};onSelect(p);}catch(e){setStatus(e.message);}});return b;}));
       results.hidden=!local.length;
       timer=setTimeout(async()=>{
@@ -569,7 +569,7 @@
           if(version!==searchVersion || input.value.trim()!==q)return;
           const merged=new Map();for(const p of places)merged.set(p.label.toLowerCase(),p);
           for(const name of local){const key=name.toLowerCase();if(![...merged.keys()].some(k=>k.startsWith(key)))merged.set(key,{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true});}
-          results.replaceChildren(...[...merged.values()].slice(0,12).map(p=>{
+          results.replaceChildren(...[...merged.values()].slice(0,60).map(p=>{
             const b=document.createElement("button");b.type="button";b.textContent=p.label;b.setAttribute("role","option");
             b.addEventListener("click",()=>{searchVersion++;input.value=p.label;results.replaceChildren();results.hidden=true;onSelect(p);});
             return b;
