@@ -125,10 +125,67 @@
     });
     host.appendChild(panel);
   }
+  async function appendChizelaMap(){
+    const host=document.getElementById("adminContent");
+    if(!host||host.querySelector("#twendeAdminChizelaMapSection"))return;
+    const section=document.createElement("section");
+    section.id="twendeAdminChizelaMapSection";
+    section.className="dash-card";
+    section.style.cssText="margin:18px 0;padding:16px;border:1px solid var(--line,#ddd);border-radius:16px;background:#fff";
+    section.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div><span class="eyebrow">GEOGRAPHIC OPERATIONS</span><h3 style="margin:5px 0">Chizela Map</h3><p class="muted" style="margin:0">Interactive map centred on the Chizela pickup reference point. Zoom and pan to inspect the surrounding area.</p></div><a class="btn btn-outline" href="https://www.openstreetmap.org/?mlat=-13.1373875&mlon=25.004703125#map=14/-13.1373875/25.004703125" target="_blank" rel="noopener">Open larger map ↗</a></div><div id="twendeAdminChizelaMap" role="region" aria-label="Interactive map centred on Chizela, Mufumbwe District, Zambia" style="height:440px;min-height:320px;margin-top:14px;border-radius:12px;overflow:hidden;background:#eef1f3"></div><p id="twendeAdminChizelaMapStatus" class="muted" role="status" style="margin:10px 0 0">Loading Chizela map…</p><p class="muted" style="font-size:12px;margin:6px 0 0">The Chizela pin uses the app’s configured pickup reference coordinate. Nearby directory pins are indicative and require on-the-ground verification. This view does not represent an official ward or district boundary.</p>';
+    host.prepend(section);
+    const status=section.querySelector("#twendeAdminChizelaMapStatus");
+    const loadLeaflet=async()=>{
+      if(window.L)return true;
+      if(!document.querySelector('link[data-twende-admin-leaflet]')){
+        const link=document.createElement("link");link.rel="stylesheet";link.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";link.dataset.twendeAdminLeaflet="1";document.head.append(link);
+      }
+      if(!document.querySelector('script[data-twende-admin-leaflet]')){
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.dataset.twendeAdminLeaflet="1";script.onload=resolve;script.onerror=reject;document.head.append(script);
+        });
+      }else if(!window.L){
+        await new Promise((resolve,reject)=>{
+          const existing=document.querySelector('script[data-twende-admin-leaflet]');
+          if(existing.dataset.loaded==="1"){resolve();return;}
+          existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});
+        });
+      }
+      return !!window.L;
+    };
+    try{
+      if(!await loadLeaflet())throw new Error("Map library did not initialise.");
+      const node=section.querySelector("#twendeAdminChizelaMap");
+      const center=[-13.1373875,25.004703125];
+      const map=L.map(node,{scrollWheelZoom:true}).setView(center,14);
+      node._twendeLeafletMap=map;
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+      L.marker(center).addTo(map).bindPopup("<strong>Chizela</strong><br>Configured TWENDE pickup reference<br>V273+2VQ, Mufumbwe District, Zambia").openPopup();
+      const directory=Array.isArray(window.TWENDE_MUFUMBWE_DESTINATIONS)?window.TWENDE_MUFUMBWE_DESTINATIONS:[];
+      const nearby=directory.filter(place=>{
+        const lat=Number(place.latitude),lng=Number(place.longitude);
+        if(!Number.isFinite(lat)||!Number.isFinite(lng)||!place.name)return false;
+        const rad=x=>x*Math.PI/180, dLat=rad(lat-center[0]),dLng=rad(lng-center[1]);
+        const h=Math.sin(dLat/2)**2+Math.cos(rad(center[0]))*Math.cos(rad(lat))*Math.sin(dLng/2)**2;
+        return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))<=5;
+      });
+      nearby.forEach(place=>{
+        const marker=L.circleMarker([Number(place.latitude),Number(place.longitude)],{radius:7,color:"#8a6500",weight:2,fillColor:"#ffcc00",fillOpacity:.9}).addTo(map);
+        marker.bindPopup("<strong>"+esc(place.name)+"</strong><br>Directory location · field verification required");
+      });
+      setTimeout(()=>map.invalidateSize(),150);
+      status.textContent="Chizela map loaded. "+nearby.length+" nearby directory location(s) shown where coordinates are available.";
+    }catch(error){
+      console.warn("TWENDE Chizela admin map:",error);
+      status.textContent="The Chizela map could not load. Check the internet connection and refresh the Administrator Control Centre.";
+    }
+  }
   if(typeof original==="function"){
     window.loadAdminDashboard=async function(){
+      const previous=document.getElementById("twendeAdminChizelaMap");
+      if(previous?._twendeLeafletMap){previous._twendeLeafletMap.remove();previous._twendeLeafletMap=null;}
       await original();
-      if(window.twendeRoleSnapshot?.admin){await appendAdminControls();await appendPartnerApplications();await appendDriverPasswordRecovery();await window.twendeHomepageMedia?.renderAdminPanel?.();}
+      if(window.twendeRoleSnapshot?.admin){await appendChizelaMap();await appendAdminControls();await appendPartnerApplications();await appendDriverPasswordRecovery();await window.twendeHomepageMedia?.renderAdminPanel?.();}
     };
   }
   window.addEventListener("load",()=>setTimeout(()=>window.loadAdminDashboard?.(),250));
