@@ -263,3 +263,8 @@ body.operator-mode.passenger-mode .twende-bottom-nav{
 .twende-support-actions a[href*="wa.me"],
 a[href*="wa.me"].twende-whatsapp-action{background:#25D366!important;color:#fff!important;border-color:#25D366!important}
 .twende-ceo-support-actions a[href*="wa.me"]:active{background:#1DA851!important}
+
+/* Kahonda-style searchable full-directory drop-off selector; list is scrollable on phones. */
+.twende-destination-results{max-height:42vh;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;background:#fff;box-shadow:0 8px 24px #00000012;padding:4px;z-index:5}.twende-destination-results button{display:flex;align-items:center;gap:10px;min-height:48px;padding:12px 14px;border:0;border-bottom:1px solid #edf0ee;border-radius:8px;background:#fff;font-size:14px}.twende-destination-results button:before{content:"⌖";color:#08783d;font-size:18px}.twende-destination-toggle{border:0;background:transparent;color:#52605a;font-size:22px;padding:0 12px;min-width:42px;min-height:48px}
+/* TWENDE passenger home now uses one Book a Ride flow; remove duplicate Choose a Ride cards. */
+body.passenger-mode #ride-services .service-grid.twende-ride-choice-collapsed{display:none!important}
