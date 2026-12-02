@@ -928,6 +928,54 @@
   const originalRefresh=window.refreshTwendeRideViews;
   window.refreshTwendeRideViews=async()=>{await originalRefresh?.();if(map&&userPoint)await refreshDrivers();};
   refreshTimer=setInterval(()=>{if(map&&userPoint&&window.currentTwendeUser)refreshDrivers();},20000);
+
+  /* Kahonda dark-green map and booking-sheet adaptation for TWENDE Ride. */
+  style.textContent += `
+    .twende-booking-dialog{width:min(100%,720px)!important;max-width:720px!important;max-height:calc(100dvh - 18px)!important;margin:auto!important;padding:0!important;border:1px solid #303743!important;border-radius:28px!important;background:#11151e!important;color:#f5f7fa!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+    .twende-booking-dialog::backdrop{background:#02050bd9!important;backdrop-filter:blur(3px)}
+    .twende-booking-dialog .twende-booking-dialog-head{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:17px 20px;background:#11151e;border-bottom:1px solid #252c37}
+    .twende-booking-dialog .twende-booking-dialog-head .eyebrow{color:#43e883!important}
+    .twende-booking-dialog .twende-booking-dialog-head h2{color:#f8fafc!important;margin:4px 0;font-size:23px}
+    .twende-booking-dialog .twende-booking-dialog-head p{color:#a4adba!important;margin:4px 0;font-size:13px}
+    .twende-booking-close{width:42px;height:42px;border:1px solid #303743!important;border-radius:50%;background:#171c26!important;color:#f5f7fa!important;font-size:26px}
+    .twende-booking-dialog .twende-live-panel{padding:18px 18px 24px!important;margin:0!important;background:#11151e!important;color:#f5f7fa!important}
+    .twende-booking-dialog .twende-booking-field>span,.twende-booking-dialog .twende-pickup-wrap label{color:#eef2f6!important}
+    .twende-booking-dialog .twende-field-control input,.twende-booking-dialog .twende-destination-input,.twende-booking-dialog .twende-pickup-wrap input{background:#090d14!important;color:#f5f7fa!important;border:1px solid #303743!important;border-radius:999px!important;min-height:54px}
+    .twende-booking-dialog .twende-field-control button{background:#171d27!important;color:#43e883!important;border-color:#303743!important}
+    .twende-booking-dialog .twende-destination-results{background:#151a24!important;border-color:#303743!important}
+    .twende-booking-dialog .twende-destination-results button{background:#151a24!important;color:#f5f7fa!important;border-color:#303743!important}
+    .twende-booking-dialog .twende-pin-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+    .twende-booking-dialog .twende-pin-actions button{flex:1;min-height:44px;border:1px solid #303743!important;border-radius:999px!important;background:#090d14!important;color:#f5f7fa!important}
+    .twende-booking-dialog .twende-find-riders,.twende-booking-dialog .twende-nearest-request{background:linear-gradient(100deg,#83f36e,#00dc83)!important;color:#06150d!important;border-radius:999px!important;font-weight:900!important;min-height:58px}
+    .twende-booking-dialog .twende-find-riders:disabled{background:#26352e!important;color:#7e9488!important}
+    .twende-booking-dialog .twende-map-status{color:#a5afbb!important}
+    .twende-discovery-page{background:#11151e!important;color:#f5f7fa!important;gap:0!important}
+    .twende-discovery-map-wrap{background:#090d14!important}
+    .twende-discovery-map-wrap #twendePassengerMap{height:43vh!important;min-height:300px!important;max-height:520px!important;border-radius:0!important}
+    .twende-discovery-sheet{background:#11151e!important;color:#f5f7fa!important;border:1px solid #29313d!important;border-radius:26px 26px 0 0!important;padding:10px 18px max(24px,env(safe-area-inset-bottom))!important;gap:14px!important}
+    .twende-discovery-minimize{color:#aab4c0!important}
+    .twende-discovery-heading{color:#f5f7fa!important;font-size:21px!important}
+    .twende-discovery-route-summary{background:#14271e!important;border:1px solid #285a3d!important;color:#f5f7fa!important}
+    .twende-discovery-route-summary small{color:#62e894!important}
+    .twende-discovery-route-summary strong{color:#f5f7fa!important}
+    .twende-discovery-route{background:#14271e!important;border:1px solid #285a3d!important;color:#f5f7fa!important}
+    .twende-discovery-route-line>span{color:#62e894!important}
+    .twende-discovery-route-line>strong{color:#f5f7fa!important}
+    .twende-discovery-route small,.twende-fleet-subtitle{color:#aab4c0!important}
+    .twende-discovery-fare-chip{background:#101720!important;border-color:#303b46!important;color:#eef3f7!important}
+    .twende-discovery-fare-chip strong{color:#43e883!important}
+    .twende-nearest-riders{background:transparent!important}
+    .twende-nearest-card,.twende-fleet-card{background:#151a24!important;border:1px solid #303743!important;color:#f5f7fa!important;box-shadow:none!important;border-radius:24px!important;padding:15px!important}
+    .twende-nearest-info strong,.twende-fleet-info strong{color:#f5f7fa!important}
+    .twende-nearest-info small,.twende-fleet-info small{color:#a5afbb!important}
+    .twende-nearest-online,.twende-fleet-status.is-online{color:#43e883!important}
+    .twende-nearest-fare{color:#43e883!important}
+    .twende-nearest-fare small,.twende-fleet-distance{color:#a5afbb!important}
+    .twende-nearest-empty{background:#171d27!important;color:#aeb8c4!important;border:1px solid #303743!important}
+    .twende-choice-back{background:#11151e!important;color:#43e883!important;border:0!important;padding:12px 18px!important}
+    @media(max-width:520px){.twende-booking-dialog{width:100%!important;max-width:none!important;max-height:calc(100dvh - 8px)!important;border-radius:25px 25px 0 0!important;margin:auto 0 0!important}.twende-discovery-map-wrap #twendePassengerMap{height:40vh!important;min-height:270px!important}.twende-nearest-card{grid-template-columns:58px minmax(0,1fr) auto!important;gap:9px!important;padding:12px!important}.twende-nearest-photo{width:58px!important;height:58px!important}}
+  `;
+
   window.addEventListener("beforeunload",()=>clearInterval(refreshTimer));
   $("#twendeMapDetails")?.addEventListener("toggle",()=>{if($("#twendeMapDetails").open)ensureMap().then(()=>setTimeout(()=>map?.invalidateSize(true),100)).catch(e=>setStatus(e.message));});
 })();
