@@ -106,22 +106,6 @@
     "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
   },
   {
-    "location_id": "mufumbwe-jivundu-health-post",
-    "name": "Jivundu Health Post",
-    "category": "health_facility",
-    "latitude": -13.103146,
-    "longitude": 24.690597,
-    "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
-  },
-  {
-    "location_id": "mufumbwe-kabanda-rhc",
-    "name": "Kabanda RHC",
-    "category": "health_facility",
-    "latitude": -13.643963,
-    "longitude": 25.421236,
-    "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
-  },
-  {
     "location_id": "mufumbwe-kabipupu-rhc",
     "name": "Kabipupu RHC",
     "category": "health_facility",
@@ -170,14 +154,6 @@
     "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
   },
   {
-    "location_id": "mufumbwe-miluji-health-post",
-    "name": "Miluji Health Post",
-    "category": "health_facility",
-    "latitude": -14.23393,
-    "longitude": 24.76731,
-    "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
-  },
-  {
     "location_id": "mufumbwe-munyambala-rhc",
     "name": "Munyambala RHC",
     "category": "health_facility",
@@ -192,14 +168,7 @@
     "latitude": -13.589295,
     "longitude": 25.500261,
     "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
-  },
-  {
-    "location_id": "mufumbwe-musonweji-health-post",
-    "name": "Musonweji Health Post",
-    "category": "health_facility",
-    "latitude": -13.730403,
-    "longitude": 25.015337,
-    "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
   }
+]
 ];
 })();
