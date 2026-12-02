@@ -147,8 +147,36 @@
     }
     throw new Error("TWENDE could not connect to its fare service. Please check your internet connection and reopen the app.");
   }
-  async function fareFor(type,km) {
+  // Published Mufumbwe motorcycle fares from Town/Boma to named destinations.
+  // Car fares remain on the separately configured standard distance tariff.
+  const MOTORCYCLE_TOWN_FARES = [
+    ["Zone A",30],["Hapitant(i)",20],["Kizela",30],["Kalambo",30],
+    ["Kakilufya",30],["Kalende",60],["Kobolola",40],["Kamauta",50],
+    ["Kifuwe",70],["Kamayembe",100],["Matushi",150],["Kalengwa",350],
+    ["Sukwe",120]
+  ];
+  function normalizePlaceName(value) {
+    return String(value||"").toLowerCase()
+      .replace(/\\b(mufumbwe|zambia|north western province|north-western province)\\b/g," ")
+      .replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+  }
+  function publishedMotorcycleTownFare(pickupLabel,destinationLabel) {
+    const pickup=normalizePlaceName(pickupLabel);
+    const townOrigins=["town","town centre","boma","boma town centre","boma town"];
+    if(!townOrigins.includes(pickup)) return null;
+    const destination=normalizePlaceName(destinationLabel);
+    const match=MOTORCYCLE_TOWN_FARES.find(([name])=>{
+      const target=normalizePlaceName(name);
+      return destination===target || destination.startsWith(target+" ") || target.startsWith(destination+" ");
+    });
+    return match?Number(match[1]):null;
+  }
+  async function fareFor(type,km,pickupLabel="",destinationLabel="") {
     const service=String(type||"").trim().toLowerCase();
+    if(service==="motorcycle") {
+      const fixed=publishedMotorcycleTownFare(pickupLabel,destinationLabel);
+      if(fixed!==null) return {fare:fixed,multiplier:1,fixedRoute:true};
+    }
     if(!["car","motorcycle"].includes(service)) throw new Error("Please select a valid TWENDE taxi type.");
     const db=getTwendeFareDb();
     // Fetch the active public tariff rows in one request, then normalize the
@@ -276,7 +304,8 @@
       // Show both live tariff estimates for every confirmed road route. The
       // selected service's amount remains the value attached to the booking.
       const [carFare,motorcycleFare]=await Promise.all([
-        fareFor("car",km),fareFor("motorcycle",km)
+        fareFor("car",km,pickupLabel,destinationLabel),
+        fareFor("motorcycle",km,pickupLabel,destinationLabel)
       ]);
       const selectedFare=type==="car"?carFare:motorcycleFare;
       const fare=selectedFare.fare;
