@@ -1,4 +1,5 @@
 /* Generated from data/twende-mufumbwe-routes.json. Coordinate pins are not field-verified. */
+/* Android build validation: distant service areas intentionally excluded. */
 (function(){
   window.TWENDE_MUFUMBWE_DESTINATIONS = [
   {
