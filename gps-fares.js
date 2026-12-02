@@ -170,8 +170,8 @@
   ];
   function normalizePlaceName(value) {
     return String(value||"").toLowerCase()
-      .replace(/\\b(mufumbwe|zambia|north western province|north-western province)\\b/g," ")
-      .replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+      .replace(/\b(mufumbwe|zambia|north western province|north-western province)\\b/g," ")
+      .replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
   }
   function publishedMotorcycleTownFare(pickupLabel,destinationLabel) {
     const pickup=normalizePlaceName(pickupLabel);
