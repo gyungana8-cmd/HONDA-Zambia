@@ -168,6 +168,12 @@
     ["Kalengwa",350],
     ["Shukwe",120]
   ];
+  const CAR_TOWN_FARES = [
+    ["Zone A",50],["Hapitant(i)",50],["Kizela",60],["Mufumbwe General Hospital",60],
+    ["Kalambo",50],["Kakilufya",60],["Mufumbwe Boarding",60],["Jolly Bees School",60],
+    ["Ngayo Epiphany Catholic School",50],["Kalende",100],["Kobolola",50],["Kamabuta",60],
+    ["Kifuwe",90],["Kamayembe",120],["Matushi",200],["Kalengwa",500],["Shukwe",180]
+  ];
   function normalizePlaceName(value) {
     return String(value||"").toLowerCase()
       .replace(/\b(mufumbwe|zambia|north western province|north-western province)\b/g," ")
@@ -184,10 +190,19 @@
     });
     return match?Number(match[1]):null;
   }
+  function publishedTownFare(service,pickupLabel,destinationLabel) {
+    const pickup=normalizePlaceName(pickupLabel);
+    const townOrigins=["town","town centre","boma","boma town centre","boma town"];
+    if(!townOrigins.includes(pickup)) return null;
+    const table=service==="car"?CAR_TOWN_FARES:MOTORCYCLE_TOWN_FARES;
+    const destination=normalizePlaceName(destinationLabel);
+    const match=table.find(([name])=>{const target=normalizePlaceName(name);return destination===target||destination.startsWith(target+" ")||target.startsWith(destination+" ");});
+    return match?Number(match[1]):null;
+  }
   async function fareFor(type,km,pickupLabel="",destinationLabel="") {
     const service=String(type||"").trim().toLowerCase();
-    if(service==="motorcycle") {
-      const fixed=publishedMotorcycleTownFare(pickupLabel,destinationLabel);
+    if(service==="motorcycle" || service==="car") {
+      const fixed=publishedTownFare(service,pickupLabel,destinationLabel);
       if(fixed!==null) return {fare:fixed,multiplier:1,fixedRoute:true};
     }
     if(!["car","motorcycle"].includes(service)) throw new Error("Please select a valid TWENDE taxi type.");
