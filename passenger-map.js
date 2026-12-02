@@ -973,6 +973,14 @@
     .twende-nearest-fare small,.twende-fleet-distance{color:#a5afbb!important}
     .twende-nearest-empty{background:#171d27!important;color:#aeb8c4!important;border:1px solid #303743!important}
     .twende-choice-back{background:#11151e!important;color:#43e883!important;border:0!important;padding:12px 18px!important}
+    #twendePassengerWaitDialog{width:min(100%,520px)!important;max-width:520px!important;background:#11151e!important;color:#f5f7fa!important;border:1px solid #303743!important;border-radius:28px!important}
+    #twendePassengerWaitDialog>div:not(.twende-booking-dialog-head){background:#11151e!important;color:#f5f7fa!important}
+    #twendePassengerWaitDialog #twendeWaitCountdown{color:#43e883!important;background:#14271e!important;border-radius:50%;width:112px;height:112px;display:grid;place-items:center;margin:8px auto 20px}
+    #twendePassengerWaitDialog #twendeWaitStatus{color:#f5f7fa!important;font-size:17px;font-weight:800;line-height:1.5}
+    #twendePassengerWaitDialog #twendeWaitFare{color:#43e883!important}
+    #twendePassengerWaitDialog .twende-map-status{color:#aab4c0!important}
+    #twendePassengerWaitDialog #twendeChooseAnotherRider{background:#202631!important;color:#f5f7fa!important;border:1px solid #303743!important}
+
     @media(max-width:520px){.twende-booking-dialog{width:100%!important;max-width:none!important;max-height:calc(100dvh - 8px)!important;border-radius:25px 25px 0 0!important;margin:auto 0 0!important}.twende-discovery-map-wrap #twendePassengerMap{height:40vh!important;min-height:270px!important}.twende-nearest-card{grid-template-columns:58px minmax(0,1fr) auto!important;gap:9px!important;padding:12px!important}.twende-nearest-photo{width:58px!important;height:58px!important}}
   `;
 
