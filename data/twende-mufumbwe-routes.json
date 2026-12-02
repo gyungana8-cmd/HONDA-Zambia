@@ -907,35 +907,6 @@
       "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
     },
     {
-      "route_id": "mufumbwe-boma-to-mil-uji",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-mil-uji",
-        "name": "Miluji",
-        "category": "community_or_settlement",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "proposed_destination_pending_local_confirmation",
-      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
-    },
-    {
       "route_id": "mufumbwe-boma-to-mushima",
       "origin": {
         "location_id": "mufumbwe-boma-town-centre",
@@ -1052,64 +1023,6 @@
       "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
     },
     {
-      "route_id": "mufumbwe-boma-to-jivundu",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-jivundu",
-        "name": "Jivundu",
-        "category": "community_or_settlement",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "proposed_destination_pending_local_confirmation",
-      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
-    },
-    {
-      "route_id": "mufumbwe-boma-to-kabanda",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-kabanda",
-        "name": "Kabanda",
-        "category": "community_or_settlement",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "proposed_destination_pending_local_confirmation",
-      "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
-    },
-    {
       "route_id": "mufumbwe-boma-to-dongwe",
       "origin": {
         "location_id": "mufumbwe-boma-town-centre",
@@ -1137,35 +1050,6 @@
       "route_geometry": null,
       "verification_status": "proposed_destination_pending_local_confirmation",
       "notes": "Candidate community/settlement name from the earlier planning list; not yet confirmed by the user or independently verified. Confirm spelling, district boundary, precise pickup/drop-off point, GPS coordinates and road access locally before enabling navigation or fare calculations."
-    },
-    {
-      "route_id": "mufumbwe-boma-to-musonweji",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-musonweji",
-        "name": "Musonweji",
-        "category": "ward_or_community",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "official_ward_name_pending_gps",
-      "notes": "Listed as a Dongwe Constituency ward on the Mufumbwe Town Council district profile. Confirm the passenger pickup hub and GPS/road route locally. Source: Mufumbwe Town Council official district profile (https://www.mufumbwecouncil.gov.zm/?page_id=4425)."
     },
     {
       "route_id": "mufumbwe-boma-to-kilale",
@@ -2180,68 +2064,6 @@
       "notes": "Mufumbwe Town Council describes the Kikonge area as an organised gold-mining area. Exact pickup/drop-off point, current operating status, GPS coordinates and actual road route must be confirmed locally before enabling navigation or fare calculations. Sources: Mufumbwe Town Council IDP/official district website and ZPPA tender notice."
     },
     {
-      "route_id": "mufumbwe-boma-to-jivundu-health-post",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-jivundu-health-post",
-        "name": "Jivundu Health Post",
-        "category": "health_facility",
-        "latitude": -13.103146,
-        "longitude": 24.690597,
-        "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required",
-        "coordinate_source": "HPCZ 2024 Health Facility Listing, Mufumbwe District, page 181",
-        "coordinate_note": "Latitude sign normalized to Southern Hemisphere for Zambia. Verify exact point against source register and on the ground before operational use."
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "official_facility_and_coordinates_recorded_road_route_pending",
-      "notes": "Facility name and coordinates transcribed from the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District, page 181. Verify the coordinate pin and current access point on the ground; road distance, travel time and route geometry must be generated from the actual road network, not straight-line distance. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf"
-    },
-    {
-      "route_id": "mufumbwe-boma-to-kabanda-rhc",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-kabanda-rhc",
-        "name": "Kabanda RHC",
-        "category": "health_facility",
-        "latitude": -13.643963,
-        "longitude": 25.421236,
-        "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required",
-        "coordinate_source": "HPCZ 2024 Health Facility Listing, Mufumbwe District, page 181",
-        "coordinate_note": "Latitude sign normalized to Southern Hemisphere for Zambia. Verify exact point against source register and on the ground before operational use."
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "official_facility_and_coordinates_recorded_road_route_pending",
-      "notes": "Facility name and coordinates transcribed from the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District, page 181. Verify the coordinate pin and current access point on the ground; road distance, travel time and route geometry must be generated from the actual road network, not straight-line distance. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf"
-    },
-    {
       "route_id": "mufumbwe-boma-to-kabipupu-rhc",
       "origin": {
         "location_id": "mufumbwe-boma-town-centre",
@@ -2428,37 +2250,6 @@
       "notes": "Facility name and coordinates transcribed from the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District, page 181. Verify the coordinate pin and current access point on the ground; road distance, travel time and route geometry must be generated from the actual road network, not straight-line distance. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf"
     },
     {
-      "route_id": "mufumbwe-boma-to-miluji-health-post",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-miluji-health-post",
-        "name": "Miluji Health Post",
-        "category": "health_facility",
-        "latitude": -14.23393,
-        "longitude": 24.76731,
-        "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required",
-        "coordinate_source": "HPCZ 2024 Health Facility Listing, Mufumbwe District, page 181",
-        "coordinate_note": "Latitude sign normalized to Southern Hemisphere for Zambia. Verify exact point against source register and on the ground before operational use."
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "official_facility_and_coordinates_recorded_road_route_pending",
-      "notes": "Facility name and coordinates transcribed from the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District, page 181. Verify the coordinate pin and current access point on the ground; road distance, travel time and route geometry must be generated from the actual road network, not straight-line distance. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf"
-    },
-    {
       "route_id": "mufumbwe-boma-to-munyambala-rhc",
       "origin": {
         "location_id": "mufumbwe-boma-town-centre",
@@ -2505,37 +2296,6 @@
         "category": "health_facility",
         "latitude": -13.589295,
         "longitude": 25.500261,
-        "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required",
-        "coordinate_source": "HPCZ 2024 Health Facility Listing, Mufumbwe District, page 181",
-        "coordinate_note": "Latitude sign normalized to Southern Hemisphere for Zambia. Verify exact point against source register and on the ground before operational use."
-      },
-      "intermediate_points": [],
-      "service_types": [
-        "car",
-        "motorcycle"
-      ],
-      "road_distance_km": null,
-      "estimated_travel_minutes": null,
-      "route_geometry": null,
-      "verification_status": "official_facility_and_coordinates_recorded_road_route_pending",
-      "notes": "Facility name and coordinates transcribed from the Health Professions Council of Zambia 2024 Health Facility Listing, Mufumbwe District, page 181. Verify the coordinate pin and current access point on the ground; road distance, travel time and route geometry must be generated from the actual road network, not straight-line distance. Source: https://www.hpcz.org.zm/wp-content/uploads/2024/09/HPCZ-Health-Facility-Listing-2024-Final.pdf"
-    },
-    {
-      "route_id": "mufumbwe-boma-to-musonweji-health-post",
-      "origin": {
-        "location_id": "mufumbwe-boma-town-centre",
-        "name": "Boma / Town Centre",
-        "category": "town_centre",
-        "latitude": null,
-        "longitude": null,
-        "coordinates_status": "awaiting_local_verification"
-      },
-      "destination": {
-        "location_id": "mufumbwe-musonweji-health-post",
-        "name": "Musonweji Health Post",
-        "category": "health_facility",
-        "latitude": -13.730403,
-        "longitude": 25.015337,
         "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required",
         "coordinate_source": "HPCZ 2024 Health Facility Listing, Mufumbwe District, page 181",
         "coordinate_note": "Latitude sign normalized to Southern Hemisphere for Zambia. Verify exact point against source register and on the ground before operational use."
