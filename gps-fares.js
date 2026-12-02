@@ -150,10 +150,23 @@
   // Published Mufumbwe motorcycle fares from Town/Boma to named destinations.
   // Car fares remain on the separately configured standard distance tariff.
   const MOTORCYCLE_TOWN_FARES = [
-    ["Zone A",30],["Hapitant(i)",20],["Kizela",30],["Kalambo",30],
-    ["Kakilufya",30],["Kalende",60],["Kobolola",40],["Kamauta",50],
-    ["Kifuwe",70],["Kamayembe",100],["Matushi",150],["Kalengwa",350],
-    ["Sukwe",120]
+    ["Zone A",30],
+    ["Hapitant(i)",20],
+    ["Kizela",30],
+    ["Mufumbwe General Hospital",30],
+    ["Kalambo",30],
+    ["Kakilufya",30],
+    ["Mufumbwe Boarding",30],
+    ["Jolly Bees School",30],
+    ["Ngayo Epiphany Catholic School",20],
+    ["Kalende",60],
+    ["Kobolola",40],
+    ["Kamabuta",50],
+    ["Kifuwe",70],
+    ["Kamayembe",100],
+    ["Matushi",150],
+    ["Kalengwa",350],
+    ["Shukwe",120]
   ];
   function normalizePlaceName(value) {
     return String(value||"").toLowerCase()
