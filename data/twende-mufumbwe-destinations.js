@@ -169,6 +169,5 @@
     "longitude": 25.500261,
     "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
   }
-]
 ];
 })();
