@@ -290,3 +290,63 @@ body.passenger-mode #twendeDestinationSearch{cursor:pointer!important}
 #twendeDestinationResults[hidden]{display:none!important}
 #twendeDestinationResults button{display:flex;width:100%;min-height:50px;align-items:center;text-align:left;padding:12px 14px;background:#fff;border:0;border-bottom:1px solid #edf0ee;color:#20272b;font-size:15px;cursor:pointer;pointer-events:auto;touch-action:manipulation}
 #twendeDestinationResults button:before{content:"⌖";color:#08783d;margin-right:10px}
+
+
+/* Kahonda reference adaptation for TWENDE: dark passenger dashboard, green accents,
+   clear status and greeting, ride stats, primary booking CTA and quick destinations. */
+@media(max-width:800px){
+ body.passenger-mode{background:#090c12!important;color:#f5f7fa!important}
+ body.passenger-mode .topbar{background:#090c12!important;border-bottom:1px solid #242a34!important;border-radius:0!important;box-shadow:none!important}
+ body.passenger-mode .topbar .brand-wordmark,
+ body.passenger-mode .topbar .brand-wordmark small,
+ body.passenger-mode .topbar .menu-btn{color:#f5f7fa!important}
+ body.passenger-mode .topbar .twende-logo{background:#21df7b!important;border-radius:50%;padding:5px}
+ body.passenger-mode #ride-services{background:#090c12!important;color:#f5f7fa!important;padding-left:16px!important;padding-right:16px!important}
+ body.passenger-mode .twende-passenger-welcome{gap:17px!important}
+ body.passenger-mode .twende-home-district{min-height:58px;border:1px solid #245d3e!important;border-radius:999px!important;background:#10251b!important;color:#f0fff5!important}
+ body.passenger-mode .twende-home-district>span{color:#35e982!important}
+ body.passenger-mode .twende-home-district strong{font-size:14px!important}
+ body.passenger-mode .twende-home-status-row{align-items:center}
+ body.passenger-mode .twende-network-pill{background:#103323!important;color:#45e58b!important}
+ body.passenger-mode .twende-network-pill i{background:#57e47e!important}
+ body.passenger-mode .twende-home-status-hint{color:#a5aab4!important}
+ body.passenger-mode .twende-welcome-card{min-height:142px!important;padding:20px!important;border:1px solid #303743!important;border-radius:27px!important;background:linear-gradient(115deg,#151a22,#07180f)!important;box-shadow:none!important;color:#f5f7fa!important}
+ body.passenger-mode .twende-welcome-avatar{width:70px!important;height:70px!important;flex-basis:70px!important;border:3px solid #287b4b!important;background:#151a22!important;color:#aeb8c5!important}
+ body.passenger-mode .twende-welcome-copy>span{color:#aab2bf!important;font-size:11px!important;letter-spacing:.16em!important}
+ body.passenger-mode .twende-welcome-copy h2{color:#fff!important;font-size:clamp(21px,5vw,28px)!important;font-weight:950!important}
+ body.passenger-mode .twende-welcome-copy p{color:#a4abb6!important}
+ body.passenger-mode .twende-passenger-logout{border:1px solid #34404b!important;border-radius:12px!important;background:#151a22!important;color:#e8edf2!important}
+ body.passenger-mode .twende-passenger-stats{gap:12px!important}
+ body.passenger-mode .twende-passenger-stats article{min-height:145px;padding:18px!important;align-content:center!important;gap:10px!important;border:1px solid #303743!important;border-radius:26px!important;background:#151922!important;color:#f5f7fa!important}
+ body.passenger-mode .twende-passenger-stats article:before{content:"↗";font-size:21px;font-weight:900;color:#39e77d}
+ body.passenger-mode .twende-passenger-stats article:nth-child(2):before{content:"♙"}
+ body.passenger-mode .twende-passenger-stats article strong{font-size:34px!important;color:#fff!important}
+ body.passenger-mode .twende-passenger-stats article span{font-size:12px!important;color:#9ca5b1!important}
+ body.passenger-mode .twende-book-primary{min-height:70px!important;border:0!important;border-radius:999px!important;background:linear-gradient(100deg,#83f36e,#00dc83)!important;color:#06150d!important;font-size:19px!important;font-weight:950!important;box-shadow:0 10px 32px #00dc8330!important}
+ body.passenger-mode .twende-book-primary span{color:#06150d!important}
+ body.passenger-mode .twende-quick-directory{margin:2px 0 18px!important;padding:0!important;border:0!important;background:transparent!important}
+ body.passenger-mode .twende-directory-heading h3{color:#f5f7fa!important;font-size:22px!important;font-weight:900!important}
+ body.passenger-mode .twende-directory-heading p{color:#a4abb6!important;font-size:12px!important}
+ body.passenger-mode .twende-directory-heading>div>span{color:#41e783!important}
+ body.passenger-mode .twende-pin{background:#10251b!important;color:#40e981!important}
+ body.passenger-mode .twende-directory-grid{gap:11px!important}
+ body.passenger-mode .twende-place-shortcut{min-height:104px!important;padding:15px!important;border:1px solid #303743!important;border-radius:24px!important;background:#151922!important;color:#f5f7fa!important}
+ body.passenger-mode .twende-place-shortcut>span{color:#42e783!important;font-size:21px!important}
+ body.passenger-mode .twende-place-shortcut b{color:#f4f6f9!important;font-size:14px!important}
+ body.passenger-mode .twende-place-shortcut small{color:#9ca5b1!important}
+ body.passenger-mode .twende-place-shortcut:active{background:#1b2924!important;border-color:#38d879!important}
+ body.passenger-mode .twende-directory-note{color:#929ba8!important}
+ body.passenger-mode .twende-ceo-support{border:1px solid #303743!important;background:#151922!important;color:#f5f7fa!important}
+ body.passenger-mode .twende-ceo-support-copy>b{color:#f5f7fa!important}
+ body.passenger-mode .twende-ceo-support-copy p{color:#a4abb6!important}
+ body.passenger-mode .twende-ceo-support-copy strong{color:#f5f7fa!important}
+ body.passenger-mode .twende-bottom-nav{background:#10141c!important;border-top:1px solid #303743!important}
+ body.passenger-mode .twende-bottom-nav button{color:#aeb7c3!important}
+ body.passenger-mode .twende-bottom-nav button.active{color:#43e883!important}
+ body.passenger-mode .twende-bottom-nav button.active:after{background:#43e883!important}
+}
+@media(max-width:390px){
+ body.passenger-mode .twende-passenger-stats article{min-height:132px;padding:14px!important}
+ body.passenger-mode .twende-welcome-card{padding:16px!important}
+ body.passenger-mode .twende-place-shortcut{min-height:94px!important;padding:12px!important}
+}
