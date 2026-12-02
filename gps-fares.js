@@ -181,7 +181,7 @@
   }
   function publishedMotorcycleTownFare(pickupLabel,destinationLabel) {
     const pickup=normalizePlaceName(pickupLabel);
-    const townOrigins=["town","town centre","boma","boma town centre","boma town"];
+    const townOrigins=["town","town centre","boma","boma town centre","boma town","mufumbwe bus station","main market","mufumbwe main market","mufumbwe town council","mufumbwe council rest house","mufumbwe police","mufumbwe police station","sante comfort lodge","moon lite bar guest house","neem tree guest house","mufumbwe zesco","catholic church","jairos fumpa secondary school","winners chapel church mufumbwe branch","mufumbwe boarding school","mufumbwe secondary school","mufumbwe general hospital","sambukila lodge","dream come true lodge mufumbwe"];
     if(!townOrigins.includes(pickup)) return null;
     const destination=normalizePlaceName(destinationLabel);
     const match=MOTORCYCLE_TOWN_FARES.find(([name])=>{
@@ -192,7 +192,7 @@
   }
   function publishedTownFare(service,pickupLabel,destinationLabel) {
     const pickup=normalizePlaceName(pickupLabel);
-    const townOrigins=["town","town centre","boma","boma town centre","boma town"];
+    const townOrigins=["town","town centre","boma","boma town centre","boma town","mufumbwe bus station","main market","mufumbwe main market","mufumbwe town council","mufumbwe council rest house","mufumbwe police","mufumbwe police station","sante comfort lodge","moon lite bar guest house","neem tree guest house","mufumbwe zesco","catholic church","jairos fumpa secondary school","winners chapel church mufumbwe branch","mufumbwe boarding school","mufumbwe secondary school","mufumbwe general hospital","sambukila lodge","dream come true lodge mufumbwe"];
     if(!townOrigins.includes(pickup)) return null;
     const table=service==="car"?CAR_TOWN_FARES:MOTORCYCLE_TOWN_FARES;
     const destination=normalizePlaceName(destinationLabel);
