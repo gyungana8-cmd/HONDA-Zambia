@@ -114,7 +114,7 @@
   const choicePage=document.createElement("section");
   choicePage.className="twende-choice-page";
   choicePage.hidden=true;
-  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and drop-off</button><section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-route-summary"><div><small>YOUR PICKUP</small><strong id="twendeChoicePickup">Pickup location</strong></div><span aria-hidden="true">→</span><div><small>YOUR DROP-OFF</small><strong id="twendeChoiceDestination">Destination</strong></div></div><div class="twende-discovery-map-controls"><button type="button" id="twendeDiscoveryPickupPin">◎ Set pickup pin</button><button type="button" id="twendeDiscoveryDropoffPin">◎ Set drop-off pin</button></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">♧ 3 Nearest Riders</div><p class="twende-fleet-subtitle">Choose an online car taxi or motorcycle taxi. The same route fare applies to every vehicle of that service.</p><div class="twende-discovery-route" id="twendeDiscoveryRoute"><div class="twende-discovery-route-line"><span>ROUTE</span><strong id="twendeDiscoveryRouteText">Pickup → Drop-off</strong></div><div class="twende-discovery-fares"><span class="twende-discovery-fare-chip">🚕 Car taxi <strong id="twendeCarRouteFare">Calculating…</strong></span><span class="twende-discovery-fare-chip">🏍️ Motorcycle <strong id="twendeMotorcycleRouteFare">Calculating…</strong></span></div><small id="twendeDiscoveryFareNote">Standard route fares · Cash payment · No surge pricing</small></div><section class="twende-passenger-fare-offer twende-discovery-offer" aria-label="Passenger fare offer"><h3>Offer your fare</h3><p class="twende-fleet-subtitle">Enter the amount you are willing to pay. Drivers can accept or counter-offer.</p><label class="twende-discovery-offer-input">ZMW <input id="twendeDiscoveryFareOffer" type="number" min="1" step="1" inputmode="decimal" placeholder="Enter your offer" required></label><small id="twendeDiscoveryFareHint">Standard route estimates appear above. Payment is cash.</small><button type="button" id="twendeDiscoveryFindDrivers" class="twende-find-riders">Find drivers</button></section><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Finding online TWENDE taxis…</p></div></div></section>';
+  choicePage.innerHTML='<button type="button" class="twende-choice-back" id="twendeBackToRoute">← Edit pickup and drop-off</button><section class="twende-discovery-page"><div class="twende-discovery-map-wrap" id="twendeDiscoveryMapWrap"></div><div class="twende-discovery-route-summary"><div><small>YOUR PICKUP</small><strong id="twendeChoicePickup">Pickup location</strong></div><span>→</span><div><small>YOUR DROP-OFF</small><strong id="twendeChoiceDestination">Destination</strong></div></div><div class="twende-discovery-sheet"><button type="button" class="twende-discovery-minimize" id="twendeDiscoveryMinimize">⌄ Minimize map</button><div class="twende-discovery-heading">Nearby TWENDE drivers</div><div class="twende-discovery-route" id="twendeDiscoveryRoute"><div class="twende-discovery-route-line"><span>YOUR ROUTE</span><strong id="twendeDiscoveryRouteText">Pickup → Drop-off</strong></div><div class="twende-discovery-fares"><span class="twende-discovery-fare-chip">🚕 Car taxi <strong id="twendeCarRouteFare">Calculating…</strong></span><span class="twende-discovery-fare-chip">🏍️ Motorcycle <strong id="twendeMotorcycleRouteFare">Calculating…</strong></span></div><small id="twendeDiscoveryFareNote">Standard fares · Cash payment · No surge pricing</small></div><section class="twende-passenger-fare-offer twende-discovery-offer" aria-label="Passenger fare offer"><h3>Offer your fare</h3><p class="twende-fleet-subtitle">Choose a fare. Drivers may accept or send a counter-offer.</p><div class="twende-fare-stepper"><button type="button" id="twendeFareMinus" aria-label="Decrease fare">−</button><label class="twende-discovery-offer-input">ZMW <input id="twendeDiscoveryFareOffer" type="number" min="1" step="5" inputmode="decimal" placeholder="Your offer" required></label><button type="button" id="twendeFarePlus" aria-label="Increase fare">+</button></div><small id="twendeDiscoveryFareHint">Payment method: Cash</small><label class="twende-auto-accept"><input type="checkbox" id="twendeAutoAccept"> Automatically accept the nearest driver who agrees to my fare</label><div class="twende-payment-choice"><strong>Payment</strong><span>💵 Cash</span></div><button type="button" id="twendeDiscoveryFindDrivers" class="twende-find-riders">Find drivers</button><div id="twendeDriverSearchStatus" class="twende-driver-search-status" aria-live="polite" hidden></div></section><div class="twende-nearest-riders" id="twendeNearestRiders"><p class="twende-nearest-empty">Nearby available drivers will appear here.</p></div></div></section>';
   bookingDialog.append(choicePage);
   const discoveryMapWrap=choicePage.querySelector("#twendeDiscoveryMapWrap");
   const discoveryMapDetails=$("#twendeMapDetails");
@@ -432,7 +432,33 @@
     }).addTo(map);
     tiles.on("tileerror",()=>setStatus("Map tiles could not load. Check internet access and reload TWENDE."));
     setTimeout(()=>{if(map)map.invalidateSize(true);},250);
+    loadLiveMufumbwePlaces().catch(error=>console.warn("TWENDE live places:",error));
     window.addEventListener("resize",()=>{if(map)map.invalidateSize();},{passive:true});
+  }
+  let livePlaceLayer=null,livePlacesLoaded=false;
+  async function loadLiveMufumbwePlaces(){
+    if(!map||livePlacesLoaded)return;
+    livePlacesLoaded=true;
+    const center=map.getCenter();
+    const query='[out:json][timeout:18];(node(around:9000,'+center.lat+','+center.lng+')["name"];way(around:9000,'+center.lat+','+center.lng+')["name"];relation(around:9000,'+center.lat+','+center.lng+')["name"];);out center tags;';
+    let data=null;
+    for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+      try{const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query)});if(response.ok){data=await response.json();break;}}catch(error){console.debug("TWENDE place service unavailable",endpoint);}
+    }
+    if(!data){livePlacesLoaded=false;setStatus("Live place labels are temporarily unavailable; map booking remains available.");return;}
+    livePlaceLayer=window.L.layerGroup().addTo(map);
+    const seen=new Set();
+    for(const item of data.elements||[]){
+      const lat=Number(item.lat??item.center?.lat),lng=Number(item.lon??item.center?.lon),name=item.tags?.name;
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lng)||seen.has(name.toLowerCase()))continue;
+      seen.add(name.toLowerCase());
+      try{if(!await window.twendeIsMufumbwePoint({lat,lng}))continue;}catch(_){continue;}
+      const tags=item.tags||{},category=tags.amenity||tags.shop||tags.tourism||tags.leisure||"place";
+      const emoji=tags.amenity==="school"?"🎓":tags.amenity==="hospital"||tags.amenity==="clinic"?"✚":tags.shop?"🛒":tags.tourism?"🏨":tags.amenity==="restaurant"?"🍽️":"📍";
+      const safe=String(name).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      window.L.circleMarker([lat,lng],{radius:5,color:"#fff",weight:2,fillColor:"#1684ff",fillOpacity:.95}).addTo(livePlaceLayer).bindPopup("<strong>"+safe+"</strong><br><small>"+emoji+" "+String(category).replace(/[<>]/g,"")+"</small>");
+    }
+    setStatus("Live Mufumbwe places loaded. Tap a marker to view a location.");
   }
   async function reverse(lat,lng){
     const fallback="GPS pin ("+Number(lat).toFixed(5)+", "+Number(lng).toFixed(5)+")";
