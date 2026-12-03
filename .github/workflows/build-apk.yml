@@ -136,11 +136,39 @@ jobs:
           mkdir -p "$ASSET_DIR/data"
           cp -f data/twende-mufumbwe-destinations.js "$ASSET_DIR/data/"
           cp -f data/twende-mufumbwe-location-names.js "$ASSET_DIR/data/"
+          # Package Leaflet locally so Android WebView does not need a CDN to boot the map.
+          mkdir -p "$ASSET_DIR/vendor"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 \
+            https://unpkg.com/leaflet@1.9.4/dist/leaflet.js -o "$ASSET_DIR/vendor/leaflet.js"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 \
+            https://unpkg.com/leaflet@1.9.4/dist/leaflet.css -o "$ASSET_DIR/vendor/leaflet.css"
+          # Snapshot official GRZ/NSDI district geometry into a local JS asset for file:// WebView.
+          BOUNDARY_URL="https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/Zambia_Administrative_Boundaries_Districts_2020/FeatureServer/0/query"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 \
+            --get "$BOUNDARY_URL" \
+            --data-urlencode "where=DISTRICT='Mufumbwe'" \
+            --data-urlencode "outFields=DISTRICT,PROVINCE" \
+            --data-urlencode "returnGeometry=true" \
+            --data-urlencode "outSR=4326" \
+            --data-urlencode "f=geojson" -o "$RUNNER_TEMP/mufumbwe-boundary.geojson"
+          node - "$RUNNER_TEMP/mufumbwe-boundary.geojson" "$ASSET_DIR/data/twende-mufumbwe-boundary.js" <<'NODE'
+          const fs=require('fs');
+          const input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          const feature=(input.features||[]).find(f=>String(f.properties?.DISTRICT||'').toLowerCase()==='mufumbwe'&&f.geometry?.coordinates);
+          if(!feature)throw new Error('Official Mufumbwe boundary response has no matching district geometry');
+          if(!['Polygon','MultiPolygon'].includes(feature.geometry.type))throw new Error('Unexpected Mufumbwe geometry type');
+          fs.writeFileSync(process.argv[3],'window.TWENDE_MUFUMBWE_BOUNDARY='+JSON.stringify(feature.geometry)+';');
+          console.log('Bundled official Mufumbwe district boundary:',feature.geometry.type);
+          NODE
           test -s "$ASSET_DIR/data/twende-mufumbwe-destinations.js"
           test -s "$ASSET_DIR/data/twende-mufumbwe-location-names.js"
+          test -s "$ASSET_DIR/data/twende-mufumbwe-boundary.js"
+          test -s "$ASSET_DIR/vendor/leaflet.js"
+          test -s "$ASSET_DIR/vendor/leaflet.css"
           node --check data/twende-mufumbwe-destinations.js
           node --check data/twende-mufumbwe-location-names.js
-          echo "Verified bundled Mufumbwe GPS and name directories in Android assets"
+          node --check "$ASSET_DIR/data/twende-mufumbwe-boundary.js"
+          echo "Verified bundled Mufumbwe directory, official boundary and local Leaflet assets"
           for REQUIRED in index.html app.js twende-admin-control-centre.js twende-homepage-media.js twende-partner-portal.js twende-owner-fleet.js gps-fares.js passenger-map.js twende-account-ui.js twende-role-menu.js twende-mobile-shell.js twende-passenger-welcome.js twende-driver-wallet.js twende-finance.js twende-owner-driver-agreements.js styles.css twende-brand-overrides.css twende-account-ui.css twende-role-menu.css twende-passenger-welcome.css twende-partner-portal.css; do
             test -s "$ASSET_DIR/$REQUIRED" || { echo "Missing required TWENDE web asset: $REQUIRED"; exit 1; }
           done
