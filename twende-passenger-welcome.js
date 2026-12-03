@@ -1,4 +1,4 @@
-/* TWENDE passenger welcome, ride summary and Mufumbwe quick directory. */
+/* TWENDE passenger welcome and inDrive-style ride discovery. */
 (()=> {
  const $=s=>document.querySelector(s);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -55,11 +55,6 @@
    <div class="twende-welcome-avatar" aria-hidden="true">♙</div>
    <div class="twende-welcome-copy"><span>WELCOME TO TWENDE</span><h2 id="twendePassengerGreeting">Hello, Passenger!</h2><p>Your next ride around Mufumbwe is just a tap away.</p></div>
    <button class="twende-passenger-logout" id="twendePassengerLogout" type="button">Sign in / Switch account</button>
-  </section>
-  <section class="twende-quick-directory" aria-label="Quick book destinations">
-   <div class="twende-directory-heading"><div><span>MUFUMBWE TOWN</span><h3>Quick Book Shortcuts</h3><p>Tap a common Mufumbwe destination, then choose your pickup point.</p></div><span class="twende-pin" aria-hidden="true">⌖</span></div>
-   <div class="twende-directory-grid">${places.map((p,i)=>'<button type="button" class="twende-place-shortcut" data-twende-place="'+esc(p)+'"><span aria-hidden="true">⌖</span><b>'+esc(p)+'</b><small>Set as destination</small></button>').join("")}</div>
-   <p class="twende-directory-note">Only GPS pins inside Mufumbwe District are accepted for pickup and drop-off. Places without a verified pin cannot be used yet.</p>
   </section>
   <div class="twende-passenger-stats">
    <article><span>Trips booked this week</span><strong id="twendeTripsWeek">0</strong></article>
@@ -186,29 +181,6 @@
   if(typeof window.openTwendeRideDialog==="function")window.openTwendeRideDialog(service==="motorcycle"?"motorcycle":"car");
   else if(typeof toast==="function")toast("TWENDE booking is still loading. Please try again.");
  };
- // Delegate clicks from the actual homepage directory. The directory is
- // created after passenger-map.js, so listening on the booking dialog misses
- // these homepage taps and made the shortcut cards appear unresponsive.
- document.querySelector("#twendePassengerWelcome .twende-directory-grid")?.addEventListener("click",event=>{
-  const button=event.target.closest("[data-twende-place]");
-  if(!button)return;
-  event.preventDefault();
-  const placeName=button.dataset.twendePlace;
-  if(typeof window.twendeSelectQuickDestination==="function"){
-    Promise.resolve(window.twendeSelectQuickDestination(placeName)).catch(error=>{
-      console.error("TWENDE quick-book failed:",error);
-      const toast=document.querySelector("#toast");if(toast){toast.textContent=error.message||"Could not open this pickup point. Please try again.";toast.classList.add("show");}
-    });
-  }else{
-    const opened=openBookingSafely();
-    const pickup=document.querySelector("#twendePickupSearch");
-    if(pickup){pickup.value=placeName;pickup.dispatchEvent(new Event("input",{bubbles:true}));}
-    const status=document.querySelector("#twendeMapStatus");
-    if(status)status.textContent="Pickup selected: "+placeName+". Confirm its GPS pin and choose your drop-off location.";
-    const toast=document.querySelector("#toast");
-    if(!opened&&toast){toast.textContent="TWENDE booking is still loading. Please try again.";toast.classList.add("show");}
-  }
- });
  $("#twendeWelcomeSupport")?.addEventListener("click",()=>{
   const tab=$("#twendeTabSupport");
   if(tab)tab.click();
