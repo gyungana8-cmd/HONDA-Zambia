@@ -83,6 +83,11 @@
     .twende-discovery-offer>small{color:#69746e;font-size:12px}
     .twende-discovery-offer .twende-find-riders{width:100%;min-height:54px;border:0;border-radius:12px;background:#a8ef16;color:#15200d;font-size:17px;font-weight:900}
     .twende-discovery-offer .twende-find-riders:disabled{opacity:.6}
+    .twende-fare-stepper{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center}
+    .twende-fare-stepper>button{height:54px;border:0;border-radius:50%;background:#f1f4ef;color:#172019;font-size:28px;font-weight:800}
+    .twende-fare-stepper .twende-discovery-offer-input{min-width:0}
+    .twende-payment-choice{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#f4f5f0;color:#182018}
+    .twende-driver-search-status{padding:12px;border-radius:12px;background:#eef5ff;color:#174b83;font-weight:750;text-align:center}
   `;
   document.head.append(style);
   const panel=document.createElement("section");
