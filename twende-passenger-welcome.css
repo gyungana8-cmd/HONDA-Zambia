@@ -381,3 +381,9 @@ body.passenger-mode #twendeDestinationSearch{cursor:pointer!important}
 #twendeHomeDriverMode{width:100%;min-height:58px;border:0;border-radius:12px;background:#a8ef16;color:#101a0c;font-weight:900;font-size:18px;margin:8px 0}
 #twendeHomeLogout{min-height:42px;border:0;background:transparent;color:#66716a;font-weight:700}
 @media(max-width:420px){#twendeHomeMap{height:49vh;min-height:320px}.twende-home-district-chip{font-size:10px;padding:8px 9px}}
+
+/* Keep the passenger landing screen map-first, with the existing account bar retained. */
+body.passenger-mode .twende-passenger-hero{display:none!important}
+body.passenger-mode #ride-services>.section-heading{display:none!important}
+body.passenger-mode #ride-services{padding-top:0!important}
+body.passenger-mode .twende-passenger-welcome{margin-top:0!important}
