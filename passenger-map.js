@@ -425,22 +425,12 @@
       }
       activePinMode=null;map.setView([point.lat,point.lng],16);
     });
-    const tileProviders=[
-      {url:"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",options:{maxZoom:20,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}},
-      {url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",options:{maxZoom:19,attribution:"© OpenStreetMap"}}
-    ];
-    let tileProviderIndex=0,tileFallbackStarted=false;
-    let tiles=L.tileLayer(tileProviders[0].url,tileProviders[0].options).addTo(map);
-    tiles.on("tileerror",()=>{
-      if(tileProviderIndex===0&&!tileFallbackStarted){
-        tileFallbackStarted=true;tileProviderIndex=1;
-        setStatus("Switching map provider…");
-        map.removeLayer(tiles);
-        tiles=L.tileLayer(tileProviders[1].url,tileProviders[1].options).addTo(map);
-        tiles.once("load",()=>setStatus(userPoint?"Map loaded. Searching for nearby online TWENDE drivers…":"Map loaded. Set your pickup location to find taxis."));
-        tiles.on("tileerror",()=>setStatus("Map tiles are blocked or unavailable. Check internet access, then reload TWENDE."));
-      }
-    });
+    /* Use the public OpenStreetMap tile endpoint directly. CARTO returned
+       branded API-key error tiles in the Android WebView and obscured the map. */
+    const tiles=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      maxZoom:19,subdomains:"abc",attribution:"© OpenStreetMap contributors",crossOrigin:true
+    }).addTo(map);
+    tiles.on("tileerror",()=>setStatus("Map tiles could not load. Check internet access and reload TWENDE."));
     setTimeout(()=>{if(map)map.invalidateSize(true);},250);
     window.addEventListener("resize",()=>{if(map)map.invalidateSize();},{passive:true});
   }
