@@ -75,6 +75,15 @@
     .twende-nearest-fare{color:#08783d}
     @media(max-width:390px){.twende-choice-page .twende-discovery-route-summary{gap:6px;padding:10px}.twende-discovery-route-summary strong{font-size:12px}}
   `;
+  style.textContent += `
+    .twende-discovery-offer{display:grid;gap:9px;margin:14px 0;padding:16px;border:1px solid #e4e7e5;border-radius:18px;background:#fff}
+    .twende-discovery-offer h3{margin:0;font-size:20px;color:#151a17}
+    .twende-discovery-offer-input{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border:1px solid #cbd2ce;border-radius:12px;background:#fff;color:#b8202b;font-size:22px;font-weight:900}
+    .twende-discovery-offer-input input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#161b18;font-size:24px;font-weight:800}
+    .twende-discovery-offer>small{color:#69746e;font-size:12px}
+    .twende-discovery-offer .twende-find-riders{width:100%;min-height:54px;border:0;border-radius:12px;background:#a8ef16;color:#15200d;font-size:17px;font-weight:900}
+    .twende-discovery-offer .twende-find-riders:disabled{opacity:.6}
+  `;
   document.head.append(style);
   const panel=document.createElement("section");
   panel.className="twende-live-panel";
@@ -194,7 +203,7 @@
     panel.hidden=false;
     if(discoveryMapDetails)panel.append(discoveryMapDetails);
     if(discoveryPinActions)panel.insertBefore(discoveryPinActions,$("#twendeFindRiders"));
-    if(bookingTitle)bookingTitle.textContent="Book a Ride";
+    if(bookingTitle)bookingTitle.textContent="Enter your route";
     if(bookingDescription)bookingDescription.textContent="Set your pickup and destination, then proceed.";
   };
   const showChoiceStep=()=>{
