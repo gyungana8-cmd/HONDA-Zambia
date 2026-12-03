@@ -98,8 +98,6 @@
   $("#ridePickup").value=CHIZELA_DEFAULT_PICKUP.label;
   $("#twendePickupSearch").value=CHIZELA_DEFAULT_PICKUP.label;
   window.twendePickupCoords=userPoint;
-  const quickDirectory=document.querySelector("#twendePassengerWelcome .twende-quick-directory");
-  if(quickDirectory)bookingDialog.append(quickDirectory);
   const choicePage=document.createElement("section");
   choicePage.className="twende-choice-page";
   choicePage.hidden=true;
@@ -187,13 +185,11 @@
     panel.hidden=false;
     if(discoveryMapDetails)panel.append(discoveryMapDetails);
     if(discoveryPinActions)panel.insertBefore(discoveryPinActions,$("#twendeFindRiders"));
-    if(quickDirectory)quickDirectory.hidden=false;
     if(bookingTitle)bookingTitle.textContent="Book a Ride";
     if(bookingDescription)bookingDescription.textContent="Set your pickup and destination, then proceed.";
   };
   const showChoiceStep=()=>{
     panel.hidden=true;
-    if(quickDirectory)quickDirectory.hidden=true;
     choicePage.hidden=false;
     const pickupSummary=$("#twendeChoicePickup"),destinationSummary=$("#twendeChoiceDestination");
     if(pickupSummary)pickupSummary.textContent=$("#ridePickup").value.trim()||"Pickup location";
