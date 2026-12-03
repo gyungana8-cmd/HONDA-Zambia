@@ -169,6 +169,14 @@
     "latitude": -13.589295,
     "longitude": 25.500261,
     "coordinates_status": "source_coordinates_recorded_hemisphere_normalized_field_verification_required"
+  },
+  {
+    "location_id": "chizela-primary-ece-hub",
+    "name": "Chizela Primary ECE Hub",
+    "category": "school",
+    "latitude": -13.145532,
+    "longitude": 25.029814,
+    "coordinates_status": "source_verified_hpcz_and_education_esmp_reference_field_confirmation_recommended"
   }
 ];
 })();
