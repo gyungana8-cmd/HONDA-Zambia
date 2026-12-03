@@ -409,3 +409,8 @@ body.twende-passenger-authenticated .twende-home-search small{display:none!impor
  body.twende-passenger-authenticated #twendeHomeMap{height:calc(100dvh - 205px)!important;min-height:390px!important}
  body.twende-passenger-authenticated .twende-home-map-bottom{padding-left:16px!important;padding-right:16px!important}
 }
+
+body.twende-passenger-authenticated .topbar,
+body.twende-passenger-authenticated .twende-bottom-nav{display:none!important}
+body.twende-passenger-authenticated #twendeHomeMap{height:calc(100dvh - 150px)!important}
+@media(max-width:520px){body.twende-passenger-authenticated #twendeHomeMap{height:calc(100dvh - 160px)!important}}
