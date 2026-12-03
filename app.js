@@ -701,6 +701,12 @@ function openRideDialog(service) {
 window.openTwendeRideDialog = openRideDialog;
 document.querySelectorAll("[data-ride-service]").forEach(b=>b.addEventListener("click",()=>openRideDialog(b.dataset.rideService)));
 
+// Passenger controls the offer; +/- controls adjust it in ZMW 5 steps.
+const twendeFareOfferInput=()=>document.querySelector('#twendePassengerFareOffer');
+document.querySelector('#twendeFareOfferMinus')?.addEventListener('click',()=>{const input=twendeFareOfferInput();if(!input)return;input.value=String(Math.max(1,Math.round((Number(input.value)||5)-5)));input.dispatchEvent(new Event('input',{bubbles:true}));});
+document.querySelector('#twendeFareOfferPlus')?.addEventListener('click',()=>{const input=twendeFareOfferInput();if(!input)return;input.value=String(Math.max(0,Number(input.value)||0)+5);input.dispatchEvent(new Event('input',{bubbles:true}));});
+twendeFareOfferInput()?.addEventListener('input',()=>{const input=twendeFareOfferInput(),hint=document.querySelector('#twendeFareOfferHint');if(hint)hint.textContent=input.value&&Number(input.value)>0?'Your offer: K'+Number(input.value).toFixed(2)+'. The driver must accept this amount.':'Enter the amount you are willing to pay.';});
+
 let twendeTaxiSubmitInFlight=false;
 let twendeTaxiRequestKey=null;
 async function submitTwendeTaxiRequest(){
@@ -747,6 +753,8 @@ async function submitTwendeTaxiRequest(){
     if(!fareEstimate || !Number.isFinite(Number(fareEstimate.fare)) || !Number.isFinite(Number(fareEstimate.km))) {
       throw new Error("TWENDE could not calculate a fare for this route. Please check pickup and destination, then try again.");
     }
+    const passengerFareOffer=Number(twendeFareOfferInput()?.value);
+    if(!Number.isFinite(passengerFareOffer)||passengerFareOffer<=0)throw new Error("Enter the fare amount you are willing to pay before sending your request.");
     // Re-read the live form after any asynchronous route calculation. This
     // prevents saving a fare for an earlier pickup, destination, service or
     // vehicle if the passenger changed the form while routing was in progress.
@@ -754,12 +762,14 @@ async function submitTwendeTaxiRequest(){
     const latestDestination=$("#rideDestination").value.trim();
     const latestService=$("#rideServiceType").value;
     const latestVehicleId=$("#selectedTwendeVehicleId").value;
+    const latestFareOffer=Number(twendeFareOfferInput()?.value);
     const fareCoordinates=[
       fareEstimate.pickup?.lat,fareEstimate.pickup?.lng,
       fareEstimate.destination?.lat,fareEstimate.destination?.lng
     ].map(Number);
     if(latestPickup!==pickup || latestDestination!==destination ||
        latestService!==service || latestVehicleId!==selectedVehicleId ||
+       latestFareOffer!==passengerFareOffer ||
        fareEstimate.pickupLabel!==pickup ||
        fareEstimate.destinationLabel!==destination ||
        fareEstimate.type!==service) {
@@ -778,8 +788,8 @@ async function submitTwendeTaxiRequest(){
       pickup_lat:fareEstimate.pickup.lat,pickup_lng:fareEstimate.pickup.lng,
       destination_lat:fareEstimate.destination.lat,destination_lng:fareEstimate.destination.lng,
       route_distance_km:Number(fareEstimate.km.toFixed(2)),
-      estimated_fare:Number(fareEstimate.fare.toFixed(2)),fare_currency:"ZMW",
-      ride_mode:document.querySelector("#twendeRideMode")?.value||"standard_car",surge_multiplier:Number(fareEstimate.surgeMultiplier||1),
+      estimated_fare:Number(passengerFareOffer.toFixed(2)),fare_currency:"ZMW",
+      ride_mode:document.querySelector("#twendeRideMode")?.value||"standard_car",surge_multiplier:1,
       payment_method:"cash",status:"pending",request_key:twendeTaxiRequestKey
     };
     if(inlineMessage){inlineMessage.hidden=false;inlineMessage.textContent="Sending your request to the selected TWENDE driver…";inlineMessage.style.display="block";inlineMessage.classList.add("is-visible");}
@@ -800,7 +810,7 @@ async function submitTwendeTaxiRequest(){
     // countdown and keep checking the request until the selected driver responds.
     const confirmedRideId=insertResult.data.id;
     const requestedService=service;
-    const requestedFare=fareEstimate.fare;
+    const requestedFare=passengerFareOffer;
     twendeTaxiRequestKey=null;
     const rideDialog=$("#rideDialog");
     if(rideDialog?.open)rideDialog.close();
