@@ -3,6 +3,8 @@
   const $ = s => document.querySelector(s);
   const home = $("#ride-services");
   if (!home) return;
+  /* Google Maps reference supplied for Chizela: https://www.google.com/maps/@-13.1388305,24.9991116,15z */
+  const CHIZELA_MAP_CENTER={lat:-13.1388305,lng:24.9991116};
   const CHIZELA_DEFAULT_PICKUP={lat:-13.1373875,lng:25.004703125,label:"V273+2VQ, Chizela, Zambia"};
   let map=null, pickupMarker=null, destinationMarker=null, routeLayer=null, userPoint={...CHIZELA_DEFAULT_PICKUP}, destinationPoint=null, activePinMode="pickup";
   window.twendePickupCoords=userPoint;
@@ -294,7 +296,7 @@
   window.addEventListener("offline",()=>setStatus("You are offline. Connect to the internet to search places and see live taxis."));
   window.addEventListener("online",()=>{setStatus("Connection restored. Refreshing nearby TWENDE taxis…");if(userPoint)refreshDrivers();});
   const cache=new Map();
-  const fallbackCenter=[CHIZELA_DEFAULT_PICKUP.lat,CHIZELA_DEFAULT_PICKUP.lng];
+  const fallbackCenter=[CHIZELA_MAP_CENTER.lat,CHIZELA_MAP_CENTER.lng];
   // Maintained Mufumbwe directory: only destinations with recorded GPS pins
   // are selectable. Entries without coordinates remain pending field checks.
   let mufumbweDirectoryPromise=null;
@@ -622,7 +624,7 @@
     // Mufumbwe polygon; the geocoder is never allowed to move a booking outside it.
     let geocoded=[];
     try{
-      const params=new URLSearchParams({q:query+" Mufumbwe Zambia",lat:String(CHIZELA_DEFAULT_PICKUP.lat),lon:String(CHIZELA_DEFAULT_PICKUP.lng),limit:"15",lang:"en"});
+      const params=new URLSearchParams({q:query+" Mufumbwe Zambia",lat:String(CHIZELA_MAP_CENTER.lat),lon:String(CHIZELA_MAP_CENTER.lng),limit:"15",lang:"en"});
       const response=await fetch("https://photon.komoot.io/api/?"+params.toString(),{headers:{Accept:"application/json"}});
       if(response.ok){
         const payload=await response.json();
@@ -672,7 +674,7 @@
     }else{
       userPoint=null;window.twendePickupCoords=null;$("#ridePickup").dataset.twendePinRequired="true";
       if(quickBookMode)setStatus("Pickup selected. This location needs a verified GPS pin before a route can be calculated.");
-      else{activePinMode="pickup";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,14);setStatus("Pickup name selected. Tap its exact position on the Chizela map to confirm the GPS pin.");}
+      else{activePinMode="pickup";$("#twendeMapDetails").hidden=false;await ensureMap();map.setView(fallbackCenter,15);setStatus("Pickup name selected. Tap its exact position on the Chizela map to confirm the GPS pin.");}
     }
     syncProceedState();
   }
