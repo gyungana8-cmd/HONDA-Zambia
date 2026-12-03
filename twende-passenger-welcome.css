@@ -350,3 +350,34 @@ body.passenger-mode #twendeDestinationSearch{cursor:pointer!important}
  body.passenger-mode .twende-welcome-card{padding:16px!important}
  body.passenger-mode .twende-place-shortcut{min-height:94px!important;padding:12px!important}
 }
+\n
+/* Kahonda-inspired map-first passenger home and side drawer. */
+.twende-home-map-card{position:relative;margin:0 -16px 8px;background:#fff;border:1px solid #e7e9e8;border-radius:0 0 24px 24px;overflow:hidden;box-shadow:0 5px 18px #1111}
+.twende-home-map-head{position:absolute;z-index:500;left:14px;right:14px;top:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.twende-home-map-head>*{pointer-events:auto}
+.twende-home-map-head>button{width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#18221d;box-shadow:0 3px 14px #0002;font-size:25px}
+.twende-home-map-head>span:nth-child(2){display:grid;gap:1px;color:#101a14;text-shadow:0 1px 4px #fff}
+.twende-home-map-head>span:nth-child(2) b{font-size:17px;letter-spacing:.04em}
+.twende-home-map-head>span:nth-child(2) small{font-size:9px;letter-spacing:.16em}
+.twende-home-district-chip{margin-left:auto;padding:9px 12px;border:1px solid #bde8cd;border-radius:99px;background:#eafff0;color:#08783d;font-size:11px;font-weight:850}
+#twendeHomeMap{height:52vh;min-height:350px;max-height:560px;background:#e8eee9}
+.twende-home-map-bottom{position:relative;margin-top:-18px;padding:14px 14px 18px;border-radius:22px 22px 0 0;background:#fff;z-index:2}
+.twende-home-mode-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.twende-home-mode-row button{border:0;border-radius:13px;background:#e4f7fb;padding:10px 15px;font-weight:850;color:#14221a}
+.twende-home-mode-row span{font-size:11px;color:#64716a}
+.twende-home-search{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:12px 16px;border:0;border-radius:17px;background:#f4f4ef;text-align:left;color:#161c18}
+.twende-home-search>span:first-child{font-size:26px}.twende-home-search>span:nth-child(2){display:grid;gap:3px;flex:1}.twende-home-search b{font-size:17px}.twende-home-search small{font-size:11px;color:#69746e}
+.twende-home-drawer-backdrop{position:fixed;inset:0;z-index:2147482000;background:#0008}
+.twende-home-drawer{position:fixed;z-index:2147482001;inset:0 auto 0 0;width:min(84vw,390px);background:#fff;color:#151a17;box-shadow:8px 0 32px #0003;transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.twende-home-drawer.is-open{transform:translateX(0)}
+.twende-home-drawer-profile{display:flex;align-items:center;gap:12px;padding:12px 4px 20px;border-bottom:1px solid #e8ebe9}
+.twende-home-drawer-avatar{width:58px;height:58px;border-radius:50%;background:#e6f8eb;color:#08783d;display:grid;place-items:center;font-size:28px}
+.twende-home-drawer-profile>div:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}.twende-home-drawer-profile b{font-size:18px}.twende-home-drawer-profile small{color:#69736d;font-size:11px}
+.twende-home-drawer-profile button{border:0;background:transparent;font-size:28px}
+.twende-home-drawer nav{display:grid;gap:2px;padding:12px 0;flex:1}
+.twende-home-drawer nav button{display:flex;align-items:center;gap:16px;min-height:58px;padding:10px 14px;border:0;border-radius:10px;background:#fff;color:#202622;text-align:left;font-size:21px}
+.twende-home-drawer nav button span{font-size:16px;font-weight:650}
+.twende-home-drawer nav button:active{background:#eff8f1}
+#twendeHomeDriverMode{width:100%;min-height:58px;border:0;border-radius:12px;background:#a8ef16;color:#101a0c;font-weight:900;font-size:18px;margin:8px 0}
+#twendeHomeLogout{min-height:42px;border:0;background:transparent;color:#66716a;font-weight:700}
+@media(max-width:420px){#twendeHomeMap{height:49vh;min-height:320px}.twende-home-district-chip{font-size:10px;padding:8px 9px}}
