@@ -857,14 +857,14 @@ function showTwendePassengerWait(rideId,service,fare){
     dialog=document.createElement("dialog");
     dialog.id="twendePassengerWaitDialog";
     dialog.className="twende-booking-dialog";
-    dialog.innerHTML='<div class="twende-booking-dialog-head"><div><span class="eyebrow">TWENDE LIVE BOOKING</span><h2>Searching for your taxi</h2><p id="twendeWaitService"></p></div><button type="button" class="twende-booking-close" aria-label="Close status">×</button></div><div style="text-align:center;padding:18px"><div id="twendeWaitCountdown" style="font-size:56px;font-weight:800;color:#087443">60</div><p id="twendeWaitStatus" role="status">Your request has been sent. Waiting for the driver to respond…</p><p id="twendeWaitFare" style="font-weight:700"></p><div class="twende-map-status">The driver has 60 seconds to respond. We will keep checking the booking status after the countdown.</div></div>';
+    dialog.innerHTML='<div class="twende-booking-dialog-head"><div><span class="eyebrow">TWENDE LIVE BOOKING</span><h2>Searching for your taxi</h2><p id="twendeWaitService"></p></div><button type="button" class="twende-booking-close" aria-label="Close status">×</button></div><div style="text-align:center;padding:18px"><div id="twendeWaitCountdown" style="font-size:56px;font-weight:800;color:#087443">60</div><p id="twendeWaitStatus" role="status">Your request has been sent. Waiting for the driver to respond…</p><p id="twendeWaitFare" style="font-weight:700"></p><section id="twendeRideOffers" aria-live="polite"><h3>Driver offers</h3><p class="muted">Waiting for drivers to accept your offer or suggest another fare…</p></section><div class="twende-map-status">Drivers may accept your offer or suggest a different fare. You choose which offer to accept.</div></div>';
     document.body.append(dialog);
     dialog.querySelector(".twende-booking-close").addEventListener("click",()=>dialog.close());
     dialog.addEventListener("close",()=>{if(twendePassengerWaitTimer){clearInterval(twendePassengerWaitTimer);twendePassengerWaitTimer=null;}if(twendePassengerWaitPoll){clearInterval(twendePassengerWaitPoll);twendePassengerWaitPoll=null;}});
   }
   const kind=service==="car"?"Car taxi":"Motorcycle taxi";
   dialog.querySelector("#twendeWaitService").textContent=kind+" • Request sent";
-  dialog.querySelector("#twendeWaitFare").textContent="Estimated fare: "+money(fare)+" • Payment: Cash";
+  dialog.querySelector("#twendeWaitFare").textContent="Your fare offer: "+money(fare)+" • Payment: Cash";
   const count=dialog.querySelector("#twendeWaitCountdown");
   const status=dialog.querySelector("#twendeWaitStatus");
   count.textContent="60";status.textContent="Your request has been sent. Waiting for the driver to respond…";
@@ -901,6 +901,23 @@ function showTwendePassengerWait(rideId,service,fare){
     }
   },1000);
   const check=async()=>{
+    const offersHost=dialog.querySelector("#twendeRideOffers");
+    if(offersHost){
+      const offerResult=await db.rpc("twende_list_ride_offers",{p_ride_id:rideId});
+      if(!offerResult.error){
+        const offers=offerResult.data||[];
+        offersHost.innerHTML='<h3>Driver offers ('+offers.length+')</h3>'+(offers.length?offers.map(o=>'<article class="twende-counteroffer-card"><div><strong>'+esc(o.driver_name||"TWENDE Driver")+'</strong><p>'+esc([o.vehicle_make,o.vehicle_model,o.plate_number].filter(Boolean).join(" • "))+'</p><strong class="twende-counteroffer-price">'+money(o.offered_fare)+'</strong></div><button type="button" class="btn btn-red" data-accept-ride-offer="'+esc(o.offer_id)+'">Accept this fare</button></article>').join(""):'<p class="muted">No driver counteroffers yet. You can continue waiting for a response to your offer.</p>');
+        offersHost.querySelectorAll("[data-accept-ride-offer]").forEach(button=>button.addEventListener("click",async()=>{
+          button.disabled=true;button.textContent="Confirming…";
+          const accepted=await db.rpc("twende_passenger_accept_ride_offer",{p_offer_id:button.dataset.acceptRideOffer});
+          if(accepted.error){button.disabled=false;button.textContent="Accept this fare";toast("Could not accept this offer: "+accepted.error.message);return;}
+          toast("Fare agreed. Your driver is confirmed.");
+        }));
+      }else if(!offersHost.dataset.warned){
+        offersHost.dataset.warned="true";
+        offersHost.insertAdjacentHTML("beforeend",'<p class="muted">Driver offer feature needs the TWENDE fare-negotiation SQL migration applied.</p>');
+      }
+    }
     const {data,error}=await db.from("ride_requests").select("status,driver_id,passenger_name,passenger_phone").eq("id",rideId).maybeSingle();
     if(error){console.warn("TWENDE passenger request status:",error);return;}
     if(!data)return;
@@ -1091,7 +1108,7 @@ async function loadDriverDashboard(){
     const passengerCall=x.passenger_phone?'<a class="btn btn-red twende-call-passenger" href="tel:'+esc(String(x.passenger_phone).replace(/[^\d+]/g,""))+'">Call passenger</a>':"";
     const canAccept=x.status==="pending"&&approved.some(v=>v.is_online&&v.id===x.driver_vehicle_id);
     const canComplete=x.driver_id===currentUser.id&&x.status==="accepted";
-    const action=canAccept?'<button class="btn btn-red" data-ride-action="accept" data-ride-id="'+x.id+'">Accept ride</button><button class="btn btn-secondary" data-ride-action="reject" data-ride-id="'+x.id+'">Reject</button>':canComplete?'<button class="btn btn-red" data-ride-action="complete" data-ride-id="'+x.id+'">Complete trip</button>':"";
+    const action=canAccept?'<button class="btn btn-red" data-ride-action="accept" data-ride-id="'+x.id+'">Accept passenger offer</button><button class="btn btn-secondary" data-ride-action="counteroffer" data-ride-id="'+x.id+'" data-vehicle-id="'+x.driver_vehicle_id+'">Make counteroffer</button><button class="btn btn-secondary" data-ride-action="reject" data-ride-id="'+x.id+'">Decline</button>':canComplete?'<button class="btn btn-red" data-ride-action="complete" data-ride-id="'+x.id+'">Complete trip</button>':"";
     return '<article class="dash-card"><h3>'+(x.service_type==="car"?"🚕 Car taxi":"🏍️ Motorcycle taxi")+' request</h3><p><strong>Requested:</strong> '+esc(x.created_at?new Date(x.created_at).toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"}):"Time unavailable")+' • <strong>Waiting:</strong> <span data-request-created="'+esc(x.created_at||"")+'">'+twendeRequestAge(x.created_at)+'</span>'+(x.status==="pending"&&x.expires_at?' • <strong><span data-request-expires="'+esc(x.expires_at)+'">'+twendeRequestExpiry(x.expires_at)+'</span></strong>':"")+'</p><p>'+esc(x.pickup_text)+' → '+esc(x.destination_text)+'</p><p>Passenger: '+esc(x.passenger_name)+' • '+esc(x.passenger_phone)+'</p><p>'+(x.route_distance_km?Number(x.route_distance_km).toFixed(1)+" km • ":"")+(x.estimated_fare?money(x.estimated_fare)+" estimated • ":"")+'Payment: Cash • Status: <strong>'+esc(x.status)+'</strong></p><div class="twende-request-actions">'+passengerCall+action+'</div></article>';
   }).join("")||'<p class="muted">No matching taxi requests at the moment.</p>';
   host.innerHTML=expiryWarning+metrics+'<h3>Your assigned vehicle ('+(vehicles||[]).length+')</h3>'+(vehicleCards||'<p class="muted">No vehicle has been assigned to you yet. An approved vehicle owner can assign you a vehicle after your operator application is approved.</p>')+'<h3 id="driverTaxiRequests">Taxi requests and trip management</h3>'+rideCards;
@@ -1114,6 +1131,17 @@ $("#driverDashboard").onclick=async e=>{
   if(online){const {error}=await db.rpc("set_twende_driver_online",{p_online:online.dataset.online==="true"});if(error){toast("Could not change availability. Check driver approval and database setup.");return;}toast("Driver availability updated.");await loadDriverDashboard();return;}
   const action=e.target.closest("[data-ride-action]");if(!action)return;
   const choice=action.dataset.rideAction;
+  if(choice==="counteroffer"){
+    const raw=prompt("Enter your counteroffer in ZMW (K):");
+    if(raw===null)return;
+    const amount=Number(raw);
+    if(!Number.isFinite(amount)||amount<=0){toast("Enter a valid counteroffer greater than zero.");return;}
+    action.disabled=true;
+    const {data,error}=await db.rpc("twende_submit_ride_counteroffer",{p_ride_id:action.dataset.rideId,p_vehicle_id:action.dataset.vehicleId,p_offered_fare:amount});
+    if(error){action.disabled=false;toast("Counteroffer could not be sent: "+error.message);return;}
+    toast("Your counteroffer of "+money(amount)+" has been sent to the passenger.");
+    await loadDriverDashboard();return;
+  }
   const rpc=choice==="accept"?"accept_twende_ride":choice==="reject"?"reject_twende_ride":"complete_twende_ride";
   action.disabled=true;
   const {data,error}=await db.rpc(rpc,{p_ride_id:action.dataset.rideId});
