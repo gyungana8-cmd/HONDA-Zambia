@@ -129,6 +129,23 @@
      window.L.marker([lat,lng]).addTo(map).bindPopup("<strong>"+esc(name.split(",")[0])+"</strong>");
     }catch(error){console.debug("TWENDE landmark lookup skipped:",name,error);}
    });
+   /* Live named OSM places around Chizela; pins are boundary-checked. */
+   (async()=>{
+    const q='[out:json][timeout:18];(node(around:9000,'+center[0]+','+center[1]+')["name"];way(around:9000,'+center[0]+','+center[1]+')["name"];relation(around:9000,'+center[0]+','+center[1]+')["name"];);out center tags;';
+    let payload=null;
+    for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+     try{const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q)});if(response.ok){payload=await response.json();break;}}catch(error){console.debug("TWENDE home POI source unavailable",endpoint);}
+    }
+    if(!payload)return;
+    const layer=window.L.layerGroup().addTo(map),seen=new Set();
+    for(const item of payload.elements||[]){
+     const lat=Number(item.lat??item.center?.lat),lng=Number(item.lon??item.center?.lon),name=item.tags?.name;
+     if(!name||!Number.isFinite(lat)||!Number.isFinite(lng)||seen.has(name.toLowerCase()))continue;
+     seen.add(name.toLowerCase());
+     try{if(typeof window.twendeIsMufumbwePoint==="function"&&!await window.twendeIsMufumbwePoint({lat,lng}))continue;}catch(_){continue;}
+     layer.addLayer(window.L.circleMarker([lat,lng],{radius:4,color:"#fff",weight:2,fillColor:"#1684ff",fillOpacity:.95}).bindPopup("<strong>"+esc(name)+"</strong>"));
+    }
+   })().catch(error=>console.debug("TWENDE home live places:",error));
    window.L.control.zoom({position:"bottomright"}).addTo(map);
    host.dataset.initializing="";host.dataset.ready="true";
    setTimeout(()=>map.invalidateSize(true),180);
