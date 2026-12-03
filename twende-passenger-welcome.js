@@ -104,7 +104,8 @@
  // visible on the home screen while the route picker opens in its own sheet.
  const initHomeMap=()=>{
   const host=$("#twendeHomeMap");if(!host||host.dataset.initializing==="true"||host.dataset.ready==="true")return;
-  const center=[-13.1373875,25.004703125];
+  // Exact Chizela map reference supplied from Google Maps (zoom 15).
+ const center=[-13.1388305,24.9991116];
   const showMapError=message=>{host.dataset.initializing="";host.dataset.ready="";host.innerHTML='<div class="twende-home-map-error" role="status">'+esc(message)+'</div>';};
   const buildMap=()=>{
    if(!window.L)throw new Error("Map library did not initialize.");
@@ -118,7 +119,7 @@
     showMapError("OpenStreetMap tiles could not load. Check your internet connection and tap the map area again.");
    });
    window.L.circleMarker(center,{radius:8,color:"#ffffff",weight:3,fillColor:"#1684ff",fillOpacity:1}).addTo(map).bindPopup("TWENDE pickup area — Chizela").openPopup();
-   const landmarks=["Sante Comfort Lodges, Chizela, Zambia","Mufumbwe Bus Station, Chizela, Zambia","Mufumbwe Council Rest House, Chizela, Zambia","Magistrate Court, Chizela, Zambia","New Apostolic Church, Chizela, Zambia"];
+   const landmarks=["Sante Comfort Lodges, Chizela, Mufumbwe, Zambia","Mufumbwe Bus Station, Chizela, Mufumbwe, Zambia","Mufumbwe Council Rest House, Chizela, Mufumbwe, Zambia","Magistrate Court, Chizela, Mufumbwe, Zambia","New Apostolic Church, Chizela, Mufumbwe, Zambia"];
    landmarks.forEach(async name=>{
     try{
      const url="https://photon.komoot.io/api/?q="+encodeURIComponent(name)+"&lat="+center[0]+"&lon="+center[1]+"&limit=1&lang=en";
