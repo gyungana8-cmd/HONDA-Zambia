@@ -385,6 +385,9 @@ jobs:
           if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
           if (!app.includes('setInterval(check,3000)')) throw new Error('Passenger live request status polling is missing.');
           if (!app.includes('showTwendePassengerWait(confirmedRideId,requestedService,requestedFare)')) throw new Error('Passenger request success does not open the waiting screen.');
+          if (!html.includes('id="twendePassengerFareOffer"')) throw new Error('Passenger fare offer input is missing.');
+          if (!app.includes('estimated_fare:Number(passengerFareOffer.toFixed(2))')) throw new Error('Ride request does not save the passenger offer as its fare.');
+          if (!app.includes('latestFareOffer!==passengerFareOffer')) throw new Error('Passenger fare offer is not checked for changes before submission.');
           if (!app.includes('const guest=!currentUser || isGuestRider();')) throw new Error('Native passenger app must not force registered users into guest mode.');
           if (!app.includes('else activePortal="passenger";')) throw new Error('Signed-in non-partner users must default to the passenger portal.');
           if (!app.includes('else if(portal==="passenger")await loadPassengerRides();')) throw new Error('Passenger portal switch must reload passenger bookings.');
@@ -396,7 +399,7 @@ jobs:
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
           if (!html.includes('gps-fares.js?v=20261202-car-motorcycle-fixed-tariffs1')) throw new Error('Current GPS fare asset version is not loaded.');
           if (!html.includes('passenger-map.js?v=20261201-kahonda-quickbook-pickup1')) throw new Error('Current online dual-taxi discovery asset version is not loaded.');
-          if (!html.includes('twende-passenger-welcome.js?v=20261201-kahonda-directory2')) throw new Error('Quick pickup label asset version is not loaded.');
+          if (!html.includes('twende-passenger-welcome.js?v=20261203-map-first-drawer1')) throw new Error('Quick pickup label asset version is not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           if (!map.includes('YOUR PICKUP') || !map.includes('YOUR DROP-OFF')) throw new Error('Pickup and drop-off route labels are missing.');
           if (!map.includes('discoveryFareEstimates[service]')) throw new Error('Car and motorcycle fares are not calculated separately.');
