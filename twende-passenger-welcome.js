@@ -86,7 +86,20 @@
   if(action==="safety"||action==="settings"){const t=$("#toast");if(t){t.textContent=action==="safety"?"Safety: verify your driver and vehicle details before boarding. For urgent help, contact TWENDE Support.":"Settings: use My Profile to manage your passenger account.";t.classList.add("show");}return;}
   if(action==="saved"){const saved=JSON.parse(localStorage.getItem("twendeSavedPlaces")||"[]");const msg=saved.length?"Saved places: "+saved.join(", "):"No saved places yet. Save a destination from the destination search.";const t=$("#toast");if(t){t.textContent=msg;t.classList.add("show");}return;}
  }));
- $("#twendeHomeSearch")?.addEventListener("click",()=>{if(typeof window.twendeOpenBookingDialog==="function")window.twendeOpenBookingDialog();});
+   const openHomeBooking=()=>{
+   try{
+    if(typeof window.twendeOpenBookingDialog==="function"){window.twendeOpenBookingDialog();return;}
+    const dialog=$("#twendeBookingDialog"),bookingPanel=dialog?.querySelector(".twende-live-panel"),choice=dialog?.querySelector(".twende-choice-page");
+    if(!dialog||!bookingPanel){const t=$("#toast");if(t){t.textContent="Booking is loading. Please try again in a moment.";t.classList.add("show");}return;}
+    if(choice)choice.hidden=true;
+    bookingPanel.hidden=false;
+    const details=$("#twendeMapDetails");if(details)details.hidden=false;
+    const title=$("#twendeBookingTitle");if(title)title.textContent="Where to & for how much?";
+    if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
+    setTimeout(()=>window.dispatchEvent(new Event("resize")),180);
+   }catch(error){console.error("TWENDE home booking open failed:",error);const t=$("#toast");if(t){t.textContent="Could not open booking. Please close and reopen TWENDE.";t.classList.add("show");}}
+  };
+  $("#twendeHomeSearch")?.addEventListener("click",event=>{event.preventDefault();openHomeBooking();});
  // A lightweight map preview is separate from the booking map, so it remains
  // visible on the home screen while the route picker opens in its own sheet.
  const initHomeMap=()=>{
@@ -97,19 +110,12 @@
    if(!window.L)throw new Error("Map library did not initialize.");
    host.replaceChildren();host.dataset.initializing="true";
    const map=window.L.map(host,{zoomControl:false,attributionControl:true}).setView(center,16);
-   const layers=[
-    {url:"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",options:{maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}},
-    {url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",options:{maxZoom:19,attribution:"© OpenStreetMap"}}
-   ];
-   let layerIndex=0,switched=false;
-   let tileLayer=window.L.tileLayer(layers[0].url,layers[0].options).addTo(map);
+   /* Avoid CARTO tiles: Android was receiving API KEY REQUIRED images. */
+   const tileLayer=window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    maxZoom:19,subdomains:"abc",attribution:"© OpenStreetMap contributors",crossOrigin:true
+   }).addTo(map);
    tileLayer.on("tileerror",()=>{
-    if(layerIndex===0&&!switched){
-     switched=true;layerIndex=1;map.removeLayer(tileLayer);
-     tileLayer=window.L.tileLayer(layers[1].url,layers[1].options).addTo(map);
-    }else if(layerIndex===1){
-     showMapError("Map tiles could not load. Check your internet connection and tap the map area again.");
-    }
+    showMapError("OpenStreetMap tiles could not load. Check your internet connection and tap the map area again.");
    });
    window.L.circleMarker(center,{radius:8,color:"#ffffff",weight:3,fillColor:"#1684ff",fillOpacity:1}).addTo(map).bindPopup("TWENDE pickup area — Chizela").openPopup();
    const landmarks=["Sante Comfort Lodges, Chizela, Zambia","Mufumbwe Bus Station, Chizela, Zambia","Mufumbwe Council Rest House, Chizela, Zambia","Magistrate Court, Chizela, Zambia","New Apostolic Church, Chizela, Zambia"];
