@@ -387,3 +387,25 @@ body.passenger-mode .twende-passenger-hero{display:none!important}
 body.passenger-mode #ride-services>.section-heading{display:none!important}
 body.passenger-mode #ride-services{padding-top:0!important}
 body.passenger-mode .twende-passenger-welcome{margin-top:0!important}
+
+/* December 2026: authenticated passenger map-first screen, matching supplied Chizela reference. */
+body.twende-passenger-authenticated .twende-home-status,
+body.twende-passenger-authenticated .twende-welcome-card,
+body.twende-passenger-authenticated .twende-passenger-stats,
+body.twende-passenger-authenticated .twende-book-primary,
+body.twende-passenger-authenticated .twende-support-strip{display:none!important}
+body.twende-passenger-authenticated .twende-passenger-welcome{display:block!important;margin:0!important;padding:0!important;gap:0!important}
+body.twende-passenger-authenticated #ride-services{padding:0!important;margin:0!important}
+body.twende-passenger-authenticated .twende-home-map-card{margin:0 -16px!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body.twende-passenger-authenticated #twendeHomeMap{height:calc(100dvh - 190px)!important;min-height:430px!important;max-height:none!important}
+body.twende-passenger-authenticated .twende-home-map-head>span:nth-child(2){display:none!important}
+body.twende-passenger-authenticated .twende-home-district-chip{margin-left:auto!important}
+body.twende-passenger-authenticated .twende-home-map-bottom{margin-top:-4px!important;padding:12px 16px calc(18px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;box-shadow:0 -5px 24px #00000010}
+body.twende-passenger-authenticated .twende-home-mode-row{margin-bottom:12px}
+body.twende-passenger-authenticated .twende-home-search{min-height:66px!important;border-radius:999px!important;background:#f2f1eb!important;padding:12px 18px!important}
+body.twende-passenger-authenticated .twende-home-search b{font-size:18px!important;font-weight:850!important}
+body.twende-passenger-authenticated .twende-home-search small{display:none!important}
+@media(max-width:520px){
+ body.twende-passenger-authenticated #twendeHomeMap{height:calc(100dvh - 205px)!important;min-height:390px!important}
+ body.twende-passenger-authenticated .twende-home-map-bottom{padding-left:16px!important;padding-right:16px!important}
+}
