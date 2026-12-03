@@ -32,7 +32,7 @@
   <div class="twende-home-status"><div class="twende-home-district"><span aria-hidden="true">⌖</span><strong>Strictly serving Mufumbwe District only</strong></div><div class="twende-home-status-row"><span class="twende-network-pill"><i></i> Local Network Status: <b>Active</b></span><span class="twende-home-status-hint">GPS & local destinations</span></div></div>
   <section class="twende-home-map-card" aria-label="TWENDE live map and ride search">
    <div class="twende-home-map-head"><button type="button" id="twendeHomeMenu" aria-label="Open TWENDE navigation">☰</button><span><b>TWENDE</b><small>RIDE CONNECTION</small></span><span class="twende-home-district-chip">Chizela • Mufumbwe</span></div>
-   <div id="twendeHomeMap" role="img" aria-label="Map centered on Mufumbwe Town"></div>
+   <div id="twendeHomeMap" role="img" aria-label="Map centered on Chizela, Mufumbwe"></div>
    <div class="twende-home-map-bottom"><div class="twende-home-mode-row"><button type="button" class="is-active" aria-pressed="true">🚕 Ride</button><span>🚫 City-to-City unavailable</span></div><button type="button" id="twendeHomeSearch" class="twende-home-search"><span>⌕</span><span><b>Where to &amp; for how much?</b><small>Choose your destination and offer your fare</small></span><span>›</span></button></div>
   </section>
   <div class="twende-home-drawer-backdrop" id="twendeHomeDrawerBackdrop" hidden></div>
