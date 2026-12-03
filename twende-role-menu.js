@@ -40,10 +40,10 @@
    options.innerHTML=`
     <div class="twende-entry-brand"><img src="twende-logo.svg" alt="TWENDE"><div><strong>TWENDE</strong><small>RIDE CONNECTION</small></div></div>
     <div class="twende-entry-location"><span>⌖</span><strong>Strictly serving Mufumbwe District only</strong></div>
-    <section class="twende-entry-hero"><h2>Welcome to <em>TWENDE</em></h2><p>Sign in to book a ride, or join our network of trusted riders.</p></section>
+    <section class="twende-entry-hero"><h2>Are you a passenger or a driver?</h2><p>You can change your mode later in TWENDE.</p></section>
     <div class="twende-entry-tabs" role="group" aria-label="Choose how to use TWENDE">
      <button type="button" data-entry-role="passenger" class="${passengerSelected?"is-active":""}">♙ &nbsp; Passenger</button>
-     <button type="button" data-entry-role="driver" class="${!passengerSelected?"is-active":""}">◉ &nbsp; Rider</button>
+     <button type="button" data-entry-role="driver" class="${!passengerSelected?"is-active":""}">◉ &nbsp; Driver</button>
     </div>
     <button type="button" class="twende-entry-primary" data-entry-action="login">${passengerSelected?"Passenger Login":"Rider Login"}</button>
     <button type="button" class="twende-entry-create" data-entry-action="create">${passengerSelected?"New here? Create an account":"Want to ride with TWENDE? Apply here"}</button>
