@@ -347,6 +347,12 @@
   let mufumbweBoundaryPromise=null,mufumbweBoundaryGeometry=null;
   async function ensureMufumbweBoundary(){
     if(mufumbweBoundaryGeometry)return mufumbweBoundaryGeometry;
+    // The Android APK includes this official polygon as a local script asset.
+    const bundled=window.TWENDE_MUFUMBWE_BOUNDARY;
+    if(bundled&&["Polygon","MultiPolygon"].includes(bundled.type)&&Array.isArray(bundled.coordinates)){
+      mufumbweBoundaryGeometry=bundled;
+      return mufumbweBoundaryGeometry;
+    }
     if(!mufumbweBoundaryPromise){
       const endpoint="https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/Zambia_Administrative_Boundaries_Districts_2020/FeatureServer/0/query";
       const params=new URLSearchParams({where:"DISTRICT='Mufumbwe'",outFields:"DISTRICT,PROVINCE",returnGeometry:"true",outSR:"4326",f:"geojson"});
