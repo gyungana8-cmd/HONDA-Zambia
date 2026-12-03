@@ -388,12 +388,17 @@ jobs:
           if (!html.includes('id="twendePassengerFareOffer"')) throw new Error('Passenger fare offer input is missing.');
           if (!app.includes('estimated_fare:Number(passengerFareOffer.toFixed(2))')) throw new Error('Ride request does not save the passenger offer as its fare.');
           if (!app.includes('latestFareOffer!==passengerFareOffer')) throw new Error('Passenger fare offer is not checked for changes before submission.');
+          if (!app.includes('twende_submit_ride_counteroffer')) throw new Error('Driver counteroffer action is missing.');
+          if (!app.includes('twende_list_ride_offers')) throw new Error('Passenger offer list is missing.');
+          if (!app.includes('twende_passenger_accept_ride_offer')) throw new Error('Passenger offer acceptance action is missing.');
+          const negotiationSql = fs.readFileSync('supabase/twende_passenger_driver_fare_negotiation.sql', 'utf8');
+          for (const fn of ['twende_submit_ride_counteroffer','twende_list_ride_offers','twende_passenger_accept_ride_offer']) if (!negotiationSql.includes('function public.'+fn)) throw new Error('Fare negotiation SQL is missing '+fn+'.');
           if (!app.includes('const guest=!currentUser || isGuestRider();')) throw new Error('Native passenger app must not force registered users into guest mode.');
           if (!app.includes('else activePortal="passenger";')) throw new Error('Signed-in non-partner users must default to the passenger portal.');
           if (!app.includes('else if(portal==="passenger")await loadPassengerRides();')) throw new Error('Passenger portal switch must reload passenger bookings.');
           const roleMenu = fs.readFileSync('twende-role-menu.js', 'utf8');
           if (!roleMenu.includes('snap.signedIn&&!snap.guest')) throw new Error('Signed-in passenger role switch is missing.');
-          if (!html.includes('app.js?v=20261203-passenger-offer1')) throw new Error('Current TWENDE app.js asset version is not loaded.');
+          if (!html.includes('app.js?v=20261203-fare-negotiation1')) throw new Error('Current TWENDE app.js asset version is not loaded.');
           if (!fares.includes('Estimated road distance: ')) throw new Error('Calculated road distance output is missing.');
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
