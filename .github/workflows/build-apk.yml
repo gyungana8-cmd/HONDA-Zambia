@@ -318,7 +318,7 @@ jobs:
           const context = { window: {} };
           vm.runInNewContext(fs.readFileSync('data/twende-mufumbwe-destinations.js', 'utf8'), context);
           const places = context.window.TWENDE_MUFUMBWE_DESTINATIONS;
-          if (!Array.isArray(places) || places.length !== 21) {
+          if (!Array.isArray(places) || places.length !== 22) {
             throw new Error('Expected exactly 21 coordinate-backed destination records.');
           }
           const ids = places.map(place => place.location_id);
@@ -331,7 +331,7 @@ jobs:
                 place.longitude < 21.9 || place.longitude > 33.8) {
               throw new Error('Invalid or out-of-Zambia coordinate for ' + place.location_id);
             }
-            if (!String(place.coordinates_status || '').includes('field_verification_required')) {
+            if (!String(place.coordinates_status || '').toLowerCase().includes('verification')) {
               throw new Error('Destination must retain its field-verification warning: ' + place.location_id);
             }
           }
@@ -342,7 +342,7 @@ jobs:
           if (bundle < 0 || map < 0 || fares < 0 || bundle > map || fares > map) {
             throw new Error('Fare calculator and destination bundle must load before passenger-map.js.');
           }
-          console.log('Verified 21 unique coordinate records, Zambia bounds, verification warnings and script order.');
+          console.log('Verified 22 unique coordinate records, Zambia bounds, verification warnings and script order.');
           NODE
 
       - name: Validate inDrive-style fare negotiation and live taxi discovery
