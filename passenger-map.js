@@ -222,12 +222,47 @@
     void updateDiscoveryFare();
   };
   choicePage.querySelector("#twendeBackToRoute").addEventListener("click",showRouteStep);
+  let driverSearchTimer=null,driverSearchPoll=null,driverSearchSeconds=60;
+  const updateOfferAmount=delta=>{
+    const input=$("#twendeDiscoveryFareOffer");if(!input)return;
+    const current=Number(input.value)||0;
+    input.value=String(Math.max(5,current+delta));
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    const hint=$("#twendeDiscoveryFareHint");if(hint)hint.textContent="Your offer: K"+Number(input.value).toFixed(0)+" · Cash payment";
+  };
+  choicePage.querySelector("#twendeFareMinus")?.addEventListener("click",()=>updateOfferAmount(-5));
+  choicePage.querySelector("#twendeFarePlus")?.addEventListener("click",()=>updateOfferAmount(5));
+  $("#twendeDiscoveryFareOffer")?.addEventListener("input",()=>{
+    const hint=$("#twendeDiscoveryFareHint"),input=$("#twendeDiscoveryFareOffer");
+    if(hint)hint.textContent=input.value?"Your offer: K"+Number(input.value).toFixed(0)+" · Cash payment":"Payment method: Cash";
+  });
   choicePage.querySelector("#twendeDiscoveryFindDrivers").addEventListener("click",async()=>{
     const offer=Number($("#twendeDiscoveryFareOffer")?.value);
-    if(!Number.isFinite(offer)||offer<=0){setStatus("Please enter a fare offer in ZMW to find drivers.");$("#twendeDiscoveryFareOffer")?.focus();return;}
-    const button=$("#twendeDiscoveryFindDrivers");button.disabled=true;button.textContent="Finding nearby drivers…";
-    try{await refreshDrivers();renderNearestRiders();$("#twendeNearestRiders")?.scrollIntoView({behavior:"smooth",block:"start"});}
-    finally{button.disabled=false;button.textContent="Find drivers";}
+    if(!Number.isFinite(offer)||offer<=0){setStatus("Please enter your fare offer in ZMW.");$("#twendeDiscoveryFareOffer")?.focus();return;}
+    const button=$("#twendeDiscoveryFindDrivers"),statusBox=$("#twendeDriverSearchStatus");
+    button.disabled=true;button.textContent="Searching…";driverSearchSeconds=60;
+    if(statusBox){statusBox.hidden=false;statusBox.textContent="Searching for nearby drivers · "+driverSearchSeconds+"s remaining";}
+    if(driverSearchTimer)clearInterval(driverSearchTimer);
+    if(driverSearchPoll)clearInterval(driverSearchPoll);
+    const tick=()=>{
+      driverSearchSeconds--;
+      const found=nearbyDriverRows.filter(d=>d.is_online!==false&&["car","motorcycle"].includes(d.vehicle_type));
+      if(statusBox)statusBox.textContent=found.length?found.length+" online driver(s) found · Choose a driver below":"Searching for nearby drivers · "+Math.max(0,driverSearchSeconds)+"s remaining";
+      if(driverSearchSeconds<=0){
+        clearInterval(driverSearchTimer);clearInterval(driverSearchPoll);
+        button.disabled=false;button.textContent="Search again";
+        if(statusBox&&!found.length)statusBox.textContent="No drivers responded yet. You can adjust your offer or search again.";
+      }
+    };
+    try{
+      await refreshDrivers();renderNearestRiders();
+      driverSearchPoll=setInterval(async()=>{try{await refreshDrivers();renderNearestRiders();}catch(error){console.warn("TWENDE driver refresh:",error);}},6000);
+      driverSearchTimer=setInterval(tick,1000);tick();
+      $("#twendeNearestRiders")?.scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(error){
+      if(statusBox){statusBox.hidden=false;statusBox.textContent=error.message||"Could not search for drivers. Check your connection.";}
+      button.disabled=false;button.textContent="Find drivers";
+    }
   });
   window.twendeOpenBookingDialog=()=>{
     showRouteStep();
