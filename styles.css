@@ -115,3 +115,12 @@ body.passenger-mode #ride-services .cash-note{font-size:11px;line-height:1.5}
 .twende-fare-offer-control>button{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;background:#e9f7ed;color:#08783d;font-size:28px;font-weight:800}
 .twende-fare-offer-control label{display:flex;align-items:center;gap:10px;flex:1;padding:8px 14px;border:1px solid var(--line);border-radius:14px;font-weight:800}
 .twende-fare-offer-control input{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);font-size:24px;font-weight:850;outline:none}
+
+/* TWENDE passenger-driver fare negotiation cards */
+#twendeRideOffers{display:grid;gap:10px;margin:14px 0;text-align:left}
+#twendeRideOffers>h3{margin:4px 0;font-size:18px;color:var(--ink)}
+.twende-counteroffer-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff)}
+.twende-counteroffer-card p{margin:4px 0;color:var(--muted);font-size:13px}
+.twende-counteroffer-price{display:block;color:#08783d;font-size:20px;margin-top:5px}
+.twende-counteroffer-card button{flex:0 0 auto;min-height:42px;padding:9px 13px}
+@media(max-width:440px){.twende-counteroffer-card{align-items:flex-start;flex-direction:column}.twende-counteroffer-card button{width:100%}}
