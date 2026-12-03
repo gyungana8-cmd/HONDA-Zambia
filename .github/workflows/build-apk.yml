@@ -412,7 +412,7 @@ jobs:
           if (!map.includes('YOUR PICKUP') || !map.includes('YOUR DROP-OFF')) throw new Error('Pickup and drop-off route labels are missing.');
           if (!map.includes('discoveryFareEstimates[service]')) throw new Error('Car and motorcycle fares are not calculated separately.');
           if (!map.includes('d.is_online!==false')) throw new Error('Passenger discovery must show online vehicles only.');
-          if (!map.includes('>Request Ride</button>')) throw new Error('Kahonda-style Request Ride action is missing.');
+          if (!map.includes('>Choose this taxi</button>')) throw new Error('Nearest-taxi selection action is missing.');
           if (!map.includes('.slice(0,3)')) throw new Error('Passenger discovery must limit results to the three nearest online riders.');
           if (!map.includes('3 Nearest Riders')) throw new Error('Three-nearest-riders heading is missing.');
           if (map.includes('data-discovery-service')) throw new Error('Separate taxi category tabs must be removed.');
