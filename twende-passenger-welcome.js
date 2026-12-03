@@ -31,9 +31,9 @@
  panel.innerHTML=`
   <div class="twende-home-status"><div class="twende-home-district"><span aria-hidden="true">⌖</span><strong>Strictly serving Mufumbwe District only</strong></div><div class="twende-home-status-row"><span class="twende-network-pill"><i></i> Local Network Status: <b>Active</b></span><span class="twende-home-status-hint">GPS & local destinations</span></div></div>
   <section class="twende-home-map-card" aria-label="TWENDE live map and ride search">
-   <div class="twende-home-map-head"><button type="button" id="twendeHomeMenu" aria-label="Open TWENDE navigation">☰</button><span><b>TWENDE</b><small>RIDE CONNECTION</small></span><span class="twende-home-district-chip">Mufumbwe only</span></div>
+   <div class="twende-home-map-head"><button type="button" id="twendeHomeMenu" aria-label="Open TWENDE navigation">☰</button><span><b>TWENDE</b><small>RIDE CONNECTION</small></span><span class="twende-home-district-chip">Chizela • Mufumbwe</span></div>
    <div id="twendeHomeMap" role="img" aria-label="Map centered on Mufumbwe Town"></div>
-   <div class="twende-home-map-bottom"><div class="twende-home-mode-row"><button type="button" class="is-active" aria-pressed="true">🚕 Ride</button><span>🚫 City-to-City unavailable</span></div><button type="button" id="twendeHomeSearch" class="twende-home-search"><span>⌕</span><span><b>Where to?</b><small>Choose a Mufumbwe destination and see your fare</small></span><span>›</span></button></div>
+   <div class="twende-home-map-bottom"><div class="twende-home-mode-row"><button type="button" class="is-active" aria-pressed="true">🚕 Ride</button><span>🚫 City-to-City unavailable</span></div><button type="button" id="twendeHomeSearch" class="twende-home-search"><span>⌕</span><span><b>Where to &amp; for how much?</b><small>Choose your destination and offer your fare</small></span><span>›</span></button></div>
   </section>
   <div class="twende-home-drawer-backdrop" id="twendeHomeDrawerBackdrop" hidden></div>
   <aside class="twende-home-drawer" id="twendeHomeDrawer" aria-label="TWENDE navigation" aria-hidden="true">
@@ -60,7 +60,6 @@
    <article><span>Trips booked this week</span><strong id="twendeTripsWeek">0</strong></article>
    <article><span>Total lifetime rides</span><strong id="twendeTripsTotal">0</strong></article>
   </div>
-  <button class="twende-book-primary" id="twendeWelcomeBook" type="button"><span>➤</span> Book a Ride</button>
   <section class="twende-support-strip twende-ceo-support" aria-label="Contact TWENDE support"><img src="assets/gerald-yungana-support.jpg" alt="TWENDE support" loading="lazy"><div class="twende-ceo-support-copy"><b>Contact TWENDE Support</b><p>Need help with a booking? Contact our support team.</p><strong>+260 978 370 448</strong></div><div class="twende-ceo-support-actions"><a href="tel:+260978370448">☎ Call Support</a><a href="https://wa.me/260978370448?text=Hello%20TWENDE%20Support%2C%20I%20need%20help%20with%20my%20booking." target="_blank" rel="noopener">◉ WhatsApp</a></div></section>`;
 
  const anchor=$("#ride-services .section-heading");
@@ -94,10 +93,21 @@
   const host=$("#twendeHomeMap");if(!host||host.dataset.ready==="true")return;
   if(!window.L){if(!window.__twendeHomeLeafletPromise){window.__twendeHomeLeafletPromise=new Promise((resolve,reject)=>{const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.append(css);const js=document.createElement("script");js.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";js.onload=resolve;js.onerror=reject;document.head.append(js);});}window.__twendeHomeLeafletPromise.then(initHomeMap).catch(()=>{host.textContent="Map preview unavailable. Open Book a Ride to retry.";});return;}
   host.dataset.ready="true";
-  const center=[-13.13683,25.00296];
-  const map=L.map(host,{zoomControl:false,attributionControl:true}).setView(center,15);
+  const center=[-13.1373875,25.004703125];
+  const map=L.map(host,{zoomControl:false,attributionControl:true}).setView(center,16);
   L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap © CARTO"}).addTo(map);
-  L.circleMarker(center,{radius:9,color:"#ffffff",weight:3,fillColor:"#18c964",fillOpacity:1}).addTo(map).bindPopup("TWENDE service area — Mufumbwe Town");
+  L.circleMarker(center,{radius:8,color:"#ffffff",weight:3,fillColor:"#1684ff",fillOpacity:1}).addTo(map).bindPopup("TWENDE pickup area — Chizela").openPopup();
+  const landmarks=["Sante Comfort Lodges, Chizela, Zambia","Mufumbwe Bus Station, Chizela, Zambia","Mufumbwe Council Rest House, Chizela, Zambia","Magistrate Court, Chizela, Zambia","New Apostolic Church, Chizela, Zambia"];
+  landmarks.forEach(async name=>{
+   try{
+    const url="https://photon.komoot.io/api/?q="+encodeURIComponent(name)+"&lat="+center[0]+"&lon="+center[1]+"&limit=1&lang=en";
+    const response=await fetch(url);if(!response.ok)return;
+    const data=await response.json(),feature=data.features?.[0];if(!feature)return;
+    const coords=feature.geometry?.coordinates||[];const lng=Number(coords[0]),lat=Number(coords[1]);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat-center[0])>.04||Math.abs(lng-center[1])>.04)return;
+    L.marker([lat,lng]).addTo(map).bindPopup("<strong>"+esc(name.split(",")[0])+"</strong>");
+   }catch(error){console.debug("TWENDE landmark lookup skipped:",name,error);}
+  });
   L.control.zoom({position:"bottomright"}).addTo(map);
   setTimeout(()=>map.invalidateSize(),180);
  };
