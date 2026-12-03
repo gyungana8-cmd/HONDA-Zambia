@@ -106,3 +106,12 @@ body.passenger-mode #ride-services .cash-note{font-size:11px;line-height:1.5}
 /* Force booking feedback to remain visible above the native dialog content. */
 #rideDialog #rideSubmitMessage[hidden]{display:none!important}
 #rideDialog #rideSubmitMessage.is-visible:not([hidden]){display:block!important;visibility:visible!important;position:relative;z-index:5;margin:12px 0;padding:16px;border:2px solid #b42318;border-radius:10px;background:#fff0ee;color:#8f1d16;font-size:16px;font-weight:800;line-height:1.5;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+
+/* Passenger-controlled fare offer */
+.twende-passenger-fare-offer{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface,#fff)}
+.twende-passenger-fare-offer h3{margin:0 0 6px;font-size:18px}
+.twende-passenger-fare-offer p{margin:5px 0;color:var(--muted)}
+.twende-fare-offer-control{display:flex;align-items:center;gap:10px;margin:12px 0}
+.twende-fare-offer-control>button{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;background:#e9f7ed;color:#08783d;font-size:28px;font-weight:800}
+.twende-fare-offer-control label{display:flex;align-items:center;gap:10px;flex:1;padding:8px 14px;border:1px solid var(--line);border-radius:14px;font-weight:800}
+.twende-fare-offer-control input{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);font-size:24px;font-weight:850;outline:none}
