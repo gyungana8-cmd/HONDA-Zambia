@@ -3,6 +3,10 @@
   const $ = s => document.querySelector(s);
   const home = $("#ride-services");
   if (!home) return;
+  const CHIZELA_DEFAULT_PICKUP={lat:-13.1373875,lng:25.004703125,label:"V273+2VQ, Chizela, Zambia"};
+  let map=null, pickupMarker=null, destinationMarker=null, routeLayer=null, userPoint={...CHIZELA_DEFAULT_PICKUP}, destinationPoint=null, activePinMode="pickup";
+  window.twendePickupCoords=userPoint;
+  let driverMarkers=new Map(), refreshTimer=null, leafletLoading=null;
   const style = document.createElement("style");
   style.textContent = `
     .twende-live-panel{margin:10px 0 18px;padding:0;border:0;background:transparent}
@@ -228,10 +232,6 @@
   };
   window.addEventListener("offline",()=>setStatus("You are offline. Connect to the internet to search places and see live taxis."));
   window.addEventListener("online",()=>{setStatus("Connection restored. Refreshing nearby TWENDE taxis…");if(userPoint)refreshDrivers();});
-  const CHIZELA_DEFAULT_PICKUP={lat:-13.1373875,lng:25.004703125,label:"V273+2VQ, Chizela, Zambia"};
-  let map=null, pickupMarker=null, destinationMarker=null, routeLayer=null, userPoint={...CHIZELA_DEFAULT_PICKUP}, destinationPoint=null, activePinMode="pickup";
-  window.twendePickupCoords=userPoint;
-  let driverMarkers=new Map(), refreshTimer=null, leafletLoading=null;
   const cache=new Map();
   const fallbackCenter=[CHIZELA_DEFAULT_PICKUP.lat,CHIZELA_DEFAULT_PICKUP.lng];
   // Maintained Mufumbwe directory: only destinations with recorded GPS pins
