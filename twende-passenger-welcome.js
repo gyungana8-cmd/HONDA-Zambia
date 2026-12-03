@@ -90,26 +90,72 @@
  // A lightweight map preview is separate from the booking map, so it remains
  // visible on the home screen while the route picker opens in its own sheet.
  const initHomeMap=()=>{
-  const host=$("#twendeHomeMap");if(!host||host.dataset.ready==="true")return;
-  if(!window.L){if(!window.__twendeHomeLeafletPromise){window.__twendeHomeLeafletPromise=new Promise((resolve,reject)=>{const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.append(css);const js=document.createElement("script");js.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";js.onload=resolve;js.onerror=reject;document.head.append(js);});}window.__twendeHomeLeafletPromise.then(initHomeMap).catch(()=>{host.textContent="Map preview unavailable. Open Book a Ride to retry.";});return;}
-  host.dataset.ready="true";
+  const host=$("#twendeHomeMap");if(!host||host.dataset.initializing==="true"||host.dataset.ready==="true")return;
   const center=[-13.1373875,25.004703125];
-  const map=L.map(host,{zoomControl:false,attributionControl:true}).setView(center,16);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap © CARTO"}).addTo(map);
-  L.circleMarker(center,{radius:8,color:"#ffffff",weight:3,fillColor:"#1684ff",fillOpacity:1}).addTo(map).bindPopup("TWENDE pickup area — Chizela").openPopup();
-  const landmarks=["Sante Comfort Lodges, Chizela, Zambia","Mufumbwe Bus Station, Chizela, Zambia","Mufumbwe Council Rest House, Chizela, Zambia","Magistrate Court, Chizela, Zambia","New Apostolic Church, Chizela, Zambia"];
-  landmarks.forEach(async name=>{
-   try{
-    const url="https://photon.komoot.io/api/?q="+encodeURIComponent(name)+"&lat="+center[0]+"&lon="+center[1]+"&limit=1&lang=en";
-    const response=await fetch(url);if(!response.ok)return;
-    const data=await response.json(),feature=data.features?.[0];if(!feature)return;
-    const coords=feature.geometry?.coordinates||[];const lng=Number(coords[0]),lat=Number(coords[1]);
-    if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat-center[0])>.04||Math.abs(lng-center[1])>.04)return;
-    L.marker([lat,lng]).addTo(map).bindPopup("<strong>"+esc(name.split(",")[0])+"</strong>");
-   }catch(error){console.debug("TWENDE landmark lookup skipped:",name,error);}
+  const showMapError=message=>{host.dataset.initializing="";host.dataset.ready="";host.innerHTML='<div class="twende-home-map-error" role="status">'+esc(message)+'</div>';};
+  const buildMap=()=>{
+   if(!window.L)throw new Error("Map library did not initialize.");
+   host.replaceChildren();host.dataset.initializing="true";
+   const map=window.L.map(host,{zoomControl:false,attributionControl:true}).setView(center,16);
+   const layers=[
+    {url:"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",options:{maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}},
+    {url:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",options:{maxZoom:19,attribution:"© OpenStreetMap"}}
+   ];
+   let layerIndex=0,switched=false;
+   let tileLayer=window.L.tileLayer(layers[0].url,layers[0].options).addTo(map);
+   tileLayer.on("tileerror",()=>{
+    if(layerIndex===0&&!switched){
+     switched=true;layerIndex=1;map.removeLayer(tileLayer);
+     tileLayer=window.L.tileLayer(layers[1].url,layers[1].options).addTo(map);
+    }else if(layerIndex===1){
+     showMapError("Map tiles could not load. Check your internet connection and tap the map area again.");
+    }
+   });
+   window.L.circleMarker(center,{radius:8,color:"#ffffff",weight:3,fillColor:"#1684ff",fillOpacity:1}).addTo(map).bindPopup("TWENDE pickup area — Chizela").openPopup();
+   const landmarks=["Sante Comfort Lodges, Chizela, Zambia","Mufumbwe Bus Station, Chizela, Zambia","Mufumbwe Council Rest House, Chizela, Zambia","Magistrate Court, Chizela, Zambia","New Apostolic Church, Chizela, Zambia"];
+   landmarks.forEach(async name=>{
+    try{
+     const url="https://photon.komoot.io/api/?q="+encodeURIComponent(name)+"&lat="+center[0]+"&lon="+center[1]+"&limit=1&lang=en";
+     const response=await fetch(url);if(!response.ok)return;
+     const data=await response.json(),feature=data.features?.[0];if(!feature)return;
+     const coords=feature.geometry?.coordinates||[];const lng=Number(coords[0]),lat=Number(coords[1]);
+     if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat-center[0])>.04||Math.abs(lng-center[1])>.04)return;
+     window.L.marker([lat,lng]).addTo(map).bindPopup("<strong>"+esc(name.split(",")[0])+"</strong>");
+    }catch(error){console.debug("TWENDE landmark lookup skipped:",name,error);}
+   });
+   window.L.control.zoom({position:"bottomright"}).addTo(map);
+   host.dataset.initializing="";host.dataset.ready="true";
+   setTimeout(()=>map.invalidateSize(true),180);
+   window.addEventListener("resize",()=>map.invalidateSize(true),{passive:true});
+  };
+  const loadLeaflet=()=>{
+   if(window.L)return Promise.resolve();
+   if(window.__twendeHomeLeafletPromise)return window.__twendeHomeLeafletPromise;
+   window.__twendeHomeLeafletPromise=new Promise((resolve,reject)=>{
+    const providers=[
+     {css:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",js:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"},
+     {css:"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",js:"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"}
+    ];
+    const tryProvider=index=>{
+     if(window.L){resolve();return;}
+     if(index>=providers.length){window.__twendeHomeLeafletPromise=null;reject(new Error("Map library could not load from either provider."));return;}
+     const provider=providers[index];
+     if(!document.querySelector('link[data-twende-home-leaflet="'+index+'"]')){
+      const css=document.createElement("link");css.rel="stylesheet";css.href=provider.css;css.dataset.twendeHomeLeaflet=String(index);document.head.append(css);
+     }
+     const script=document.createElement("script");script.src=provider.js;script.async=true;
+     script.onload=()=>window.L?resolve():tryProvider(index+1);
+     script.onerror=()=>tryProvider(index+1);
+     document.head.append(script);
+    };
+    tryProvider(0);
+   });
+   return window.__twendeHomeLeafletPromise;
+  };
+  loadLeaflet().then(buildMap).catch(error=>{
+   console.warn("TWENDE Chizela homepage map:",error);
+   showMapError("Chizela map is temporarily unavailable. Check your connection, then reload TWENDE.");
   });
-  L.control.zoom({position:"bottomright"}).addTo(map);
-  setTimeout(()=>map.invalidateSize(),180);
  };
  initHomeMap();
 
