@@ -172,7 +172,7 @@
   },
   {
     "location_id": "chizela-primary-ece-hub",
-    "name": "Chizela Primary ECE Hub",
+    "name": "Chizela Primary School",
     "category": "school",
     "latitude": -13.145532,
     "longitude": 25.029814,
