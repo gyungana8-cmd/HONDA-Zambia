@@ -345,7 +345,7 @@ jobs:
           console.log('Verified 21 unique coordinate records, Zambia bounds, verification warnings and script order.');
           NODE
 
-      - name: Validate quick destination selection and live fare display
+      - name: Validate inDrive-style fare negotiation and live taxi discovery
         shell: bash
         run: |
           set -euo pipefail
@@ -357,11 +357,17 @@ jobs:
           const app = fs.readFileSync('app.js', 'utf8');
           const html = fs.readFileSync('index.html', 'utf8');
           const css = fs.readFileSync('twende-passenger-welcome.css', 'utf8');
-          if (!map.includes('window.twendeSelectQuickDestination=async name=>')) throw new Error('Quick destination selection missing.');
+          if (welcome.includes('twende-quick-directory') || welcome.includes('Quick Book Shortcuts') || welcome.includes('data-twende-place')) throw new Error('Quick Book directory must be removed from passenger home.');
+          if (map.includes('quickDirectory')) throw new Error('Quick Book directory must not be injected into the booking dialog.');
+          if (!map.includes('twende_list_ride_offers') && !app.includes('twende_list_ride_offers')) throw new Error('Passenger offer polling is missing.');
+          if (!app.includes('twende_submit_ride_counteroffer')) throw new Error('Driver counteroffer action is missing.');
+          if (!app.includes('twende_passenger_accept_ride_offer')) throw new Error('Passenger counteroffer acceptance is missing.');
+          if (!app.includes('twendeRideOffers')) throw new Error('Passenger offer display is missing.');
+          if (!app.includes('offered_fare')) throw new Error('Negotiated fare is not displayed or saved.');
+          if (!map.includes('twendeNearestRiders') || !map.includes('data-request-vehicle')) throw new Error('Live nearby vehicle discovery is missing.');
           if (!map.includes('dataset.twendePinRequired="true"')) throw new Error('Unverified shortcuts must require a map pin.');
           if (!fares.includes('dataset.twendePinRequired==="true"')) throw new Error('Fare calculation must block unverified destinations until pinned.');
           if (!map.includes('addSearch("twendePickupSearch","twendePickupResults"')) throw new Error('Searchable pickup directory is missing.');
-          if (!map.includes('Quick Book cards are destinations; passenger selects pickup separately.')) throw new Error('Quick Book cards must select destinations and let passengers choose pickup.');
           if (!map.includes('id="twendePickupToggle"') || !map.includes('names.map(name=>makeLocationOption(name,"pickup"))')) throw new Error('Pickup dropdown must list all Mufumbwe and Chizela locations.');
           if (map.indexOf('Drop-off location</span>') > map.indexOf('Pickup location</span>')) throw new Error('Destination must appear before pickup in the booking form.');
           if ((map.match(/addSearch\("twendePickupSearch"/g)||[]).length !== 1) throw new Error('Pickup search must have exactly one active handler.');
@@ -379,7 +385,6 @@ jobs:
           if (!app.includes('window.twendePreselectedVehicleId')) throw new Error('Selected nearby vehicle is not passed into the booking form.');
           if (!app.includes('Choose another available rider')) throw new Error('Expired/rejected requests must offer another rider.');
           if (!app.includes('twendeOpenDiscoveryRiders')) throw new Error('Retry action does not return to live rider discovery.');
-          if (!welcome.includes('Promise.resolve(window.twendeSelectQuickDestination(placeName))') || !welcome.includes('openBookingSafely') || !welcome.includes('Set as destination')) throw new Error('Quick destination cards must invoke destination selection and keep a safe booking fallback.');
           if (!fares.includes('routeSummary.insertAdjacentElement("afterend",estimate)')) throw new Error('Fare estimate is not shown beside route summary.');
           if (!app.includes('$("#rideServiceType").dispatchEvent(new Event("change",{bubbles:true}))')) throw new Error('Taxi choice does not trigger fare recalculation.');
           if (!app.includes('let remaining=60;')) throw new Error('Passenger 60-second response countdown is missing.');
@@ -403,8 +408,6 @@ jobs:
           if (!fares.includes('Car: "+money(carFare.fare)')) throw new Error('Car route fare is not displayed.');
           if (!fares.includes('Motorcycle: "+money(motorcycleFare.fare)')) throw new Error('Motorcycle route fare is not displayed.');
           if (!html.includes('gps-fares.js?v=20261202-car-motorcycle-fixed-tariffs1')) throw new Error('Current GPS fare asset version is not loaded.');
-          if (!html.includes('passenger-map.js?v=20261201-kahonda-quickbook-pickup1')) throw new Error('Current online dual-taxi discovery asset version is not loaded.');
-          if (!html.includes('twende-passenger-welcome.js?v=20261203-map-first-drawer1')) throw new Error('Quick pickup label asset version is not loaded.');
           if (!css.includes('#gpsFareEstimate.fare-ready')) throw new Error('Fare display styling is missing.');
           if (!map.includes('YOUR PICKUP') || !map.includes('YOUR DROP-OFF')) throw new Error('Pickup and drop-off route labels are missing.');
           if (!map.includes('discoveryFareEstimates[service]')) throw new Error('Car and motorcycle fares are not calculated separately.');
@@ -417,8 +420,6 @@ jobs:
           if (!css.includes('background:#25D366!important;color:#fff!important')) throw new Error('WhatsApp support button must use official WhatsApp green.');
           if (!css.includes('body.operator-mode.passenger-mode #ride-services{')) throw new Error('Authenticated passenger dashboard visibility fix is missing.');
           if (!fares.includes('outside Mufumbwe District')) throw new Error('Fare calculation does not reject out-of-district coordinates.');
-          if (!welcome.includes('Set as destination')) throw new Error('Quick-book shortcuts are not labelled as destinations.');
-          console.log('Verified Mufumbwe geofence, destination quick-book cards, searchable pickup and explicit route selection, live online car/motorcycle discovery, separate fares and WhatsApp branding.');
           NODE
 
       - name: Build Android APK
