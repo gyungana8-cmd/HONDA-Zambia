@@ -731,10 +731,35 @@
   }
   function addSearch(inputId,resultsId,onSelect){
     const input=$("#"+inputId),results=$("#"+resultsId);let timer=null,searchVersion=0;
-    const makeOption=(name,place)=>{const b=document.createElement("button");b.type="button";b.textContent=name+", Mufumbwe";b.setAttribute("role","option");b.addEventListener("pointerdown",event=>event.preventDefault());b.addEventListener("click",async event=>{event.preventDefault();event.stopPropagation();searchVersion++;input.value=place?.label||name;results.replaceChildren();results.hidden=true;try{await onSelect(place||{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true});}catch(e){setStatus(e.message||"Could not select this location.");}});return b;};
-    const showAll=()=>{const names=window.TWENDE_MUFUMBWE_LOCATION_NAMES||[];results.replaceChildren(...names.map(name=>makeOption(name,null)));results.hidden=!names.length;};
-    input.addEventListener("focus",()=>showAll());
-    input.addEventListener("click",()=>showAll());
+    const distanceKm=place=>{
+      if(!userPoint||!Number.isFinite(Number(place?.lat))||!Number.isFinite(Number(place?.lng)))return "";
+      const rad=v=>v*Math.PI/180,dLat=rad(Number(place.lat)-userPoint.lat),dLng=rad(Number(place.lng)-userPoint.lng);
+      const h=Math.sin(dLat/2)**2+Math.cos(rad(userPoint.lat))*Math.cos(rad(Number(place.lat)))*Math.sin(dLng/2)**2;
+      return (6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))).toFixed(1)+" km";
+    };
+    const makeOption=(name,place)=>{
+      const b=document.createElement("button");b.type="button";b.className="twende-place-result";b.setAttribute("role","option");
+      const icon=document.createElement("span");icon.className="twende-place-result-icon";icon.textContent="⌖";
+      const copy=document.createElement("span");copy.className="twende-place-result-copy";
+      const title=document.createElement("strong");title.textContent=name;
+      const subtitle=document.createElement("small");subtitle.textContent=place?.label?.split(",").slice(1,3).join(", ").trim()||"Mufumbwe District, Zambia";
+      copy.append(title,subtitle);b.append(icon,copy);
+      const distance=distanceKm(place);if(distance){const d=document.createElement("span");d.className="twende-place-result-distance";d.textContent=distance;b.append(d);}
+      b.addEventListener("pointerdown",event=>event.preventDefault());
+      b.addEventListener("click",async event=>{
+        event.preventDefault();event.stopPropagation();searchVersion++;input.value=place?.label||name;results.replaceChildren();results.hidden=true;
+        try{await onSelect(place||await resolveDirectoryPlace(name));}
+        catch(e){setStatus(e.message||"Could not select this location.");}
+      });
+      return b;
+    };
+    const showAll=()=>{
+      const names=window.TWENDE_MUFUMBWE_LOCATION_NAMES||[];
+      results.replaceChildren(...names.map(name=>makeOption(name,null)));
+      results.hidden=!names.length;
+    };
+    input.addEventListener("focus",showAll);
+    input.addEventListener("click",showAll);
     input.addEventListener("input",()=>{
       clearTimeout(timer);
       const q=input.value.trim(),version=++searchVersion;
@@ -745,17 +770,24 @@
       timer=setTimeout(async()=>{
         try{
           const places=await searchPlaces(q);
-          if(version!==searchVersion || input.value.trim()!==q)return;
-          const merged=new Map();for(const p of places)merged.set(p.label.toLowerCase(),p);
-          for(const name of local){const key=name.toLowerCase();if(![...merged.keys()].some(k=>k.startsWith(key)))merged.set(key,{label:name+", Mufumbwe, North-Western Province, Zambia",pendingCoordinates:true});}
-          results.replaceChildren(...[...merged.values()].slice(0,60).map(p=>{
-            return makeOption(p.label.split(",")[0],p);
-          }));
-          if(!merged.size){const p=document.createElement("p");p.className="muted";p.textContent="No matching places in the Mufumbwe directory.";results.replaceChildren(p);results.hidden=false;}
-        }catch(e){if(version===searchVersion)setStatus(e.message);}
-      },300);
+          if(version!==searchVersion||input.value.trim()!==q)return;
+          const merged=new Map();
+          for(const p of places)merged.set(p.label.toLowerCase(),p);
+          for(const name of local){
+            const key=name.toLowerCase();
+            if(![...merged.keys()].some(k=>k.startsWith(key))){
+              const resolved=await resolveDirectoryPlace(name);
+              merged.set(key,resolved);
+            }
+          }
+          results.replaceChildren(...[...merged.values()].slice(0,60).map(p=>makeOption(p.label.split(",")[0],p)));
+          if(!merged.size){
+            const empty=document.createElement("p");empty.className="muted";empty.textContent="No matching places in the Mufumbwe directory.";
+            results.replaceChildren(empty);results.hidden=false;
+          }else results.hidden=false;
+        }catch(e){if(version===searchVersion)setStatus(e.message||"Place search is temporarily unavailable.");}
+      },220);
     });
-    // Keep results open when focus moves to the dropdown arrow or a result; close only via explicit toggle or selection.
   }
   async function drawRoute(){
     if(!userPoint||!destinationPoint)return;
