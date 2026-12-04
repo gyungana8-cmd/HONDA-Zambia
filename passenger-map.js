@@ -91,6 +91,19 @@
     .twende-payment-choice{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#f4f5f0;color:#182018}
     .twende-driver-search-status{padding:12px;border-radius:12px;background:#eef5ff;color:#174b83;font-weight:750;text-align:center}
   `;
+  style.textContent += `
+    .twende-destination-results{display:grid;gap:0;max-height:min(48dvh,430px);overflow-y:auto;background:#fff;border:1px solid #e6e8e5;border-radius:16px;box-shadow:0 8px 26px #17212b18;padding:5px;z-index:30}
+    .twende-place-result{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;gap:10px!important;align-items:center!important;min-height:66px!important;padding:10px 9px!important;border:0!important;border-bottom:1px solid #eef0ed!important;border-radius:10px!important;background:#fff!important;color:#171b19!important;text-align:left!important}
+    .twende-place-result:last-child{border-bottom:0!important}
+    .twende-place-result:active,.twende-place-result:focus{background:#f3f6f2!important;outline:2px solid #d9e8dd}
+    .twende-place-result-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f2f4f1;color:#6d7771;font-size:22px}
+    .twende-place-result-copy{display:grid;gap:3px;min-width:0}
+    .twende-place-result-copy strong{font-size:15px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+    .twende-place-result-copy small{font-size:12px;color:#69736d;line-height:1.25}
+    .twende-place-result-distance{font-size:12px;color:#69736d;white-space:nowrap;padding-left:4px}
+    .twende-place-map-label{z-index:450!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+    @media(max-width:480px){.twende-destination-results{max-height:44dvh}.twende-place-result{min-height:62px!important}}
+  `;
   document.head.append(style);
   const panel=document.createElement("section");
   panel.className="twende-live-panel";
