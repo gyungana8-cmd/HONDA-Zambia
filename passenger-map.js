@@ -973,11 +973,18 @@
       }
       results.append(fragment);
     }
-    results.hidden=false;results.style.display="grid";results.style.position="relative";results.style.visibility="visible";results.style.pointerEvents="auto";
-    results.style.zIndex="10050";results.style.maxHeight="min(45vh,360px)";
-    results.style.overflowY="auto";results.style.background="#fff";results.style.border="1px solid #cfd8d3";
-    results.style.borderRadius="12px";results.style.boxShadow="0 12px 28px #0002";
+    const field=input.closest(".twende-booking-field");
+    if(field){field.style.position="relative";field.style.zIndex="10060";}
+    results.hidden=false;results.style.display="block";results.style.position="absolute";
+    results.style.left="0";results.style.right="0";results.style.top="calc(100% + 6px)";
+    results.style.width="100%";results.style.maxHeight="min(38vh,320px)";
+    results.style.overflowY="auto";results.style.overscrollBehavior="contain";
+    results.style.background="#fff";results.style.border="1px solid #b9c8c0";
+    results.style.borderRadius="14px";results.style.boxShadow="0 14px 34px #0003";
+    results.style.visibility="visible";results.style.pointerEvents="auto";
+    results.style.zIndex="10070";results.style.padding="4px";
     input.setAttribute("aria-expanded","true");
+    input.scrollIntoView({block:"nearest",behavior:"smooth"});
   };
   // Capture the arrow taps before any legacy listeners. Avoids WebView native
   // select popups and guarantees the full list is displayed on every tap.
@@ -1023,8 +1030,8 @@
     .twende-booking-dialog .twende-booking-field>span,.twende-booking-dialog .twende-pickup-wrap label{color:#eef2f6!important}
     .twende-booking-dialog .twende-field-control input,.twende-booking-dialog .twende-destination-input,.twende-booking-dialog .twende-pickup-wrap input{background:#090d14!important;color:#f5f7fa!important;border:1px solid #303743!important;border-radius:999px!important;min-height:54px}
     .twende-booking-dialog .twende-field-control button{background:#171d27!important;color:#43e883!important;border-color:#303743!important}
-    .twende-booking-dialog .twende-destination-results{background:#151a24!important;border-color:#303743!important}
-    .twende-booking-dialog .twende-destination-results button{background:#151a24!important;color:#f5f7fa!important;border-color:#303743!important}
+    .twende-booking-dialog .twende-destination-results{background:#151a24!important;border-color:#303743!important;position:absolute!important;left:0!important;right:0!important;top:calc(100% + 6px)!important;z-index:10070!important;max-height:min(38vh,320px)!important;overflow-y:auto!important;box-shadow:0 14px 34px #0008!important}
+    .twende-booking-dialog .twende-destination-results button{display:block!important;width:100%!important;min-height:50px!important;text-align:left!important;background:#151a24!important;color:#f5f7fa!important;border-color:#303743!important;touch-action:manipulation!important}
     .twende-booking-dialog .twende-pin-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
     .twende-booking-dialog .twende-pin-actions button{flex:1;min-height:44px;border:1px solid #303743!important;border-radius:999px!important;background:#090d14!important;color:#f5f7fa!important}
     .twende-booking-dialog .twende-find-riders,.twende-booking-dialog .twende-nearest-request{background:linear-gradient(100deg,#83f36e,#00dc83)!important;color:#06150d!important;border-radius:999px!important;font-weight:900!important;min-height:58px}
