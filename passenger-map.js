@@ -482,34 +482,33 @@
     if(!map||livePlacesLoaded)return;
     livePlacesLoaded=true;
     const center=map.getCenter();
+    // Always draw the locally bundled, named Mufumbwe reference points first.
+    // This makes map labels available even when Overpass is slow or returns
+    // only unnamed road geometry. The coordinates remain marked as references.
+    livePlaceLayer=window.L.layerGroup().addTo(map);
+    const km=(a,b)=>{const rad=v=>v*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));};
+    const centerPoint={lat:center.lat,lng:center.lng};
+    const bundled=window.TWENDE_MUFUMBWE_DESTINATIONS||[];
+    const labelNames=new Set();
+    for(const place of bundled){
+      const lat=Number(place.latitude),lng=Number(place.longitude),name=String(place.name||"").trim();
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lng)||km(centerPoint,{lat,lng})>12)continue;
+      try{if(!await window.twendeIsMufumbwePoint({lat,lng}))continue;}catch(_){continue;}
+      const safe=name.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      window.L.circleMarker([lat,lng],{radius:4,color:"#fff",weight:1.5,fillColor:"#08783d",fillOpacity:.95}).addTo(livePlaceLayer)
+        .bindPopup("<strong>"+safe+"</strong><br><small>Reference location · confirm exact pin</small>")
+        .bindTooltip(safe,{permanent:true,direction:"top",offset:[0,-6],className:"twende-place-map-label",opacity:.98});
+      labelNames.add(name.toLowerCase());
+    }
     const query='[out:json][timeout:18];(node(around:9000,'+center.lat+','+center.lng+')["name"];way(around:9000,'+center.lat+','+center.lng+')["name"];relation(around:9000,'+center.lat+','+center.lng+')["name"];);out center tags;';
     let data=null;
     for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
       try{const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query)});if(response.ok){data=await response.json();break;}}catch(error){console.debug("TWENDE place service unavailable",endpoint);}
     }
     if(!data){
-      // Offline/blocked Overpass fallback: show the locally bundled Mufumbwe
-      // place names as map labels. These are reference labels; passengers must
-      // still confirm the exact pickup/drop-off pin before booking.
-      const bundled=window.TWENDE_MUFUMBWE_DESTINATIONS||[];
-      livePlaceLayer=window.L.layerGroup().addTo(map);
-      const km=(a,b)=>{const rad=v=>v*Math.PI/180, dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));};
-      const centerPoint={lat:center.lat,lng:center.lng};
-      let shown=0;
-      for(const place of bundled){
-        const lat=Number(place.latitude),lng=Number(place.longitude),name=String(place.name||"").trim();
-        if(!name||!Number.isFinite(lat)||!Number.isFinite(lng)||km(centerPoint,{lat,lng})>12)continue;
-        try{if(!await window.twendeIsMufumbwePoint({lat,lng}))continue;}catch(_){continue;}
-        const safe=name.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-        window.L.circleMarker([lat,lng],{radius:4,color:"#fff",weight:1.5,fillColor:"#08783d",fillOpacity:.95}).addTo(livePlaceLayer)
-          .bindPopup("<strong>"+safe+"</strong><br><small>Reference location · confirm exact pin</small>")
-          .bindTooltip(safe,{permanent:true,direction:"top",offset:[0,-6],className:"twende-place-map-label",opacity:.98});
-        shown++;
-      }
-      setStatus(shown?"Showing "+shown+" named Mufumbwe reference locations. Confirm the exact map pin for your drop-off.":"Live place labels are temporarily unavailable; map booking remains available.");
+      setStatus(labelNames.size?"Showing "+labelNames.size+" named Mufumbwe reference locations. Confirm the exact pin before booking.":"Live place labels are temporarily unavailable; map booking remains available.");
       return;
     }
-    livePlaceLayer=window.L.layerGroup().addTo(map);
     const seen=new Set();
     for(const item of data.elements||[]){
       const lat=Number(item.lat??item.center?.lat),lng=Number(item.lon??item.center?.lon),name=item.tags?.name;
