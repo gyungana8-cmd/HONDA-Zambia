@@ -38,7 +38,7 @@
     .twende-map-dot.car{background:#1769aa}.twende-map-dot.bike{background:#198754}
     /* Persistent vehicle identity labels beside live taxi markers. */
     .leaflet-tooltip.twende-vehicle-map-label{background:#fff;color:#17212b;border:1px solid #1769aa;border-radius:7px;padding:5px 8px;font-size:12px;font-weight:800;line-height:1.25;box-shadow:0 2px 8px #0003;white-space:nowrap;pointer-events:none}
-    .leaflet-tooltip.twende-vehicle-map-label:before{display:none}
+    .leaflet-tooltip.twende-vehicle-map-label:before{display:none}\n    .leaflet-tooltip.twende-place-map-label{background:#fff;color:#17212b;border:1px solid #cbd5d0;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:750;line-height:1.2;box-shadow:0 1px 5px #0003;white-space:nowrap;pointer-events:none}.leaflet-tooltip.twende-place-map-label:before{display:none}
     .twende-available-heading{margin:22px 0 10px;font-weight:800}
     .service-grid.twende-services-hidden{display:none!important}
     .service-grid{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin-top:14px}
@@ -498,7 +498,7 @@
       const tags=item.tags||{},category=tags.amenity||tags.shop||tags.tourism||tags.leisure||"place";
       const emoji=tags.amenity==="school"?"🎓":tags.amenity==="hospital"||tags.amenity==="clinic"?"✚":tags.shop?"🛒":tags.tourism?"🏨":tags.amenity==="restaurant"?"🍽️":"📍";
       const safe=String(name).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      window.L.circleMarker([lat,lng],{radius:5,color:"#fff",weight:2,fillColor:"#1684ff",fillOpacity:.95}).addTo(livePlaceLayer).bindPopup("<strong>"+safe+"</strong><br><small>"+emoji+" "+String(category).replace(/[<>]/g,"")+"</small>");
+      window.L.circleMarker([lat,lng],{radius:5,color:"#fff",weight:2,fillColor:"#1684ff",fillOpacity:.95}).addTo(livePlaceLayer).bindPopup("<strong>"+safe+"</strong><br><small>"+emoji+" "+String(category).replace(/[<>]/g,"")+"</small>").bindTooltip(safe,{permanent:true,direction:"top",offset:[0,-7],className:"twende-place-map-label",opacity:.96});
     }
     setStatus("Live Mufumbwe places loaded. Tap a marker to view a location.");
   }
@@ -522,14 +522,14 @@
     const p=[userPoint.lat,userPoint.lng];
     if(pickupMarker)pickupMarker.setLatLng(p);
     else pickupMarker=L.marker(p,{icon:pin("#d71920","📍")}).addTo(map);
-    pickupMarker.bindPopup("Passenger pickup");
+    pickupMarker.bindPopup("Passenger pickup: "+String(userPoint.label||"Pickup").replace(/[&<>]/g,"")).bindTooltip(String(userPoint.label||"Pickup").split(",")[0],{permanent:true,direction:"top",offset:[0,-8],className:"twende-place-map-label"});
   }
   function showDestination(){
     if(!map||!destinationPoint)return;
     const p=[destinationPoint.lat,destinationPoint.lng];
     if(destinationMarker)destinationMarker.setLatLng(p);
     else destinationMarker=L.marker(p,{icon:pin("#7c3aed","🏁")}).addTo(map);
-    destinationMarker.bindPopup("Selected destination");
+    destinationMarker.bindPopup("Drop-off: "+String(destinationPoint.label||"Destination").replace(/[&<>]/g,"")).bindTooltip(String(destinationPoint.label||"Destination").split(",")[0],{permanent:true,direction:"top",offset:[0,-8],className:"twende-place-map-label"});
   }
   async function getDevicePosition(){
     // The Android wrapper loads a local file:// WebView. Use its native
@@ -959,7 +959,7 @@
     }else{
       const fragment=document.createDocumentFragment();
       for(const name of names){
-        const option=document.createElement("button");option.type="button";option.textContent=name;
+        const option=document.createElement("button");option.type="button";option.textContent=name;option.style.cssText="display:block;width:100%;min-height:52px;padding:13px 14px;text-align:left;border:0;border-bottom:1px solid #e5e9e7;border-radius:0;background:#fff;color:#17212b;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation";
         option.setAttribute("role","option");option.style.cssText="display:block;width:100%;min-height:48px;padding:12px 14px;text-align:left;border:0;border-bottom:1px solid #edf0ee;border-radius:0;background:#fff;color:#17212b;font-size:15px;font-weight:650";
         option.addEventListener("click",async event=>{
           event.preventDefault();event.stopPropagation();
@@ -973,7 +973,7 @@
       }
       results.append(fragment);
     }
-    results.hidden=false;results.style.display="grid";results.style.position="relative";
+    results.hidden=false;results.style.display="grid";results.style.position="relative";results.style.visibility="visible";results.style.pointerEvents="auto";
     results.style.zIndex="10050";results.style.maxHeight="min(45vh,360px)";
     results.style.overflowY="auto";results.style.background="#fff";results.style.border="1px solid #cfd8d3";
     results.style.borderRadius="12px";results.style.boxShadow="0 12px 28px #0002";
