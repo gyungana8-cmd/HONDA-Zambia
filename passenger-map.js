@@ -105,6 +105,27 @@
     @media(max-width:480px){.twende-destination-results{max-height:44dvh}.twende-place-result{min-height:62px!important}}
   `;
   document.head.append(style);
+  const mapLabelStyle=document.createElement("style");
+  mapLabelStyle.textContent = `
+    .leaflet-marker-icon.twende-map-place-label-marker{
+      width:180px!important;height:26px!important;border:0!important;background:transparent!important;
+      overflow:visible!important;pointer-events:none!important;
+    }
+    .twende-map-place-label-marker span{
+      display:inline-block;max-width:176px;overflow:hidden;text-overflow:ellipsis;
+      padding:4px 7px;border:1px solid #64746a;border-radius:6px;
+      background:#fff;color:#111!important;font:800 11px/16px Arial,sans-serif;
+      white-space:nowrap;box-shadow:0 2px 7px #0005;text-shadow:none;
+    }
+    .leaflet-tooltip.twende-place-map-label{
+      display:block!important;visibility:visible!important;opacity:1!important;
+      background:#fff!important;color:#111!important;border:1px solid #64746a!important;
+      font:800 11px/15px Arial,sans-serif!important;box-shadow:0 2px 7px #0005!important;
+      z-index:1000!important;
+    }
+    .leaflet-tooltip.twende-place-map-label:before{display:none!important}
+  `;
+  document.head.append(mapLabelStyle);
   const panel=document.createElement("section");
   panel.className="twende-live-panel";
   
@@ -509,6 +530,22 @@
     window.addEventListener("resize",()=>{if(map)map.invalidateSize();},{passive:true});
   }
   let livePlaceLayer=null,livePlacesLoaded=false;
+  function addVisiblePlaceLabel(lat,lng,safeName){
+    // Use a real HTML map marker as well as a tooltip. This remains visible
+    // in Android WebView even if Leaflet tooltip CSS is not applied correctly.
+    const icon=window.L.divIcon({
+      className:"twende-map-place-label-marker",
+      html:'<span>'+safeName+'</span>',
+      iconSize:[180,26],
+      iconAnchor:[90,27]
+    });
+    window.L.marker([lat,lng],{
+      icon,
+      interactive:false,
+      keyboard:false,
+      zIndexOffset:700
+    }).addTo(livePlaceLayer);
+  }
   async function loadLiveMufumbwePlaces(){
     if(!map||livePlacesLoaded)return;
     livePlacesLoaded=true;
@@ -529,6 +566,7 @@
       window.L.circleMarker([lat,lng],{radius:4,color:"#fff",weight:1.5,fillColor:"#08783d",fillOpacity:.95}).addTo(livePlaceLayer)
         .bindPopup("<strong>"+safe+"</strong><br><small>Reference location · confirm exact pin</small>")
         .bindTooltip(safe,{permanent:true,direction:"top",offset:[0,-6],className:"twende-place-map-label",opacity:.98});
+      addVisiblePlaceLabel(lat,lng,safe);
       labelNames.add(name.toLowerCase());
     }
     const query='[out:json][timeout:18];(node(around:9000,'+center.lat+','+center.lng+')["name"];way(around:9000,'+center.lat+','+center.lng+')["name"];relation(around:9000,'+center.lat+','+center.lng+')["name"];);out center tags;';
@@ -550,6 +588,7 @@
       const emoji=tags.amenity==="school"?"🎓":tags.amenity==="hospital"||tags.amenity==="clinic"?"✚":tags.shop?"🛒":tags.tourism?"🏨":tags.amenity==="restaurant"?"🍽️":"📍";
       const safe=String(name).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       window.L.circleMarker([lat,lng],{radius:5,color:"#fff",weight:2,fillColor:"#1684ff",fillOpacity:.95}).addTo(livePlaceLayer).bindPopup("<strong>"+safe+"</strong><br><small>"+emoji+" "+String(category).replace(/[<>]/g,"")+"</small>").bindTooltip(safe,{permanent:true,direction:"top",offset:[0,-7],className:"twende-place-map-label",opacity:.96});
+      addVisiblePlaceLabel(lat,lng,safe);
     }
     setStatus("Live Mufumbwe places loaded. Tap a marker to view a location.");
   }
