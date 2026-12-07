@@ -374,22 +374,40 @@
     if(window.L)return Promise.resolve();
     if(leafletLoading)return leafletLoading;
     leafletLoading=new Promise((resolve,reject)=>{
+      const addCss=href=>{
+        if(!document.querySelector('link[data-twende-leaflet-css="'+href+'"]')){
+          const css=document.createElement("link");css.rel="stylesheet";css.href=href;css.dataset.twendeLeafletCss=href;document.head.append(css);
+        }
+      };
+      const loadScript=(src,onFail)=>{
+        const script=document.createElement("script");
+        script.src=src;script.async=false;
+        script.onload=()=>window.L?resolve():onFail();
+        script.onerror=onFail;
+        document.head.append(script);
+      };
       const cdns=[
         {css:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",js:"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"},
         {css:"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",js:"https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"}
       ];
       const tryCdn=index=>{
-        if(index>=cdns.length){reject(new Error("Map library could not load from either map provider. Check internet access and reload TWENDE."));return;}
-        const provider=cdns[index];
-        if(!document.querySelector('link[data-twende-leaflet-css="'+index+'"]')){
-          const css=document.createElement("link");css.rel="stylesheet";css.href=provider.css;css.dataset.twendeLeafletCss=String(index);document.head.append(css);
-        }
-        const script=document.createElement("script");script.src=provider.js;script.async=true;
-        script.onload=()=>window.L?resolve():tryCdn(index+1);
-        script.onerror=()=>tryCdn(index+1);
-        document.head.append(script);
+        if(index>=cdns.length){reject(new Error("Map library could not load. Check internet access and reload TWENDE."));return;}
+        addCss(cdns[index].css);
+        loadScript(cdns[index].js,()=>tryCdn(index+1));
       };
-      tryCdn(0);
+      // Android packages Leaflet locally. Prefer that copy so map startup does
+      // not depend on a CDN or on document.write inside the WebView.
+      if(location.protocol==="file:"){
+        addCss("vendor/leaflet.css");
+        loadScript("vendor/leaflet.js",()=>{
+          if(window.TWENDE_MUFUMBWE_BOUNDARY){tryCdn(0);return;}
+          const boundary=document.createElement("script");
+          boundary.src="data/twende-mufumbwe-boundary.js";
+          boundary.onload=()=>tryCdn(0);
+          boundary.onerror=()=>tryCdn(0);
+          document.head.append(boundary);
+        });
+      }else tryCdn(0);
     });
     return leafletLoading;
   }
